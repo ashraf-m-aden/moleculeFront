@@ -1,0 +1,13 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+.dashboard {
+  @include flex-column-center;
+  min-height: 100vh;
+  gap: $spacing-4;
+  text-align: center;
+
+  button {
+    @include button-secondary;
+  }
+}

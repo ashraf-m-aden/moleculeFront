@@ -1,0 +1,7 @@
+<div class="dashboard">
+  <h1>{{ 'DASHBOARD.WELCOME' | translate }}</h1>
+  @if (user(); as u) {
+    <p>{{ 'DASHBOARD.HELLO' | translate }}, {{ u.name }}</p>
+  }
+  <button type="button" (click)="logout()">{{ 'AUTH.LOGOUT_BUTTON' | translate }}</button>
+</div>

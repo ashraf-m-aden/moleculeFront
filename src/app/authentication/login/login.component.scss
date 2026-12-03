@@ -1,0 +1,91 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+.login-page {
+  @include flex-center;
+  min-height: 100vh;
+  background: $gradient-bg-light;
+  padding: $spacing-4;
+}
+
+.login-card {
+  @include card-base;
+  @include flex-column;
+  width: 100%;
+  max-width: 400px;
+  padding: $spacing-10 $spacing-8;
+}
+
+.login-card__brand {
+  @include flex-center;
+  gap: $spacing-3;
+  margin-bottom: $spacing-6;
+}
+
+.login-card__logo {
+  @include flex-center;
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-lg;
+  background: $gradient-primary;
+  color: $color-white;
+  font-weight: $font-bold;
+  font-size: $font-md;
+}
+
+.login-card__name {
+  font-size: $font-lg;
+  font-weight: $font-bold;
+  color: $color-text-primary;
+}
+
+.login-card__title {
+  text-align: center;
+  font-size: $font-xl;
+  font-weight: $font-bold;
+  color: $color-text-primary;
+  margin: 0 0 $spacing-2;
+}
+
+.login-card__subtitle {
+  text-align: center;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  margin: 0 0 $spacing-8;
+}
+
+.login-form {
+  @include flex-column;
+  gap: $spacing-2;
+}
+
+.login-form__label {
+  @include label-base;
+  margin-top: $spacing-3;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.login-form__input {
+  @include input-base;
+}
+
+.login-form__error {
+  color: $color-danger-dark;
+  font-size: $font-sm;
+  margin: $spacing-2 0 0;
+}
+
+.login-form__submit {
+  @include button-primary;
+  width: 100%;
+  margin-top: $spacing-6;
+  padding-top: $spacing-4;
+  padding-bottom: $spacing-4;
+}
+
+.login-form__spinner {
+  @include spinner;
+}

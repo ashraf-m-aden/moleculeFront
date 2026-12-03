@@ -1,0 +1,47 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-card__brand">
+      <span class="login-card__logo">M+</span>
+      <span class="login-card__name">Molecule+</span>
+    </div>
+
+    <h1 class="login-card__title">{{ 'AUTH.LOGIN_TITLE' | translate }}</h1>
+    <p class="login-card__subtitle">{{ 'AUTH.LOGIN_SUBTITLE' | translate }}</p>
+
+    <form class="login-form" (ngSubmit)="submit()" #form="ngForm">
+      <label class="login-form__label" for="login">{{ 'AUTH.LOGIN_FIELD' | translate }}</label>
+      <input
+        id="login"
+        class="login-form__input"
+        type="text"
+        name="login"
+        [(ngModel)]="login"
+        required
+        autocomplete="username"
+      />
+
+      <label class="login-form__label" for="password">{{ 'AUTH.PASSWORD_FIELD' | translate }}</label>
+      <input
+        id="password"
+        class="login-form__input"
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        required
+        autocomplete="current-password"
+      />
+
+      @if (error()) {
+        <p class="login-form__error">{{ error() | translate }}</p>
+      }
+
+      <button class="login-form__submit" type="submit" [disabled]="form.invalid || loading()">
+        @if (loading()) {
+          <span class="login-form__spinner"></span>
+        } @else {
+          {{ 'AUTH.LOGIN_BUTTON' | translate }}
+        }
+      </button>
+    </form>
+  </div>
+</div>

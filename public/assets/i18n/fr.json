@@ -1,0 +1,15 @@
+{
+  "AUTH": {
+    "LOGIN_TITLE": "Connexion",
+    "LOGIN_SUBTITLE": "Accédez à votre espace Molecule+",
+    "LOGIN_FIELD": "Identifiant",
+    "PASSWORD_FIELD": "Mot de passe",
+    "LOGIN_BUTTON": "Se connecter",
+    "LOGIN_ERROR": "Identifiant ou mot de passe incorrect",
+    "LOGOUT_BUTTON": "Déconnexion"
+  },
+  "DASHBOARD": {
+    "WELCOME": "Connecté avec succès",
+    "HELLO": "Bonjour"
+  }
+}
