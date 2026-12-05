@@ -17,7 +17,8 @@ francophone (locale `fr-FR`, devise DJF). C'est le frontend Angular ; l'API vit 
 (palette, typographie, composants repris de son design system) mais **pas un module de Totalis** — code,
 dépôts, base de données et déploiement totalement séparés. Totalis gère la pharmacie *interne* d'un
 hôpital (module `pharmacie_intern`) ; Molecule+ gère une officine indépendante qui vend au public.
-Voir `docs/apercu-metier.md` pour le détail métier complet et la roadmap fonctionnelle.
+Voir `docs/apercu-metier.md` pour la vue d'ensemble et la roadmap, et `docs/metier-officine.md` pour
+le fonctionnement métier détaillé (livraison → stock → lots → vente → alertes → rôles).
 
 ## Commands
 
@@ -81,9 +82,15 @@ des styles qui ne servent à rien ici.
 
 ## Documentation
 
-- `docs/apercu-metier.md` — aspect métier : qu'est-ce que Molecule+, à qui ça s'adresse, roadmap
-  fonctionnelle.
+- `docs/apercu-metier.md` — vue d'ensemble métier : qu'est-ce que Molecule+, à qui ça s'adresse,
+  roadmap fonctionnelle par lots.
+- `docs/metier-officine.md` — **référence métier détaillée** : comment fonctionne réellement une
+  officine (référentiel produit, approvisionnement et réception, stock, lots et péremption, caisse et
+  vente, ordonnances et stupéfiants, clients et tiers payant, alertes, rôles et droits, indicateurs).
+  À lire **avant** de concevoir un module métier — les règles de gestion y sont tranchées, et les
+  hypothèses non encore validées sont marquées *(à confirmer)*.
 - `docs/guide-administratif.md` — aspect administratif : structure détaillée, variables d'environnement,
   comment front et back communiquent.
 
-Mets ces deux docs à jour en même temps que le code, pas après coup.
+Mets ces trois docs à jour en même temps que le code, pas après coup. En particulier : toute règle de
+gestion décidée (ou invalidée par un pharmacien) se note dans `metier-officine.md` avant d'être codée.
