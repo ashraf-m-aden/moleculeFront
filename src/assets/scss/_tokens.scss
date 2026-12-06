@@ -57,6 +57,18 @@ $color-border-dark: $color-gray-300;
 // Gradients
 $gradient-primary: linear-gradient(135deg, $color-primary 0%, $color-primary-dark 100%);
 $gradient-bg-light: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+// Ajoutés pour la sidebar + la grille de modules (accent par catégorie au survol,
+// voir dashboard.component.scss) — même convention 2 tons 135deg que gradient-primary.
+$gradient-secondary: linear-gradient(135deg, $color-secondary 0%, $color-secondary-dark 100%);
+$gradient-success: linear-gradient(135deg, $color-success 0%, $color-success-dark 100%);
+$gradient-warning: linear-gradient(135deg, $color-warning 0%, $color-warning-dark 100%);
+$gradient-danger: linear-gradient(135deg, $color-danger 0%, $color-danger-dark 100%);
+
+// "Bleu de minuit" — fond de la sidebar, repris tel quel de Totalis
+// (layout/sidebar/sidebar.component.scss) : un dégradé à trois tons plutôt
+// que gradient-primary à deux tons, pour un aplat moins plat sur une grande
+// surface verticale.
+$gradient-sidebar: linear-gradient(165deg, #0c3a66 0%, #082747 55%, #04141f 100%);
 
 // ============================================
 // SPACING SCALE
@@ -117,6 +129,7 @@ $shadow-primary-lg: 0 8px 20px rgba(0, 102, 204, 0.25);
 $transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 $transition-base: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 $transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+$ease-out: cubic-bezier(0, 0, 0.2, 1);
 
 // ============================================
 // BREAKPOINTS

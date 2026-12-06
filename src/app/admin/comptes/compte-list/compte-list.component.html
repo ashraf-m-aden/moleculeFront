@@ -1,0 +1,52 @@
+<div class="page">
+  <div class="page-header">
+    <h1>{{ 'ADMIN.COMPTES.TITLE' | translate }}</h1>
+    <a class="btn-primary" routerLink="/admin/comptes/nouveau">{{ 'ADMIN.COMPTES.NEW_BUTTON' | translate }}</a>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (comptes().length === 0) {
+    <p class="state-message">{{ 'ADMIN.COMPTES.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'ADMIN.COMPTES.COL_LOGIN' | translate }}</th>
+            <th>{{ 'ADMIN.COMPTES.COL_NOM' | translate }}</th>
+            <th>{{ 'ADMIN.COMPTES.COL_ROLES' | translate }}</th>
+            <th>{{ 'ADMIN.COMPTES.COL_STATUT' | translate }}</th>
+            <th>{{ 'ADMIN.COMPTES.COL_ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (compte of comptes(); track compte._id) {
+            <tr>
+              <td>{{ compte.login }}</td>
+              <td>{{ compte.name }}</td>
+              <td>{{ compte.roles.length ? compte.roles.map(getRoleLabel).join(', ') : '—' }}</td>
+              <td>
+                @if (compte.enabled) {
+                  <span class="badge badge--success">{{ 'ADMIN.COMPTES.ACTIVE' | translate }}</span>
+                } @else {
+                  <span class="badge badge--muted">{{ 'ADMIN.COMPTES.INACTIVE' | translate }}</span>
+                }
+              </td>
+              <td class="data-table__actions">
+                <a [routerLink]="['/admin/comptes', compte._id]">{{ 'ADMIN.COMPTES.EDIT' | translate }}</a>
+                <button type="button" (click)="basculerActivation(compte)">
+                  {{ (compte.enabled ? 'ADMIN.COMPTES.DISABLE' : 'ADMIN.COMPTES.ENABLE') | translate }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,76 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ (idEdition ? 'REFERENTIEL.FOURNISSEURS.FORM.TITLE_EDIT' : 'REFERENTIEL.FOURNISSEURS.FORM.TITLE_NEW') | translate }}
+    </h1>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else {
+    <form class="form-card" (ngSubmit)="submit()" #form="ngForm">
+      <fieldset class="form-section">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="raisonSociale">{{ 'REFERENTIEL.FOURNISSEURS.FORM.RAISON_SOCIALE' | translate }}</label>
+            <input id="raisonSociale" type="text" name="raisonSociale" [(ngModel)]="modele.raisonSociale" required />
+          </div>
+          <div class="form-field">
+            <label for="type">{{ 'REFERENTIEL.FOURNISSEURS.FORM.TYPE' | translate }}</label>
+            <select id="type" name="type" [(ngModel)]="modele.type">
+              @for (option of typeOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="contactNom">{{ 'REFERENTIEL.FOURNISSEURS.FORM.CONTACT_NOM' | translate }}</label>
+            <input id="contactNom" type="text" name="contactNom" [(ngModel)]="modele.contactNom" />
+          </div>
+          <div class="form-field">
+            <label for="contactEmail">{{ 'REFERENTIEL.FOURNISSEURS.FORM.CONTACT_EMAIL' | translate }}</label>
+            <input id="contactEmail" type="email" name="contactEmail" [(ngModel)]="modele.contactEmail" />
+          </div>
+          <div class="form-field">
+            <label for="contactTelephone">{{ 'REFERENTIEL.FOURNISSEURS.FORM.CONTACT_TELEPHONE' | translate }}</label>
+            <input id="contactTelephone" type="text" name="contactTelephone" [(ngModel)]="modele.contactTelephone" />
+          </div>
+          <div class="form-field">
+            <label for="delaiLivraisonMoyenJours">{{ 'REFERENTIEL.FOURNISSEURS.FORM.DELAI_LIVRAISON' | translate }}</label>
+            <input
+              id="delaiLivraisonMoyenJours"
+              type="number"
+              min="0"
+              step="1"
+              name="delaiLivraisonMoyenJours"
+              [(ngModel)]="modele.delaiLivraisonMoyenJours"
+            />
+          </div>
+          <div class="form-field">
+            <label for="conditionsPaiement">{{ 'REFERENTIEL.FOURNISSEURS.FORM.CONDITIONS_PAIEMENT' | translate }}</label>
+            <input id="conditionsPaiement" type="text" name="conditionsPaiement" [(ngModel)]="modele.conditionsPaiement" />
+          </div>
+          <div class="form-field">
+            <label for="remisesNegociees">{{ 'REFERENTIEL.FOURNISSEURS.FORM.REMISES' | translate }}</label>
+            <input id="remisesNegociees" type="text" name="remisesNegociees" [(ngModel)]="modele.remisesNegociees" />
+          </div>
+          <div class="form-field">
+            <label for="notes">{{ 'REFERENTIEL.FOURNISSEURS.FORM.NOTES' | translate }}</label>
+            <input id="notes" type="text" name="notes" [(ngModel)]="modele.notes" />
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <a class="btn-secondary" routerLink="/referentiel/fournisseurs">{{ 'REFERENTIEL.FOURNISSEURS.FORM.CANCEL' | translate }}</a>
+        <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
+          {{ 'REFERENTIEL.FOURNISSEURS.FORM.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

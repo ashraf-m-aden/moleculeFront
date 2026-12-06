@@ -1,7 +1,86 @@
 <div class="dashboard">
-  <h1>{{ 'DASHBOARD.WELCOME' | translate }}</h1>
-  @if (user(); as u) {
-    <p>{{ 'DASHBOARD.HELLO' | translate }}, {{ u.name }}</p>
+  <div class="dashboard__welcome">
+    <p class="dashboard__eyebrow">{{ 'DASHBOARD.WELCOME' | translate }}</p>
+    @if (user(); as u) {
+      <h1>{{ 'DASHBOARD.HELLO' | translate }}, {{ u.name }}</h1>
+    }
+    @if (roleLabels().length) {
+      <div class="dashboard__roles">
+        @for (label of roleLabels(); track label) {
+          <span class="role-chip">{{ label }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Ligne de déchirure façon ticket de caisse : le seul endroit de l'app, pour
+       l'instant, où ce clin d'oeil point-de-vente a sa place sans rien inventer
+       (aucune donnée de vente n'existe encore, lot 3). -->
+  <div class="dashboard__tear"></div>
+
+  <p class="dashboard__section-label">{{ 'DASHBOARD.MODULES_TITLE' | translate }}</p>
+
+  @if (modules().length === 0) {
+    <p class="dashboard__empty">{{ 'DASHBOARD.NO_MODULE' | translate }}</p>
+  } @else {
+    <ul class="legend">
+      <li><span class="legend__dot cat-stock"></span>{{ 'DASHBOARD.CATEGORIES.STOCK' | translate }}</li>
+      <li><span class="legend__dot cat-reglementaire"></span>{{ 'DASHBOARD.CATEGORIES.REGLEMENTAIRE' | translate }}</li>
+      <li><span class="legend__dot cat-commerce"></span>{{ 'DASHBOARD.CATEGORIES.COMMERCE' | translate }}</li>
+      <li><span class="legend__dot cat-technique"></span>{{ 'DASHBOARD.CATEGORIES.TECHNIQUE' | translate }}</li>
+      <li><span class="legend__dot cat-caisse"></span>{{ 'DASHBOARD.CATEGORIES.CAISSE' | translate }}</li>
+    </ul>
+
+    <div class="module-grid">
+      @for (module of modules(); track module.module) {
+        <article
+          class="module-card"
+          [class.is-active]="module.disponible"
+          [class.is-soon]="!module.disponible"
+          [attr.data-category]="module.category"
+        >
+          <span class="module-card__icon">
+            <app-module-icon [icon]="module.icon" />
+          </span>
+
+          <div class="module-card__content">
+            <h3>
+              @if (module.disponible) {
+                <!--
+                  Carte tactile : le titre est le vrai lien, son ::after (voir
+                  .scss) étend la zone cliquable à toute la carte. Les sous-liens
+                  (Produits/Fournisseurs) restent au-dessus en z-index pour
+                  garder leur propre destination.
+                -->
+                <a class="module-card__title-link" [routerLink]="module.routerLink">{{ module.nameKey | translate }}</a>
+              } @else {
+                {{ module.nameKey | translate }}
+              }
+            </h3>
+            <p class="module-card__desc">{{ module.descKey | translate }}</p>
+
+            @if (module.subLinks?.length) {
+              <div class="module-card__links">
+                @for (link of module.subLinks; track link.routerLink) {
+                  <a [routerLink]="link.routerLink">{{ link.labelKey | translate }}</a>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="module-card__end">
+            @if (module.disponible) {
+              <span class="module-card__arrow">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7.5 15L12.5 10L7.5 5" />
+                </svg>
+              </span>
+            } @else {
+              <span class="module-card__lot">{{ module.lotLabel }}</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
   }
-  <button type="button" (click)="logout()">{{ 'AUTH.LOGOUT_BUTTON' | translate }}</button>
 </div>

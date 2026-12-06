@@ -1,0 +1,154 @@
+// core/structure/dashboard-modules.ts
+//
+// Catalogue des modules affichés sur le tableau de bord. Chaque entrée est
+// filtrée à l'affichage par `hasModuleAccess()` (voir dashboard.component.ts)
+// — un module où l'utilisateur n'a aucun accès (ni écriture, ni lecture, ni
+// destinataire) n'apparaît pas du tout, cohérent avec le reste de
+// l'architecture (menu et guard de route s'accordent toujours).
+//
+// `routerLink`/`subLinks` à `null` = le module n'a pas encore d'écran réel
+// (lots à venir, voir docs/metier-officine.md §16) ; la carte reste visible
+// (pour prévisualiser ce qui arrive) mais sans lien cliquable.
+
+import { hasModuleAccess, ModuleName } from './module-access';
+
+// "caisse" est une 5e famille à part entière, pas un cas particulier de
+// "commerce" caché derrière un attribut CSS : Totalis colore déjà la caisse
+// différemment du reste du commerce dans son propre code (role-card.scss,
+// `[data-role*="CAISSE"]` → gradient ambre), on reprend la même distinction
+// ici plutôt que de l'inventer.
+export type DashboardModuleCategory = 'stock' | 'reglementaire' | 'commerce' | 'caisse' | 'technique';
+
+export type DashboardModuleIcon =
+  | 'referentiel'
+  | 'approvisionnement'
+  | 'stock-lots'
+  | 'vente-caisse'
+  | 'alertes'
+  | 'ordonnances'
+  | 'clients'
+  | 'pilotage'
+  | 'admin';
+
+export interface DashboardSubLink {
+  labelKey: string;
+  routerLink: string[];
+}
+
+export interface DashboardModuleDescriptor {
+  module: ModuleName;
+  category: DashboardModuleCategory;
+  icon: DashboardModuleIcon;
+  nameKey: string;
+  descKey: string;
+  /** Étiquette de roadmap affichée tant que le module n'est pas construit — pas traduite, c'est un repère de suivi interne, pas une vraie copie utilisateur. */
+  lotLabel: string | null;
+  routerLink: string[] | null;
+  subLinks?: DashboardSubLink[];
+}
+
+export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
+  {
+    module: ModuleName.REFERENTIEL,
+    category: 'stock',
+    icon: 'referentiel',
+    nameKey: 'DASHBOARD.MODULES.REFERENTIEL.NAME',
+    descKey: 'DASHBOARD.MODULES.REFERENTIEL.DESC',
+    lotLabel: null,
+    routerLink: ['/referentiel/produits'],
+    subLinks: [
+      { labelKey: 'REFERENTIEL.PRODUITS.TITLE', routerLink: ['/referentiel/produits'] },
+      { labelKey: 'REFERENTIEL.FOURNISSEURS.TITLE', routerLink: ['/referentiel/fournisseurs'] },
+    ],
+  },
+  {
+    module: ModuleName.APPROVISIONNEMENT,
+    category: 'stock',
+    icon: 'approvisionnement',
+    nameKey: 'DASHBOARD.MODULES.APPROVISIONNEMENT.NAME',
+    descKey: 'DASHBOARD.MODULES.APPROVISIONNEMENT.DESC',
+    lotLabel: 'Lot 2',
+    routerLink: null,
+  },
+  {
+    module: ModuleName.STOCK_LOTS,
+    category: 'stock',
+    icon: 'stock-lots',
+    nameKey: 'DASHBOARD.MODULES.STOCK_LOTS.NAME',
+    descKey: 'DASHBOARD.MODULES.STOCK_LOTS.DESC',
+    lotLabel: 'Lot 2 / 5',
+    routerLink: null,
+  },
+  {
+    module: ModuleName.VENTE_CAISSE,
+    category: 'caisse',
+    icon: 'vente-caisse',
+    nameKey: 'DASHBOARD.MODULES.VENTE_CAISSE.NAME',
+    descKey: 'DASHBOARD.MODULES.VENTE_CAISSE.DESC',
+    lotLabel: 'Lot 3',
+    routerLink: null,
+  },
+  {
+    module: ModuleName.ALERTES,
+    category: 'reglementaire',
+    icon: 'alertes',
+    nameKey: 'DASHBOARD.MODULES.ALERTES.NAME',
+    descKey: 'DASHBOARD.MODULES.ALERTES.DESC',
+    lotLabel: 'Lot 4',
+    routerLink: null,
+  },
+  {
+    module: ModuleName.ORDONNANCES,
+    category: 'reglementaire',
+    icon: 'ordonnances',
+    nameKey: 'DASHBOARD.MODULES.ORDONNANCES.NAME',
+    descKey: 'DASHBOARD.MODULES.ORDONNANCES.DESC',
+    lotLabel: 'Lot 6',
+    routerLink: null,
+  },
+  {
+    module: ModuleName.CLIENTS,
+    category: 'commerce',
+    icon: 'clients',
+    nameKey: 'DASHBOARD.MODULES.CLIENTS.NAME',
+    descKey: 'DASHBOARD.MODULES.CLIENTS.DESC',
+    lotLabel: 'Lot 7',
+    routerLink: null,
+  },
+  {
+    module: ModuleName.PILOTAGE,
+    category: 'commerce',
+    icon: 'pilotage',
+    nameKey: 'DASHBOARD.MODULES.PILOTAGE.NAME',
+    descKey: 'DASHBOARD.MODULES.PILOTAGE.DESC',
+    lotLabel: 'Lot 8',
+    routerLink: null,
+  },
+  {
+    module: ModuleName.ADMIN,
+    category: 'technique',
+    icon: 'admin',
+    nameKey: 'DASHBOARD.MODULES.ADMIN.NAME',
+    descKey: 'DASHBOARD.MODULES.ADMIN.DESC',
+    lotLabel: null,
+    routerLink: ['/admin/comptes'],
+  },
+];
+
+export interface DashboardModuleView extends DashboardModuleDescriptor {
+  disponible: boolean;
+}
+
+/**
+ * Catalogue filtré par rôle, avec `disponible` dérivé. Seule source utilisée
+ * à la fois par le tableau de bord (qui montre aussi les modules "Bientôt",
+ * pour prévisualiser la roadmap) et par la sidebar (qui ne garde que les
+ * modules disponibles — naviguer vers un écran qui n'existe pas n'a pas de
+ * sens dans un menu).
+ */
+export function accessibleDashboardModules(roles: readonly string[]): DashboardModuleView[] {
+  return DASHBOARD_MODULES.filter((m) => hasModuleAccess(roles, m.module)).map((m) => ({
+    ...m,
+    disponible: m.routerLink !== null,
+  }));
+}

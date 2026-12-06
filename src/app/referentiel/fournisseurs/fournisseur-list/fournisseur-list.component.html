@@ -1,0 +1,83 @@
+<div class="page">
+  <div class="page-header">
+    <h1>{{ 'REFERENTIEL.FOURNISSEURS.TITLE' | translate }}</h1>
+    @if (peutEcrire()) {
+      <div class="page-header__actions">
+        <app-csv-import
+          [enCours]="important()"
+          [rapport]="rapportImport()"
+          [colonnesModele]="colonnesModeleImport"
+          (fichierChoisi)="surFichierCsv($event)"
+        />
+        <a class="btn-primary" routerLink="/referentiel/fournisseurs/nouveau">
+          {{ 'REFERENTIEL.FOURNISSEURS.NEW_BUTTON' | translate }}
+        </a>
+      </div>
+    }
+  </div>
+
+  <form class="search-bar" (ngSubmit)="charger()">
+    <input
+      class="search-bar__input"
+      type="text"
+      name="recherche"
+      [(ngModel)]="recherche"
+      [placeholder]="'REFERENTIEL.FOURNISSEURS.SEARCH_PLACEHOLDER' | translate"
+    />
+    <button class="btn-secondary" type="submit">{{ 'REFERENTIEL.FOURNISSEURS.SEARCH_BUTTON' | translate }}</button>
+  </form>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (fournisseurs().length === 0) {
+    <p class="state-message">{{ 'REFERENTIEL.FOURNISSEURS.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'REFERENTIEL.FOURNISSEURS.COL_RAISON_SOCIALE' | translate }}</th>
+            <th>{{ 'REFERENTIEL.FOURNISSEURS.COL_TYPE' | translate }}</th>
+            <th>{{ 'REFERENTIEL.FOURNISSEURS.COL_CONTACT' | translate }}</th>
+            <th>{{ 'REFERENTIEL.FOURNISSEURS.COL_DELAI' | translate }}</th>
+            <th>{{ 'REFERENTIEL.FOURNISSEURS.COL_STATUT' | translate }}</th>
+            @if (peutEcrire()) {
+              <th>{{ 'REFERENTIEL.FOURNISSEURS.COL_ACTIONS' | translate }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (fournisseur of fournisseurs(); track fournisseur._id) {
+            <tr>
+              <td>{{ fournisseur.raisonSociale }}</td>
+              <td>{{ typeLabels[fournisseur.type] }}</td>
+              <td>{{ fournisseur.contactNom }} {{ fournisseur.contactEmail ? '· ' + fournisseur.contactEmail : '' }}</td>
+              <td>{{ fournisseur.delaiLivraisonMoyenJours ?? '—' }}</td>
+              <td>
+                @if (fournisseur.enabled) {
+                  <span class="badge badge--success">{{ 'REFERENTIEL.FOURNISSEURS.ACTIVE' | translate }}</span>
+                } @else {
+                  <span class="badge badge--muted">{{ 'REFERENTIEL.FOURNISSEURS.INACTIVE' | translate }}</span>
+                }
+              </td>
+              @if (peutEcrire()) {
+                <td class="data-table__actions">
+                  <a [routerLink]="['/referentiel/fournisseurs', fournisseur._id]">
+                    {{ 'REFERENTIEL.FOURNISSEURS.EDIT' | translate }}
+                  </a>
+                  <button type="button" (click)="basculerActivation(fournisseur)">
+                    {{ (fournisseur.enabled ? 'REFERENTIEL.FOURNISSEURS.DISABLE' : 'REFERENTIEL.FOURNISSEURS.ENABLE') | translate }}
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

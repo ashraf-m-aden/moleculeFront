@@ -89,3 +89,41 @@
 .login-form__spinner {
   @include spinner;
 }
+
+// ---------- connexion rapide (développement uniquement) ----------
+// Masqué en production via `environment.production` (voir le gabarit) — ce
+// n'est qu'une barrière d'affichage. La vraie barrière est que ces comptes
+// (npm run seed:dev-roles côté backend) n'existent jamais hors d'une base
+// locale/dev. Bordure pointillée + fond distinct : signaler visuellement que
+// ce bloc n'est pas une fonctionnalité du produit.
+
+.login-dev {
+  margin-top: $spacing-8;
+  padding-top: $spacing-6;
+  border-top: 2px dashed $color-border-medium;
+}
+
+.login-dev__label {
+  @include label-base;
+  text-align: center;
+  color: $color-warning-dark;
+}
+
+.login-dev__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-2;
+}
+
+.login-dev__btn {
+  @include button-base;
+  background: rgba($color-warning, 0.1);
+  color: $color-warning-dark;
+  border: 1px solid rgba($color-warning, 0.4);
+  font-size: $font-xs;
+  padding: $spacing-2 $spacing-3;
+
+  &:hover:not(:disabled) {
+    background: rgba($color-warning, 0.2);
+  }
+}

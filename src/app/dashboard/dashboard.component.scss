@@ -1,13 +1,333 @@
+@use 'sass:list';
 @use 'assets/scss/tokens' as *;
 @use 'assets/scss/mixins' as *;
 
 .dashboard {
-  @include flex-column-center;
-  min-height: 100vh;
-  gap: $spacing-4;
-  text-align: center;
+  width: 100%;
+  padding: $spacing-8 $spacing-6 $spacing-12;
+}
 
-  button {
-    @include button-secondary;
+.dashboard__welcome {
+  margin-bottom: $spacing-6;
+}
+
+.dashboard__eyebrow {
+  font-size: $font-xs;
+  font-weight: $font-bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $color-primary;
+  margin: 0 0 $spacing-2;
+}
+
+.dashboard__welcome h1 {
+  font-size: $font-2xl;
+  font-weight: $font-bold;
+  color: $color-text-primary;
+  margin: 0;
+}
+
+.dashboard__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  margin-top: $spacing-4;
+}
+
+.role-chip {
+  font-size: 0.72rem;
+  font-weight: $font-bold;
+  padding: $spacing-1 $spacing-3;
+  border-radius: $radius-full;
+  background: $color-primary-lighter;
+  color: $color-primary-dark;
+  border: 1px solid rgba($color-primary, 0.2);
+}
+
+// ---------- twist point de vente : ligne de déchirure façon ticket ----------
+// Pas de couleur, pas de donnée fabriquée — juste un rappel discret que ce
+// logiciel finira par imprimer de vrais tickets (lot 3), via un motif qu'un
+// vrai ticket de caisse porte déjà physiquement.
+.dashboard__tear {
+  height: 0;
+  border-bottom: 2px dashed $color-border-medium;
+  margin-bottom: $spacing-6;
+}
+
+.dashboard__section-label {
+  font-size: $font-sm;
+  font-weight: $font-bold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $color-text-muted;
+  margin: 0 0 $spacing-4;
+}
+
+.dashboard__empty {
+  color: $color-text-muted;
+  font-size: $font-sm;
+}
+
+// ---------- légende des familles de modules ----------
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-5;
+  margin: 0 0 $spacing-5;
+  padding: 0;
+  font-size: $font-xs;
+  color: $color-text-muted;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  list-style: none;
+}
+
+.legend__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+// Rouge pour "réglementaire & sécurité" : signale un enjeu de conformité,
+// distinct du rouge "erreur" déjà utilisé ailleurs. Ambre pour "caisse" :
+// reprend tel quel le code couleur de Totalis pour les rôles caisse/
+// facturation/comptable (role-card.scss, gradient-warning), pas une
+// invention — c'est le twist point de vente de cette page.
+.cat-stock { background: $color-primary; }
+.cat-reglementaire { background: $color-danger; }
+.cat-commerce { background: $color-success; }
+.cat-caisse { background: $color-warning; }
+.cat-technique { background: $color-gray-400; }
+
+// ---------- grille de modules — cartes horizontales façon Totalis ----------
+// (acceuils/main-acceuil : icône à gauche, contenu au centre, flèche à
+// droite) plutôt que la carte verticale icône-en-haut utilisée avant — plus
+// proche de l'identité réelle de Totalis, et plus lisible en liste qu'en
+// vignettes carrées une fois qu'il y a 9 modules à parcourir.
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: $spacing-4;
+}
+
+.module-card {
+  @include card-base;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  padding: $spacing-5;
+  border: 2px solid transparent;
+  overflow: hidden;
+  transition: transform 0.2s $ease-out, box-shadow 0.2s $ease-out, border-color 0.2s $ease-out;
+  @include fade-in-up(0.35s);
+
+  @for $i from 1 through 12 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{$i * 0.04}s;
+    }
   }
+
+  // Barre colorée à gauche au survol — glisse depuis le bas, comme sur
+  // Totalis (role-card::before).
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: $gradient-primary;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s $ease-out;
+  }
+}
+
+.module-card.is-soon {
+  opacity: 0.75;
+}
+
+@media (hover: hover) {
+  .module-card.is-active:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-xl;
+    border-color: $color-primary-lighter;
+
+    &::before {
+      transform: scaleY(1);
+    }
+
+    .module-card__icon {
+      background: $gradient-primary;
+      color: $color-white;
+      transform: scale(1.05);
+    }
+
+    .module-card__arrow {
+      transform: translateX(4px);
+      color: $color-primary;
+    }
+  }
+}
+
+.module-card.is-active:active {
+  transform: translateY(-2px);
+  box-shadow: $shadow-md;
+}
+
+// Accent par catégorie, au survol — reprend la logique `[data-role*="..."]`
+// de Totalis (role-card.scss) avec nos 5 familles au lieu de ses rôles.
+@media (hover: hover) {
+  $category-accents: (
+    'stock': ($gradient-primary, $color-primary),
+    'reglementaire': ($gradient-danger, $color-danger),
+    'commerce': ($gradient-success, $color-success-dark),
+    'caisse': ($gradient-warning, $color-warning-dark),
+    'technique': ($gradient-secondary, $color-secondary-dark),
+  );
+
+  @each $category, $accent in $category-accents {
+    .module-card.is-active[data-category='#{$category}']:hover {
+      &::before, .module-card__icon { background: list.nth($accent, 1); }
+      .module-card__arrow { color: list.nth($accent, 2); }
+    }
+  }
+}
+
+.module-card__icon {
+  flex-shrink: 0;
+  @include flex-center;
+  width: 56px;
+  height: 56px;
+  border-radius: $radius-xl;
+  background: $color-gray-100;
+  color: $color-text-muted;
+  transition: all 0.3s $ease-out;
+
+  ::ng-deep svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.module-card.is-active .module-card__icon {
+  background: $color-primary-lighter;
+  color: $color-primary;
+}
+
+.module-card__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.module-card h3 {
+  font-size: $font-md;
+  font-weight: $font-semibold;
+  color: $color-text-primary;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.module-card__desc {
+  color: $color-text-muted;
+  font-size: $font-sm;
+  margin: $spacing-1 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// Le titre devient le vrai lien de navigation ; son ::after étend la zone
+// cliquable à la carte entière via `.module-card { position: relative }`
+// ci-dessus — pattern "stretched link", nécessaire sur poste tactile où un
+// petit lien dans un coin est une cible trop précise à viser au doigt.
+.module-card__title-link {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 3px solid rgba($color-primary, 0.4);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.module-card__links {
+  // z-index au-dessus du ::after de .module-card__title-link (z-index: 1) :
+  // sans ça, ces liens seraient visuellement présents mais le clic/tap irait
+  // au lien de carte en dessous plutôt qu'à leur propre destination.
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  margin-top: $spacing-2;
+}
+
+.module-card__links a {
+  // min-height 44px : taille de cible tactile minimale recommandée
+  // (WCAG 2.5.5 / Material Design).
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: $font-sm;
+  font-weight: $font-semibold;
+  color: $color-primary-dark;
+  background: $color-primary-lighter;
+  padding: $spacing-2 $spacing-4;
+  border-radius: $radius-md;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    background: $color-primary-alpha-20;
+  }
+
+  &:active {
+    background: $color-primary-alpha-20;
+    transform: scale(0.97);
+  }
+}
+
+.module-card__end {
+  flex-shrink: 0;
+}
+
+.module-card__arrow {
+  display: flex;
+  color: $color-text-muted;
+  transition: all 0.3s $ease-out;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.module-card__lot {
+  font-size: $font-xs;
+  color: $color-text-muted;
+  font-weight: $font-medium;
+  white-space: nowrap;
 }

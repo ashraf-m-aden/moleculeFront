@@ -6,10 +6,198 @@
     "PASSWORD_FIELD": "Password",
     "LOGIN_BUTTON": "Sign in",
     "LOGIN_ERROR": "Incorrect username or password",
-    "LOGOUT_BUTTON": "Logout"
+    "LOGOUT_BUTTON": "Logout",
+    "DEV_QUICK_LOGIN": "Quick login (development)"
   },
   "DASHBOARD": {
     "WELCOME": "Signed in successfully",
-    "HELLO": "Hello"
+    "HELLO": "Hello",
+    "MODULES_TITLE": "Modules",
+    "NO_MODULE": "No module is accessible with your current role.",
+    "CATEGORIES": {
+      "STOCK": "Supply chain",
+      "REGLEMENTAIRE": "Regulatory & safety",
+      "COMMERCE": "Commerce & performance",
+      "CAISSE": "Point of sale",
+      "TECHNIQUE": "Technical"
+    },
+    "MODULES": {
+      "REFERENTIEL": {
+        "NAME": "Catalog",
+        "DESC": "Product catalog and supplier records."
+      },
+      "APPROVISIONNEMENT": {
+        "NAME": "Procurement",
+        "DESC": "Need detection, purchase orders, controlled receiving."
+      },
+      "STOCK_LOTS": {
+        "NAME": "Stock & batches",
+        "DESC": "Movement log, expiry, FEFO, inventory."
+      },
+      "VENTE_CAISSE": {
+        "NAME": "Sales & till",
+        "DESC": "Point of sale, till session, mixed payment."
+      },
+      "ALERTES": {
+        "NAME": "Alerts",
+        "DESC": "Thresholds, expiry, till discrepancies."
+      },
+      "ORDONNANCES": {
+        "NAME": "Prescriptions",
+        "DESC": "Dispensing, substitution, controlled substances."
+      },
+      "CLIENTS": {
+        "NAME": "Customers",
+        "DESC": "Credit, third-party payers, billing statements."
+      },
+      "PILOTAGE": {
+        "NAME": "Performance",
+        "DESC": "Turnover, shrinkage, stock coverage, margins."
+      },
+      "ADMIN": {
+        "NAME": "Administration",
+        "DESC": "Accounts, roles, technical settings."
+      }
+    }
+  },
+  "REFERENTIEL": {
+    "PRODUITS": {
+      "TITLE": "Products",
+      "NEW_BUTTON": "New product",
+      "SEARCH_PLACEHOLDER": "Name, INN, barcode, internal code…",
+      "SEARCH_BUTTON": "Search",
+      "EMPTY": "No products",
+      "ERREUR_CHARGEMENT": "Could not load products",
+      "ERREUR_ENREGISTREMENT": "Could not save the product",
+      "ERREUR_IMPORT": "Could not import the file",
+      "COL_NOM": "Name",
+      "COL_DOSAGE": "Dosage / form",
+      "COL_RAYON": "Category",
+      "COL_CODE_INTERNE": "Internal code",
+      "COL_PRIX": "Retail price",
+      "COL_STATUT": "Status",
+      "COL_ACTIONS": "Actions",
+      "ACTIVE": "Active",
+      "INACTIVE": "Disabled",
+      "EDIT": "Edit",
+      "DISABLE": "Disable",
+      "ENABLE": "Re-enable",
+      "FORM": {
+        "TITLE_NEW": "New product",
+        "TITLE_EDIT": "Edit product",
+        "SECTION_IDENTIFICATION": "Identification",
+        "SECTION_CLASSEMENT": "Classification",
+        "SECTION_REGLEMENTAIRE": "Regulatory status",
+        "SECTION_CONSERVATION": "Storage",
+        "SECTION_ECONOMIE": "Pricing",
+        "SECTION_GESTION": "Stock management",
+        "NOM": "Trade name",
+        "DCI": "INN (DCI)",
+        "DOSAGE": "Dosage",
+        "FORME_GALENIQUE": "Dosage form",
+        "CONDITIONNEMENT": "Packaging",
+        "UNITE_ACHAT": "Purchase unit",
+        "UNITE_STOCK": "Stock unit",
+        "UNITE_DELIVRANCE": "Dispensing unit",
+        "FACTEUR_CONVERSION": "Conversion factor",
+        "CODE_BARRE": "Barcode",
+        "CODE_INTERNE": "Internal code",
+        "CLASSE_THERAPEUTIQUE": "Therapeutic class",
+        "RAYON": "Category",
+        "GROUPE_GENERIQUE": "Generic group",
+        "ORDONNANCE_OBLIGATOIRE": "Prescription required",
+        "LISTE_REGLEMENTAIRE": "Regulatory schedule",
+        "RENOUVELLEMENT_AUTORISE": "Refill allowed",
+        "CHAINE_DU_FROID": "Cold chain (2–8 °C)",
+        "CONDITIONS_CONSERVATION": "Storage conditions",
+        "PRIX_ACHAT_HT": "Purchase price (excl. tax)",
+        "COEFFICIENT": "Markup coefficient",
+        "PRIX_VENTE_TTC": "Retail price (incl. tax)",
+        "TAUX_TVA": "VAT rate (%)",
+        "STOCK_MINIMUM": "Minimum stock",
+        "STOCK_MAXIMUM": "Maximum stock",
+        "QUANTITE_REASSORT": "Reorder quantity",
+        "FOURNISSEUR_PREFERE": "Preferred supplier",
+        "INDISPENSABLE": "Essential product",
+        "CANCEL": "Cancel",
+        "SAVE": "Save"
+      }
+    },
+    "FOURNISSEURS": {
+      "TITLE": "Suppliers",
+      "NEW_BUTTON": "New supplier",
+      "SEARCH_PLACEHOLDER": "Company name, email…",
+      "SEARCH_BUTTON": "Search",
+      "EMPTY": "No suppliers",
+      "ERREUR_CHARGEMENT": "Could not load suppliers",
+      "ERREUR_ENREGISTREMENT": "Could not save the supplier",
+      "ERREUR_IMPORT": "Could not import the file",
+      "COL_RAISON_SOCIALE": "Company name",
+      "COL_TYPE": "Type",
+      "COL_CONTACT": "Contact",
+      "COL_DELAI": "Average lead time",
+      "COL_STATUT": "Status",
+      "COL_ACTIONS": "Actions",
+      "ACTIVE": "Active",
+      "INACTIVE": "Disabled",
+      "EDIT": "Edit",
+      "DISABLE": "Disable",
+      "ENABLE": "Re-enable",
+      "FORM": {
+        "TITLE_NEW": "New supplier",
+        "TITLE_EDIT": "Edit supplier",
+        "RAISON_SOCIALE": "Company name",
+        "TYPE": "Type",
+        "CONTACT_NOM": "Contact",
+        "CONTACT_EMAIL": "Email",
+        "CONTACT_TELEPHONE": "Phone",
+        "DELAI_LIVRAISON": "Average lead time (days)",
+        "CONDITIONS_PAIEMENT": "Payment terms",
+        "REMISES": "Negotiated discounts",
+        "NOTES": "Notes",
+        "CANCEL": "Cancel",
+        "SAVE": "Save"
+      }
+    }
+  },
+  "SHARED": {
+    "CSV_IMPORT": {
+      "BUTTON": "Import CSV",
+      "EN_COURS": "Importing…",
+      "MODELE": "Download template",
+      "RESUME": "{{total}} row(s) read — {{crees}} created, {{misAJour}} updated, {{erreurs}} error(s)",
+      "LIGNE": "Row {{ligne}}"
+    }
+  },
+  "ADMIN": {
+    "COMPTES": {
+      "TITLE": "Accounts",
+      "NEW_BUTTON": "New account",
+      "EMPTY": "No accounts",
+      "ERREUR_CHARGEMENT": "Could not load accounts",
+      "ERREUR_ENREGISTREMENT": "Could not save the account",
+      "COL_LOGIN": "Username",
+      "COL_NOM": "Name",
+      "COL_ROLES": "Roles",
+      "COL_STATUT": "Status",
+      "COL_ACTIONS": "Actions",
+      "ACTIVE": "Active",
+      "INACTIVE": "Disabled",
+      "EDIT": "Edit",
+      "DISABLE": "Disable",
+      "ENABLE": "Re-enable",
+      "FORM": {
+        "TITLE_NEW": "New account",
+        "TITLE_EDIT": "Edit account",
+        "LOGIN": "Username",
+        "PASSWORD": "Password",
+        "NOM": "Name",
+        "SITE_ID": "Site / pharmacy",
+        "ENABLED": "Account active",
+        "ROLES": "Roles",
+        "CANCEL": "Cancel",
+        "SAVE": "Save"
+      }
+    }
   }
 }

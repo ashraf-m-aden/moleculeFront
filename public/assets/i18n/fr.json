@@ -6,10 +6,198 @@
     "PASSWORD_FIELD": "Mot de passe",
     "LOGIN_BUTTON": "Se connecter",
     "LOGIN_ERROR": "Identifiant ou mot de passe incorrect",
-    "LOGOUT_BUTTON": "Déconnexion"
+    "LOGOUT_BUTTON": "Déconnexion",
+    "DEV_QUICK_LOGIN": "Connexion rapide (développement)"
   },
   "DASHBOARD": {
     "WELCOME": "Connecté avec succès",
-    "HELLO": "Bonjour"
+    "HELLO": "Bonjour",
+    "MODULES_TITLE": "Modules",
+    "NO_MODULE": "Aucun module accessible avec votre rôle actuel.",
+    "CATEGORIES": {
+      "STOCK": "Chaîne logistique",
+      "REGLEMENTAIRE": "Réglementaire & sécurité",
+      "COMMERCE": "Commerce & pilotage",
+      "CAISSE": "Point de vente",
+      "TECHNIQUE": "Technique"
+    },
+    "MODULES": {
+      "REFERENTIEL": {
+        "NAME": "Référentiel",
+        "DESC": "Catalogue produits et fiches fournisseurs."
+      },
+      "APPROVISIONNEMENT": {
+        "NAME": "Approvisionnement",
+        "DESC": "Détection du besoin, commandes fournisseur, réception contrôlée."
+      },
+      "STOCK_LOTS": {
+        "NAME": "Stock & lots",
+        "DESC": "Journal des mouvements, péremption, FEFO, inventaire."
+      },
+      "VENTE_CAISSE": {
+        "NAME": "Vente & caisse",
+        "DESC": "Point de vente, session de caisse, paiement mixte."
+      },
+      "ALERTES": {
+        "NAME": "Alertes",
+        "DESC": "Seuils, péremption, écarts de caisse."
+      },
+      "ORDONNANCES": {
+        "NAME": "Ordonnances",
+        "DESC": "Dispensation, substitution, stupéfiants."
+      },
+      "CLIENTS": {
+        "NAME": "Clients",
+        "DESC": "Crédit, tiers payant, bordereaux de facturation."
+      },
+      "PILOTAGE": {
+        "NAME": "Pilotage",
+        "DESC": "Rotation, démarque, couverture de stock, marges."
+      },
+      "ADMIN": {
+        "NAME": "Administration",
+        "DESC": "Comptes, rôles, paramètres techniques."
+      }
+    }
+  },
+  "REFERENTIEL": {
+    "PRODUITS": {
+      "TITLE": "Produits",
+      "NEW_BUTTON": "Nouveau produit",
+      "SEARCH_PLACEHOLDER": "Nom, DCI, code-barres, code interne…",
+      "SEARCH_BUTTON": "Rechercher",
+      "EMPTY": "Aucun produit",
+      "ERREUR_CHARGEMENT": "Impossible de charger les produits",
+      "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer le produit",
+      "ERREUR_IMPORT": "Impossible d'importer le fichier",
+      "COL_NOM": "Nom",
+      "COL_DOSAGE": "Dosage / forme",
+      "COL_RAYON": "Rayon",
+      "COL_CODE_INTERNE": "Code interne",
+      "COL_PRIX": "Prix TTC",
+      "COL_STATUT": "Statut",
+      "COL_ACTIONS": "Actions",
+      "ACTIVE": "Actif",
+      "INACTIVE": "Désactivé",
+      "EDIT": "Modifier",
+      "DISABLE": "Désactiver",
+      "ENABLE": "Réactiver",
+      "FORM": {
+        "TITLE_NEW": "Nouveau produit",
+        "TITLE_EDIT": "Modifier le produit",
+        "SECTION_IDENTIFICATION": "Identification",
+        "SECTION_CLASSEMENT": "Classement",
+        "SECTION_REGLEMENTAIRE": "Statut réglementaire",
+        "SECTION_CONSERVATION": "Conservation",
+        "SECTION_ECONOMIE": "Économie",
+        "SECTION_GESTION": "Gestion",
+        "NOM": "Nom commercial",
+        "DCI": "DCI",
+        "DOSAGE": "Dosage",
+        "FORME_GALENIQUE": "Forme galénique",
+        "CONDITIONNEMENT": "Conditionnement",
+        "UNITE_ACHAT": "Unité d'achat",
+        "UNITE_STOCK": "Unité de stock",
+        "UNITE_DELIVRANCE": "Unité de délivrance",
+        "FACTEUR_CONVERSION": "Facteur de conversion",
+        "CODE_BARRE": "Code-barres",
+        "CODE_INTERNE": "Code interne",
+        "CLASSE_THERAPEUTIQUE": "Classe thérapeutique",
+        "RAYON": "Rayon",
+        "GROUPE_GENERIQUE": "Groupe générique",
+        "ORDONNANCE_OBLIGATOIRE": "Ordonnance obligatoire",
+        "LISTE_REGLEMENTAIRE": "Liste réglementaire",
+        "RENOUVELLEMENT_AUTORISE": "Renouvellement autorisé",
+        "CHAINE_DU_FROID": "Chaîne du froid (2–8 °C)",
+        "CONDITIONS_CONSERVATION": "Conditions de conservation",
+        "PRIX_ACHAT_HT": "Prix d'achat HT",
+        "COEFFICIENT": "Coefficient",
+        "PRIX_VENTE_TTC": "Prix de vente TTC",
+        "TAUX_TVA": "Taux de TVA (%)",
+        "STOCK_MINIMUM": "Stock minimum",
+        "STOCK_MAXIMUM": "Stock maximum",
+        "QUANTITE_REASSORT": "Quantité de réassort",
+        "FOURNISSEUR_PREFERE": "Fournisseur préféré",
+        "INDISPENSABLE": "Produit indispensable",
+        "CANCEL": "Annuler",
+        "SAVE": "Enregistrer"
+      }
+    },
+    "FOURNISSEURS": {
+      "TITLE": "Fournisseurs",
+      "NEW_BUTTON": "Nouveau fournisseur",
+      "SEARCH_PLACEHOLDER": "Raison sociale, email…",
+      "SEARCH_BUTTON": "Rechercher",
+      "EMPTY": "Aucun fournisseur",
+      "ERREUR_CHARGEMENT": "Impossible de charger les fournisseurs",
+      "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer le fournisseur",
+      "ERREUR_IMPORT": "Impossible d'importer le fichier",
+      "COL_RAISON_SOCIALE": "Raison sociale",
+      "COL_TYPE": "Type",
+      "COL_CONTACT": "Contact",
+      "COL_DELAI": "Délai moyen",
+      "COL_STATUT": "Statut",
+      "COL_ACTIONS": "Actions",
+      "ACTIVE": "Actif",
+      "INACTIVE": "Désactivé",
+      "EDIT": "Modifier",
+      "DISABLE": "Désactiver",
+      "ENABLE": "Réactiver",
+      "FORM": {
+        "TITLE_NEW": "Nouveau fournisseur",
+        "TITLE_EDIT": "Modifier le fournisseur",
+        "RAISON_SOCIALE": "Raison sociale",
+        "TYPE": "Type",
+        "CONTACT_NOM": "Contact",
+        "CONTACT_EMAIL": "Email",
+        "CONTACT_TELEPHONE": "Téléphone",
+        "DELAI_LIVRAISON": "Délai de livraison moyen (jours)",
+        "CONDITIONS_PAIEMENT": "Conditions de paiement",
+        "REMISES": "Remises négociées",
+        "NOTES": "Notes",
+        "CANCEL": "Annuler",
+        "SAVE": "Enregistrer"
+      }
+    }
+  },
+  "SHARED": {
+    "CSV_IMPORT": {
+      "BUTTON": "Importer CSV",
+      "EN_COURS": "Import en cours…",
+      "MODELE": "Télécharger le modèle",
+      "RESUME": "{{total}} ligne(s) lue(s) — {{crees}} créée(s), {{misAJour}} mise(s) à jour, {{erreurs}} erreur(s)",
+      "LIGNE": "Ligne {{ligne}}"
+    }
+  },
+  "ADMIN": {
+    "COMPTES": {
+      "TITLE": "Comptes",
+      "NEW_BUTTON": "Nouveau compte",
+      "EMPTY": "Aucun compte",
+      "ERREUR_CHARGEMENT": "Impossible de charger les comptes",
+      "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer le compte",
+      "COL_LOGIN": "Identifiant",
+      "COL_NOM": "Nom",
+      "COL_ROLES": "Rôles",
+      "COL_STATUT": "Statut",
+      "COL_ACTIONS": "Actions",
+      "ACTIVE": "Actif",
+      "INACTIVE": "Désactivé",
+      "EDIT": "Modifier",
+      "DISABLE": "Désactiver",
+      "ENABLE": "Réactiver",
+      "FORM": {
+        "TITLE_NEW": "Nouveau compte",
+        "TITLE_EDIT": "Modifier le compte",
+        "LOGIN": "Identifiant",
+        "PASSWORD": "Mot de passe",
+        "NOM": "Nom",
+        "SITE_ID": "Site / officine",
+        "ENABLED": "Compte actif",
+        "ROLES": "Rôles",
+        "CANCEL": "Annuler",
+        "SAVE": "Enregistrer"
+      }
+    }
   }
 }

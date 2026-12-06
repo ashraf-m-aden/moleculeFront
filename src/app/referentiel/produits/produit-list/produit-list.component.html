@@ -1,0 +1,83 @@
+<div class="page">
+  <div class="page-header">
+    <h1>{{ 'REFERENTIEL.PRODUITS.TITLE' | translate }}</h1>
+    @if (peutEcrire()) {
+      <div class="page-header__actions">
+        <app-csv-import
+          [enCours]="important()"
+          [rapport]="rapportImport()"
+          [colonnesModele]="colonnesModeleImport"
+          (fichierChoisi)="surFichierCsv($event)"
+        />
+        <a class="btn-primary" routerLink="/referentiel/produits/nouveau">
+          {{ 'REFERENTIEL.PRODUITS.NEW_BUTTON' | translate }}
+        </a>
+      </div>
+    }
+  </div>
+
+  <form class="search-bar" (ngSubmit)="charger()">
+    <input
+      class="search-bar__input"
+      type="text"
+      name="recherche"
+      [(ngModel)]="recherche"
+      [placeholder]="'REFERENTIEL.PRODUITS.SEARCH_PLACEHOLDER' | translate"
+    />
+    <button class="btn-secondary" type="submit">{{ 'REFERENTIEL.PRODUITS.SEARCH_BUTTON' | translate }}</button>
+  </form>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (produits().length === 0) {
+    <p class="state-message">{{ 'REFERENTIEL.PRODUITS.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'REFERENTIEL.PRODUITS.COL_NOM' | translate }}</th>
+            <th>{{ 'REFERENTIEL.PRODUITS.COL_DOSAGE' | translate }}</th>
+            <th>{{ 'REFERENTIEL.PRODUITS.COL_RAYON' | translate }}</th>
+            <th>{{ 'REFERENTIEL.PRODUITS.COL_CODE_INTERNE' | translate }}</th>
+            <th>{{ 'REFERENTIEL.PRODUITS.COL_PRIX' | translate }}</th>
+            <th>{{ 'REFERENTIEL.PRODUITS.COL_STATUT' | translate }}</th>
+            @if (peutEcrire()) {
+              <th>{{ 'REFERENTIEL.PRODUITS.COL_ACTIONS' | translate }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (produit of produits(); track produit._id) {
+            <tr>
+              <td>{{ produit.nom }}</td>
+              <td>{{ produit.dosage }} {{ produit.formeGalenique }}</td>
+              <td>{{ rayonLabels[produit.rayon] }}</td>
+              <td>{{ produit.codeInterne }}</td>
+              <td>{{ produit.prixVenteTTC ?? '—' }}</td>
+              <td>
+                @if (produit.enabled) {
+                  <span class="badge badge--success">{{ 'REFERENTIEL.PRODUITS.ACTIVE' | translate }}</span>
+                } @else {
+                  <span class="badge badge--muted">{{ 'REFERENTIEL.PRODUITS.INACTIVE' | translate }}</span>
+                }
+              </td>
+              @if (peutEcrire()) {
+                <td class="data-table__actions">
+                  <a [routerLink]="['/referentiel/produits', produit._id]">{{ 'REFERENTIEL.PRODUITS.EDIT' | translate }}</a>
+                  <button type="button" (click)="basculerActivation(produit)">
+                    {{ (produit.enabled ? 'REFERENTIEL.PRODUITS.DISABLE' : 'REFERENTIEL.PRODUITS.ENABLE') | translate }}
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

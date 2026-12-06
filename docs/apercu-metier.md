@@ -40,7 +40,7 @@ avoir du stock sans réception :
 | Lot | Contenu |
 |---|---|
 | **0** | Authentification ✅ |
-| **1** | Référentiel produits + fournisseurs |
+| **1** | Référentiel produits + fournisseurs 🚧 |
 | **2** | Réception / entrée en stock avec **lots et péremption**, journal des mouvements |
 | **3** | **Vente au comptoir + caisse** — le cœur du produit |
 | **4** | Alertes (seuils, péremption) |

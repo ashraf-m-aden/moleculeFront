@@ -1,0 +1,48 @@
+import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { CompteService } from 'services/admin/compte.service';
+import { getRoleLabel } from 'core/structure/role';
+import { UserLoad } from 'core/types/User';
+
+@Component({
+  selector: 'app-compte-list',
+  standalone: true,
+  imports: [CommonModule, RouterLink, TranslateModule],
+  templateUrl: './compte-list.component.html',
+})
+export class CompteListComponent {
+  private readonly compteService = inject(CompteService);
+
+  readonly getRoleLabel = getRoleLabel;
+
+  readonly comptes = signal<UserLoad[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+
+  constructor() {
+    this.charger();
+  }
+
+  charger(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.compteService.list().subscribe({
+      next: (comptes) => {
+        this.comptes.set(comptes);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('ADMIN.COMPTES.ERREUR_CHARGEMENT');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  basculerActivation(compte: UserLoad): void {
+    const requete = compte.enabled ? this.compteService.disable(compte._id) : this.compteService.enable(compte._id);
+    requete.subscribe(() => this.charger());
+  }
+}

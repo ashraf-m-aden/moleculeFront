@@ -5,6 +5,14 @@ import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from 'services/core/auth.service';
+import { environment } from 'environments/environment';
+import { ROLE_OPTIONS, RoleOption } from 'core/structure/role';
+
+// Mot de passe des comptes créés par `npm run seed:dev-roles` côté backend
+// (molecule-plus-back/app/scripts/seed-dev-roles.js) — voir ce fichier pour
+// l'avertissement complet : ces comptes ne doivent exister que sur une base
+// locale/dev, jamais en staging ni en production.
+const MOT_DE_PASSE_DEV = 'dev1234';
 
 @Component({
   selector: 'app-login',
@@ -21,6 +29,15 @@ export class LoginComponent {
   password = '';
   loading = signal(false);
   error = signal<string | null>(null);
+
+  // `@if (!estProduction)` dans le gabarit masque ce bloc en production —
+  // mais ça reste une barrière d'affichage, pas la vraie barrière de
+  // sécurité : celle-ci est le script de seed qu'on ne lance jamais contre
+  // une base de prod. Si ces comptes n'existent pas en base, les boutons
+  // échoueraient de toute façon avec la même erreur qu'un mauvais mot de
+  // passe — rien à cacher de plus que "identifiants invalides".
+  readonly estProduction = environment.production;
+  readonly rolesDev: readonly RoleOption[] = ROLE_OPTIONS;
 
   submit(): void {
     if (!this.login || !this.password) {
@@ -40,5 +57,11 @@ export class LoginComponent {
         this.error.set('AUTH.LOGIN_ERROR');
       },
     });
+  }
+
+  connexionRapide(role: RoleOption): void {
+    this.login = role.value.toLowerCase();
+    this.password = MOT_DE_PASSE_DEV;
+    this.submit();
   }
 }

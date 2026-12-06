@@ -1,0 +1,42 @@
+<div class="csv-import">
+  <div class="csv-import__controls">
+    <input
+      #entreeFichier
+      class="csv-import__input-fichier"
+      type="file"
+      accept=".csv"
+      [disabled]="enCours"
+      (change)="onFichier($event)"
+    />
+    <button type="button" class="btn-secondary" [disabled]="enCours" (click)="entreeFichier.click()">
+      {{ (enCours ? 'SHARED.CSV_IMPORT.EN_COURS' : 'SHARED.CSV_IMPORT.BUTTON') | translate }}
+    </button>
+    <button type="button" class="csv-import__modele" (click)="telechargerModele()">
+      {{ 'SHARED.CSV_IMPORT.MODELE' | translate }}
+    </button>
+  </div>
+
+  @if (rapport) {
+    <div class="csv-import-report" [class.csv-import-report--avec-erreurs]="rapport.erreurs.length > 0">
+      <p>
+        {{
+          'SHARED.CSV_IMPORT.RESUME'
+            | translate
+              : {
+                  total: rapport.total,
+                  crees: rapport.crees,
+                  misAJour: rapport.misAJour,
+                  erreurs: rapport.erreurs.length,
+                }
+        }}
+      </p>
+      @if (rapport.erreurs.length > 0) {
+        <ul class="csv-import-report__erreurs">
+          @for (erreur of rapport.erreurs; track erreur.ligne) {
+            <li>{{ 'SHARED.CSV_IMPORT.LIGNE' | translate: { ligne: erreur.ligne } }} — {{ erreur.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>

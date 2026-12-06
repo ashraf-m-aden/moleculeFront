@@ -1,0 +1,76 @@
+<aside
+  class="sidebar"
+  [class.sidebar--collapsed]="collapsed && !isSmallScreen"
+  [class.sidebar--mobile]="isSmallScreen"
+  [class.sidebar--mobile-open]="isSmallScreen && mobileOpen"
+>
+  <div class="sidebar__logo">
+    <span class="sidebar__mark">M+</span>
+    <div class="sidebar__logo-text">
+      <span class="sidebar__logo-title">Molecule+</span>
+      @if (user()?.siteId; as site) {
+        <span class="sidebar__logo-subtitle">{{ site }}</span>
+      }
+    </div>
+  </div>
+
+  <nav class="sidebar__nav">
+    <ul class="sidebar__list">
+      @for (module of modules(); track module.module) {
+        <li class="sidebar__item">
+          @if (module.subLinks?.length && !iconOnly) {
+            <button
+              type="button"
+              class="sidebar__link"
+              [class.sidebar__link--open]="isExpanded(module.module)"
+              (click)="toggle(module.module)"
+              [title]="module.nameKey | translate"
+            >
+              <app-module-icon [icon]="module.icon" class="sidebar__icon" />
+              <span class="sidebar__text">{{ module.nameKey | translate }}</span>
+              <span class="sidebar__chevron"></span>
+            </button>
+
+            @if (isExpanded(module.module)) {
+              <ul class="sidebar__sublist">
+                @for (link of module.subLinks; track link.routerLink) {
+                  <li>
+                    <a
+                      class="sidebar__sublink"
+                      [routerLink]="link.routerLink"
+                      routerLinkActive="sidebar__sublink--active"
+                      (click)="onNavigate()"
+                    >
+                      {{ link.labelKey | translate }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <a
+              class="sidebar__link"
+              [routerLink]="module.routerLink"
+              routerLinkActive="sidebar__link--active"
+              [title]="module.nameKey | translate"
+              (click)="onNavigate()"
+            >
+              <app-module-icon [icon]="module.icon" class="sidebar__icon" />
+              <span class="sidebar__text">{{ module.nameKey | translate }}</span>
+            </a>
+          }
+        </li>
+      }
+    </ul>
+
+    <div class="sidebar__footer">
+      <div class="sidebar__divider"></div>
+      <button type="button" class="sidebar__logout" (click)="logout()" [title]="'AUTH.LOGOUT_BUTTON' | translate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" />
+        </svg>
+        <span class="sidebar__logout-text">{{ 'AUTH.LOGOUT_BUTTON' | translate }}</span>
+      </button>
+    </div>
+  </nav>
+</aside>

@@ -1,0 +1,347 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+// ============================================
+// BASE — "bleu de minuit" repris de Totalis
+// (layout/sidebar/sidebar.component.scss)
+// ============================================
+
+.sidebar {
+  position: relative;
+  height: 100vh;
+  height: 100dvh; // suit la hauteur réellement visible sur mobile (barre d'adresse)
+  background: $gradient-sidebar;
+  color: $color-white;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s $ease-out;
+  overflow: hidden;
+  box-shadow: $shadow-lg;
+  width: 280px;
+
+  @include respond(tablet) {
+    width: 260px;
+  }
+}
+
+.sidebar--collapsed {
+  width: 72px;
+}
+
+.sidebar--mobile {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: min(300px, 86vw);
+  transform: translateX(-100%);
+  transition: transform 0.3s $ease-out;
+  overscroll-behavior: contain; // le pouce défile le menu, pas la page derrière
+
+  &.sidebar--mobile-open {
+    transform: translateX(0);
+  }
+}
+
+// ============================================
+// LOGO
+// ============================================
+
+.sidebar__logo {
+  padding: $spacing-6;
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  border-bottom: 1px solid rgba($color-white, 0.1);
+  flex-shrink: 0;
+
+  .sidebar--collapsed & {
+    justify-content: center;
+    padding: $spacing-4;
+  }
+}
+
+.sidebar__mark {
+  @include flex-center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-lg;
+  background: $color-white;
+  color: $color-primary-dark;
+  font-weight: $font-bold;
+  font-size: $font-sm;
+}
+
+.sidebar__logo-text {
+  flex: 1;
+  min-width: 0;
+
+  .sidebar--collapsed & {
+    display: none;
+  }
+}
+
+.sidebar__logo-title {
+  display: block;
+  font-size: $font-md;
+  font-weight: $font-bold;
+  letter-spacing: 0.02em;
+}
+
+.sidebar__logo-subtitle {
+  display: block;
+  margin-top: $spacing-1;
+  font-size: $font-xs;
+  color: rgba($color-white, 0.8);
+  font-weight: $font-medium;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ============================================
+// NAVIGATION
+// ============================================
+
+.sidebar__nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: $spacing-4 0;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba($color-white, 0.2);
+    border-radius: $radius-full;
+  }
+}
+
+.sidebar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar__item {
+  margin-bottom: $spacing-1;
+}
+
+.sidebar__link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-6;
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
+  color: rgba($color-white, 0.75);
+  font-size: $font-sm;
+  font-weight: $font-medium;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: $transition-base;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    background: rgba($color-white, 0.1);
+    color: $color-white;
+    border-left-color: rgba($color-white, 0.5);
+  }
+
+  &--active,
+  &--open {
+    background: rgba($color-white, 0.15);
+    color: $color-white;
+    border-left-color: $color-white;
+    font-weight: $font-semibold;
+  }
+
+  .sidebar--collapsed & {
+    justify-content: center;
+    padding: $spacing-3;
+    gap: 0;
+    border-left: none;
+    border-radius: $radius-md;
+    margin: 0 $spacing-2;
+    width: calc(100% - #{$spacing-4});
+
+    &:hover,
+    &.sidebar__link--active {
+      border-left: none;
+    }
+  }
+
+  // Cible tactile confortable en mode mobile (voir dashboard.component.scss
+  // pour la même règle sur les cartes — 44px minimum recommandé WCAG 2.5.5).
+  .sidebar--mobile & {
+    min-height: 44px;
+    font-size: $font-base;
+  }
+}
+
+.sidebar__icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+
+  ::ng-deep svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.sidebar__text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  position: relative;
+  transition: transform 0.25s $ease-out;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translate(-50%, -60%) rotate(45deg);
+    transition: transform 0.25s $ease-out;
+  }
+
+  .sidebar__link--open &::before {
+    transform: translate(-50%, -40%) rotate(-135deg);
+  }
+}
+
+// ============================================
+// SOUS-LISTE (ex. Référentiel → Produits/Fournisseurs)
+// ============================================
+
+.sidebar__sublist {
+  list-style: none;
+  margin: 0 0 0 $spacing-6;
+  padding: $spacing-1 0;
+  background: rgba(0, 0, 0, 0.15);
+  border-left: 2px solid rgba($color-white, 0.08);
+  border-radius: 0 0 $radius-md $radius-md;
+}
+
+.sidebar__sublink {
+  display: block;
+  padding: $spacing-2 $spacing-4;
+  color: rgba($color-white, 0.65);
+  font-size: $font-xs;
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: $transition-base;
+
+  &:hover {
+    background: rgba($color-white, 0.08);
+    color: $color-white;
+  }
+
+  &--active {
+    background: rgba($color-white, 0.18);
+    color: $color-white;
+    border-left-color: $color-white;
+    font-weight: $font-semibold;
+  }
+
+  .sidebar--mobile & {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+// ============================================
+// PIED — déconnexion
+// ============================================
+
+.sidebar__footer {
+  padding: $spacing-4 0;
+  flex-shrink: 0;
+  margin-top: auto;
+}
+
+.sidebar__divider {
+  height: 1px;
+  background: rgba($color-white, 0.1);
+  margin-bottom: $spacing-4;
+}
+
+.sidebar__logout {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-6;
+  background: rgba($color-danger, 0.15);
+  border: none;
+  border-left: 3px solid transparent;
+  color: rgba($color-white, 0.85);
+  font-size: $font-sm;
+  font-weight: $font-medium;
+  text-align: left;
+  cursor: pointer;
+  transition: $transition-base;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background: $color-danger;
+    color: $color-white;
+    border-left-color: $color-white;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  .sidebar--collapsed & {
+    justify-content: center;
+    padding: $spacing-3;
+    gap: 0;
+    border-left: none;
+    border-radius: $radius-md;
+    margin: 0 $spacing-2;
+    width: calc(100% - #{$spacing-4});
+  }
+
+  .sidebar--mobile & {
+    min-height: 44px;
+  }
+}
+
+.sidebar__logout-text {
+  .sidebar--collapsed & {
+    display: none;
+  }
+}

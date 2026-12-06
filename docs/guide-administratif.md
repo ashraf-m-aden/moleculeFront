@@ -20,6 +20,8 @@ molecule-plus-front/
 ├── public/assets/i18n/             # fr.json, en.json (ngx-translate)
 ├── docs/
 │   ├── apercu-metier.md
+│   ├── metier-officine.md
+│   ├── reuse-totalis.md
 │   └── guide-administratif.md
 └── angular.json / package.json / tsconfig.json
 ```

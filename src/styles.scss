@@ -1,4 +1,5 @@
 @use 'assets/scss/tokens' as *;
+@use 'assets/scss/shared-ui';
 
 * {
   box-sizing: border-box;
@@ -8,6 +9,14 @@ html,
 body {
   height: 100%;
   margin: 0;
+}
+
+// `app-root` est un élément inline par défaut (comme tout élément personnalisé
+// non stylé) : sans ceci, le shell plein écran (sidebar + contenu, 100dvh)
+// hérite d'un parent qui ne fait pas réellement 100% de hauteur.
+app-root {
+  display: block;
+  height: 100%;
 }
 
 body {

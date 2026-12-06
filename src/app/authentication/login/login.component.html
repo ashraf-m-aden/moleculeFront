@@ -43,5 +43,23 @@
         }
       </button>
     </form>
+
+    @if (!estProduction) {
+      <div class="login-dev">
+        <p class="login-dev__label">{{ 'AUTH.DEV_QUICK_LOGIN' | translate }}</p>
+        <div class="login-dev__grid">
+          @for (role of rolesDev; track role.value) {
+            <button
+              type="button"
+              class="login-dev__btn"
+              [disabled]="loading()"
+              (click)="connexionRapide(role)"
+            >
+              {{ role.label }}
+            </button>
+          }
+        </div>
+      </div>
+    }
   </div>
 </div>

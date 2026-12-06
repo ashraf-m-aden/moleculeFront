@@ -148,6 +148,70 @@
   margin-bottom: $spacing-2;
 }
 
+// Ajoutés pour l'écran liste/formulaire du module referentiel — premier
+// écran du repo à afficher des données tabulaires et des statuts.
+
+@mixin table-base {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-sm;
+
+  th,
+  td {
+    padding: $spacing-3 $spacing-4;
+    text-align: left;
+    border-bottom: 1px solid $color-border-medium;
+  }
+
+  th {
+    @include label-base;
+    // label-base impose `display: block` (pensé pour un <label> de formulaire) :
+    // sur un <th>, ça casse le modèle de table — le navigateur regroupe alors
+    // tous les <th> consécutifs (devenus non "table-cell") dans UNE seule
+    // cellule anonyme, d'où des en-têtes empilés verticalement dans une
+    // colonne étroite au lieu d'une ligne de colonnes. D'où ce reset explicite.
+    display: table-cell;
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background: $color-gray-50;
+  }
+}
+
+@mixin badge($bg, $color) {
+  display: inline-flex;
+  align-items: center;
+  padding: $spacing-1 $spacing-3;
+  border-radius: $radius-full;
+  font-size: $font-xs;
+  font-weight: $font-semibold;
+  background: $bg;
+  color: $color;
+  white-space: nowrap;
+}
+
+// Animation d'entrée décalée des cartes de module — repris de Totalis
+// (acceuils/main-acceuil, `role-card`). Nom de keyframe préfixé pour ne
+// jamais entrer en collision avec un autre `@keyframes fade-in-up` global.
+@mixin fade-in-up($duration: 0.4s) {
+  opacity: 0;
+  animation: molecule-fade-in-up $duration $ease-out forwards;
+}
+
+@keyframes molecule-fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @mixin spinner($size: 20px, $border-width: 3px, $color: $color-white) {
   width: $size;
   height: $size;

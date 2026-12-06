@@ -1,0 +1,41 @@
+<div class="shell">
+  <app-sidebar
+    [collapsed]="collapsed()"
+    [isSmallScreen]="isSmallScreen()"
+    [mobileOpen]="mobileOpen()"
+    (closeMobile)="closeMobileSidebar()"
+  />
+
+  @if (isSmallScreen() && mobileOpen()) {
+    <div class="shell__backdrop" (click)="closeMobileSidebar()"></div>
+  }
+
+  <div class="shell__main">
+    <div class="shell__toolbar">
+      <button
+        type="button"
+        class="shell__toggle"
+        (click)="toggleSidebar()"
+        [attr.aria-label]="isSmallScreen() ? 'Menu' : (collapsed() ? 'Agrandir le menu' : 'Réduire le menu')"
+      >
+        @if (isSmallScreen()) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            @if (collapsed()) {
+              <path d="M9 6l6 6-6 6" />
+            } @else {
+              <path d="M15 6l-6 6 6 6" />
+            }
+          </svg>
+        }
+      </button>
+    </div>
+
+    <main class="shell__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

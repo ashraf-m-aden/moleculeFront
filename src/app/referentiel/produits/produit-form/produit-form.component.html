@@ -1,0 +1,193 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ (idEdition ? 'REFERENTIEL.PRODUITS.FORM.TITLE_EDIT' : 'REFERENTIEL.PRODUITS.FORM.TITLE_NEW') | translate }}
+    </h1>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else {
+    <form class="form-card" (ngSubmit)="submit()" #form="ngForm">
+      <fieldset class="form-section">
+        <legend>{{ 'REFERENTIEL.PRODUITS.FORM.SECTION_IDENTIFICATION' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="nom">{{ 'REFERENTIEL.PRODUITS.FORM.NOM' | translate }}</label>
+            <input id="nom" type="text" name="nom" [(ngModel)]="modele.nom" required />
+          </div>
+          <div class="form-field">
+            <label for="dci">{{ 'REFERENTIEL.PRODUITS.FORM.DCI' | translate }}</label>
+            <input id="dci" type="text" name="dci" [(ngModel)]="modele.dci" />
+          </div>
+          <div class="form-field">
+            <label for="dosage">{{ 'REFERENTIEL.PRODUITS.FORM.DOSAGE' | translate }}</label>
+            <input id="dosage" type="text" name="dosage" [(ngModel)]="modele.dosage" />
+          </div>
+          <div class="form-field">
+            <label for="formeGalenique">{{ 'REFERENTIEL.PRODUITS.FORM.FORME_GALENIQUE' | translate }}</label>
+            <input id="formeGalenique" type="text" name="formeGalenique" [(ngModel)]="modele.formeGalenique" />
+          </div>
+          <div class="form-field">
+            <label for="conditionnement">{{ 'REFERENTIEL.PRODUITS.FORM.CONDITIONNEMENT' | translate }}</label>
+            <input id="conditionnement" type="text" name="conditionnement" [(ngModel)]="modele.conditionnement" />
+          </div>
+          <div class="form-field">
+            <label for="codeInterne">{{ 'REFERENTIEL.PRODUITS.FORM.CODE_INTERNE' | translate }}</label>
+            <input id="codeInterne" type="text" name="codeInterne" [(ngModel)]="modele.codeInterne" required />
+          </div>
+          <div class="form-field">
+            <label for="codeBarre">{{ 'REFERENTIEL.PRODUITS.FORM.CODE_BARRE' | translate }}</label>
+            <input id="codeBarre" type="text" name="codeBarre" [(ngModel)]="modele.codeBarre" />
+          </div>
+          <div class="form-field">
+            <label for="uniteAchat">{{ 'REFERENTIEL.PRODUITS.FORM.UNITE_ACHAT' | translate }}</label>
+            <input id="uniteAchat" type="text" name="uniteAchat" [(ngModel)]="modele.uniteAchat" />
+          </div>
+          <div class="form-field">
+            <label for="uniteStock">{{ 'REFERENTIEL.PRODUITS.FORM.UNITE_STOCK' | translate }}</label>
+            <input id="uniteStock" type="text" name="uniteStock" [(ngModel)]="modele.uniteStock" />
+          </div>
+          <div class="form-field">
+            <label for="uniteDelivrance">{{ 'REFERENTIEL.PRODUITS.FORM.UNITE_DELIVRANCE' | translate }}</label>
+            <input id="uniteDelivrance" type="text" name="uniteDelivrance" [(ngModel)]="modele.uniteDelivrance" />
+          </div>
+          <div class="form-field">
+            <label for="facteurConversion">{{ 'REFERENTIEL.PRODUITS.FORM.FACTEUR_CONVERSION' | translate }}</label>
+            <input
+              id="facteurConversion"
+              type="number"
+              min="1"
+              step="1"
+              name="facteurConversion"
+              [(ngModel)]="modele.facteurConversion"
+              required
+            />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'REFERENTIEL.PRODUITS.FORM.SECTION_CLASSEMENT' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="classeTherapeutique">{{ 'REFERENTIEL.PRODUITS.FORM.CLASSE_THERAPEUTIQUE' | translate }}</label>
+            <input id="classeTherapeutique" type="text" name="classeTherapeutique" [(ngModel)]="modele.classeTherapeutique" />
+          </div>
+          <div class="form-field">
+            <label for="rayon">{{ 'REFERENTIEL.PRODUITS.FORM.RAYON' | translate }}</label>
+            <select id="rayon" name="rayon" [(ngModel)]="modele.rayon">
+              @for (option of rayonOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="groupeGenerique">{{ 'REFERENTIEL.PRODUITS.FORM.GROUPE_GENERIQUE' | translate }}</label>
+            <input id="groupeGenerique" type="text" name="groupeGenerique" [(ngModel)]="modele.groupeGenerique" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'REFERENTIEL.PRODUITS.FORM.SECTION_REGLEMENTAIRE' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="listeReglementaire">{{ 'REFERENTIEL.PRODUITS.FORM.LISTE_REGLEMENTAIRE' | translate }}</label>
+            <select id="listeReglementaire" name="listeReglementaire" [(ngModel)]="modele.listeReglementaire">
+              @for (option of listeOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field form-field--checkbox">
+            <input id="ordonnanceObligatoire" type="checkbox" name="ordonnanceObligatoire" [(ngModel)]="modele.ordonnanceObligatoire" />
+            <label for="ordonnanceObligatoire">{{ 'REFERENTIEL.PRODUITS.FORM.ORDONNANCE_OBLIGATOIRE' | translate }}</label>
+          </div>
+          <div class="form-field form-field--checkbox">
+            <input id="renouvellementAutorise" type="checkbox" name="renouvellementAutorise" [(ngModel)]="modele.renouvellementAutorise" />
+            <label for="renouvellementAutorise">{{ 'REFERENTIEL.PRODUITS.FORM.RENOUVELLEMENT_AUTORISE' | translate }}</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'REFERENTIEL.PRODUITS.FORM.SECTION_CONSERVATION' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field form-field--checkbox">
+            <input id="chaineDuFroid" type="checkbox" name="chaineDuFroid" [(ngModel)]="modele.chaineDuFroid" />
+            <label for="chaineDuFroid">{{ 'REFERENTIEL.PRODUITS.FORM.CHAINE_DU_FROID' | translate }}</label>
+          </div>
+          <div class="form-field">
+            <label for="conditionsConservation">{{ 'REFERENTIEL.PRODUITS.FORM.CONDITIONS_CONSERVATION' | translate }}</label>
+            <input id="conditionsConservation" type="text" name="conditionsConservation" [(ngModel)]="modele.conditionsConservation" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'REFERENTIEL.PRODUITS.FORM.SECTION_ECONOMIE' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="prixAchatHT">{{ 'REFERENTIEL.PRODUITS.FORM.PRIX_ACHAT_HT' | translate }}</label>
+            <input id="prixAchatHT" type="number" min="0" step="0.01" name="prixAchatHT" [(ngModel)]="modele.prixAchatHT" />
+          </div>
+          <div class="form-field">
+            <label for="coefficient">{{ 'REFERENTIEL.PRODUITS.FORM.COEFFICIENT' | translate }}</label>
+            <input id="coefficient" type="number" min="0" step="0.01" name="coefficient" [(ngModel)]="modele.coefficient" />
+          </div>
+          <div class="form-field">
+            <label for="prixVenteTTC">{{ 'REFERENTIEL.PRODUITS.FORM.PRIX_VENTE_TTC' | translate }}</label>
+            <input id="prixVenteTTC" type="number" min="0" step="0.01" name="prixVenteTTC" [(ngModel)]="modele.prixVenteTTC" />
+          </div>
+          <div class="form-field">
+            <label for="tauxTVA">{{ 'REFERENTIEL.PRODUITS.FORM.TAUX_TVA' | translate }}</label>
+            <input id="tauxTVA" type="number" min="0" step="0.01" name="tauxTVA" [(ngModel)]="modele.tauxTVA" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'REFERENTIEL.PRODUITS.FORM.SECTION_GESTION' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="stockMinimum">{{ 'REFERENTIEL.PRODUITS.FORM.STOCK_MINIMUM' | translate }}</label>
+            <input id="stockMinimum" type="number" min="0" step="1" name="stockMinimum" [(ngModel)]="modele.stockMinimum" />
+          </div>
+          <div class="form-field">
+            <label for="stockMaximum">{{ 'REFERENTIEL.PRODUITS.FORM.STOCK_MAXIMUM' | translate }}</label>
+            <input id="stockMaximum" type="number" min="0" step="1" name="stockMaximum" [(ngModel)]="modele.stockMaximum" />
+          </div>
+          <div class="form-field">
+            <label for="quantiteReassort">{{ 'REFERENTIEL.PRODUITS.FORM.QUANTITE_REASSORT' | translate }}</label>
+            <input id="quantiteReassort" type="number" min="0" step="1" name="quantiteReassort" [(ngModel)]="modele.quantiteReassort" />
+          </div>
+          <div class="form-field">
+            <label for="fournisseurPrefere">{{ 'REFERENTIEL.PRODUITS.FORM.FOURNISSEUR_PREFERE' | translate }}</label>
+            <select id="fournisseurPrefere" name="fournisseurPrefere" [(ngModel)]="modele.fournisseurPrefere">
+              <option [value]="null"></option>
+              @for (fournisseur of fournisseurs(); track fournisseur._id) {
+                <option [value]="fournisseur._id">{{ fournisseur.raisonSociale }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field form-field--checkbox">
+            <input id="indispensable" type="checkbox" name="indispensable" [(ngModel)]="modele.indispensable" />
+            <label for="indispensable">{{ 'REFERENTIEL.PRODUITS.FORM.INDISPENSABLE' | translate }}</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <a class="btn-secondary" routerLink="/referentiel/produits">{{ 'REFERENTIEL.PRODUITS.FORM.CANCEL' | translate }}</a>
+        <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
+          {{ 'REFERENTIEL.PRODUITS.FORM.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

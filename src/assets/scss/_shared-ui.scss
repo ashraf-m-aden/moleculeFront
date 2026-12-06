@@ -1,0 +1,300 @@
+// ============================================
+// SHARED UI — chrome générique des écrans de données (liste + formulaire).
+//
+// Volontairement SANS règle métier : rien ici ne connaît un produit, un
+// fournisseur ou un lot. C'est la même logique que "shared/ reste sans règle
+// métier" dans les bonnes pratiques d'architecture — première brique posée
+// par le module referentiel, déjà écrite pour être reprise par les modules
+// suivants (approvisionnement, stock-lots...) sans dupliquer ces classes.
+//
+// Classes globales (pas de scope par composant) : importé une seule fois
+// dans styles.scss, utilisé par les templates de n'importe quel composant.
+// ============================================
+
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.page {
+  // Pleine largeur du contenu du shell — pas de colonne centrée artificielle.
+  // `.form-card`/`.search-bar` gardent leur propre largeur de lecture
+  // confortable plus bas : c'est une largeur de formulaire/champ, pas un
+  // gaspillage d'espace à combler, les deux ne se traitent pas pareil.
+  width: 100%;
+  padding: $spacing-8 $spacing-6;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-4;
+  margin-bottom: $spacing-6;
+
+  h1 {
+    font-size: $font-xl;
+    font-weight: $font-bold;
+    color: $color-text-primary;
+    margin: 0;
+  }
+}
+
+.page-header__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-4;
+}
+
+.btn-primary {
+  @include button-primary;
+}
+
+.btn-secondary {
+  @include button-secondary;
+}
+
+.search-bar {
+  display: flex;
+  gap: $spacing-3;
+  margin-bottom: $spacing-5;
+  max-width: 480px;
+}
+
+.search-bar__input {
+  @include input-base;
+  flex: 1;
+}
+
+.state-message {
+  color: $color-text-muted;
+  font-size: $font-sm;
+  padding: $spacing-4 0;
+}
+
+.state-message--error {
+  color: $color-danger-dark;
+}
+
+.data-table-wrap {
+  @include card-base;
+  overflow-x: auto;
+  // Même logique que .form-card/.search-bar plus haut : une page pleine
+  // largeur ne veut pas dire qu'un tableau à 5-6 colonnes doit s'étirer
+  // jusqu'au bord sur un grand écran. Avec `table-layout: auto` + `width:
+  // 100%` (table-base), l'espace en trop se répartit n'importe comment entre
+  // les colonnes courtes (statut, actions, identifiant) et donne un tableau
+  // creux, pas un tableau qui "utilise bien" la largeur.
+  max-width: 1100px;
+}
+
+.data-table {
+  @include table-base;
+}
+
+.data-table__actions {
+  display: flex;
+  gap: $spacing-3;
+  white-space: nowrap;
+
+  a {
+    color: $color-primary;
+    font-weight: $font-medium;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  button {
+    background: none;
+    border: none;
+    color: $color-text-muted;
+    font-size: $font-sm;
+    font-weight: $font-medium;
+    cursor: pointer;
+    padding: 0;
+
+    &:hover {
+      color: $color-danger-dark;
+    }
+  }
+}
+
+.badge {
+  @include badge($color-gray-100, $color-text-secondary);
+}
+
+.badge--success {
+  @include badge($color-primary-alpha-10, $color-success-dark);
+}
+
+.badge--muted {
+  @include badge($color-gray-100, $color-text-muted);
+}
+
+// ---------- Import CSV (chrome du composant générique shared/csv-import) ----------
+
+.csv-import {
+  @include flex-column;
+  gap: $spacing-2;
+}
+
+.csv-import__controls {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+}
+
+// Masqué visuellement plutôt qu'avec l'attribut `hidden` : le clic
+// programmatique déclenché par le bouton (`entreeFichier.click()`) fonctionne
+// même sur un input à `display: none`, pas besoin de le garder visible.
+.csv-import__input-fichier {
+  display: none;
+}
+
+.csv-import__modele {
+  background: none;
+  border: none;
+  color: $color-text-muted;
+  font-size: $font-sm;
+  font-weight: $font-medium;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+
+  &:hover {
+    color: $color-primary;
+  }
+}
+
+.csv-import-report {
+  @include card-base;
+  padding: $spacing-3 $spacing-4;
+  font-size: $font-sm;
+  color: $color-success-dark;
+  max-width: 480px;
+
+  &.csv-import-report--avec-erreurs {
+    color: $color-text-primary;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.csv-import-report__erreurs {
+  list-style: none;
+  margin: $spacing-2 0 0;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  color: $color-danger-dark;
+
+  li {
+    padding: $spacing-1 0;
+    border-top: 1px solid $color-border-medium;
+
+    &:first-child {
+      border-top: none;
+    }
+  }
+}
+
+// ---------- Formulaires (créer / modifier une fiche) ----------
+
+.form-card {
+  @include card-base;
+  @include flex-column;
+  max-width: 760px;
+  padding: $spacing-8;
+  gap: $spacing-6;
+}
+
+.form-section {
+  border: none;
+  padding: 0;
+  margin: 0;
+
+  legend {
+    @include label-base;
+    margin-bottom: $spacing-3;
+    padding: 0;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-4;
+
+  @include respond(phone) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  @include flex-column;
+  gap: $spacing-2;
+
+  label {
+    @include label-base;
+    margin-bottom: 0;
+  }
+
+  // `:not([type='checkbox'])` est essentiel : sans lui, une case à cocher
+  // hérite de `width:100%` + padding + bordure d'input-base (pensé pour un
+  // champ texte) — elle devient une grande boîte invisible qui pousse son
+  // libellé loin à droite et gonfle la hauteur de toute la ligne. Bug trouvé
+  // via une capture d'écran de `admin/comptes` (case "Compte actif" flottant
+  // au milieu de sa cellule, libellé éloigné) — touchait en réalité toute
+  // case à cocher du formulaire (rôles compris), pas seulement celle-là.
+  input:not([type='checkbox']),
+  select {
+    @include input-base;
+  }
+
+  input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: $color-primary;
+    cursor: pointer;
+  }
+}
+
+.role-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-3;
+
+  @include respond(phone) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field--checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: $spacing-3;
+  // Dans `.form-grid`, une cellule s'étire par défaut à la hauteur de la
+  // ligne — une case à cocher (courte) à côté d'un champ texte (plus haut,
+  // label+input) flotterait sinon au centre d'une cellule trop grande pour
+  // elle. `start` la cale en haut, comme tous ses voisins.
+  align-self: start;
+
+  label {
+    margin-bottom: 0;
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: $font-sm;
+    font-weight: $font-medium;
+    color: $color-text-primary;
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: $spacing-3;
+  justify-content: flex-end;
+}

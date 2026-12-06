@@ -1,0 +1,70 @@
+<div class="page">
+  <div class="page-header">
+    <h1>{{ (idEdition ? 'ADMIN.COMPTES.FORM.TITLE_EDIT' : 'ADMIN.COMPTES.FORM.TITLE_NEW') | translate }}</h1>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else {
+    <form class="form-card" (ngSubmit)="submit()" #form="ngForm">
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="login">{{ 'ADMIN.COMPTES.FORM.LOGIN' | translate }}</label>
+          <input id="login" type="text" name="login" [(ngModel)]="modele.login" required [disabled]="!!idEdition" />
+        </div>
+
+        @if (!idEdition) {
+          <div class="form-field">
+            <label for="password">{{ 'ADMIN.COMPTES.FORM.PASSWORD' | translate }}</label>
+            <input id="password" type="password" name="password" [(ngModel)]="modele.password" required minlength="8" autocomplete="new-password" />
+          </div>
+        }
+
+        <div class="form-field">
+          <label for="name">{{ 'ADMIN.COMPTES.FORM.NOM' | translate }}</label>
+          <input id="name" type="text" name="name" [(ngModel)]="modele.name" required />
+        </div>
+
+        <div class="form-field">
+          <label for="siteId">{{ 'ADMIN.COMPTES.FORM.SITE_ID' | translate }}</label>
+          <input id="siteId" type="text" name="siteId" [(ngModel)]="modele.siteId" />
+        </div>
+
+        @if (idEdition) {
+          <div class="form-field form-field--checkbox">
+            <input id="enabled" type="checkbox" name="enabled" [(ngModel)]="modele.enabled" />
+            <label for="enabled">{{ 'ADMIN.COMPTES.FORM.ENABLED' | translate }}</label>
+          </div>
+        }
+      </div>
+
+      <fieldset class="form-section">
+        <legend>{{ 'ADMIN.COMPTES.FORM.ROLES' | translate }}</legend>
+        <div class="role-checklist">
+          @for (option of roleOptions; track option.value) {
+            <div class="form-field form-field--checkbox">
+              <input
+                [id]="'role-' + option.value"
+                type="checkbox"
+                [checked]="roleCoche(option.value)"
+                (change)="basculerRole(option.value, $any($event.target).checked)"
+              />
+              <label [for]="'role-' + option.value">{{ option.label }}</label>
+            </div>
+          }
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <a class="btn-secondary" routerLink="/admin/comptes">{{ 'ADMIN.COMPTES.FORM.CANCEL' | translate }}</a>
+        <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
+          {{ 'ADMIN.COMPTES.FORM.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

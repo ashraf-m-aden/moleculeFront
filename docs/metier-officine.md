@@ -168,11 +168,29 @@ lui-même, ce qui est pire.
 
 ### État du code
 
-Aujourd'hui `app/models/user.js` porte un simple `roles: [String]` et le seed crée un unique
-`ADMIN`. Les rôles ci-dessus sont la cible, pas l'existant. Quand les premiers rôles métier
-arriveront, il faudra trancher : liste de rôles en dur, ou rôles porteurs de permissions
-configurables. Pour une officine unique, une **liste de rôles en dur avec une matrice de permissions
-en code** suffit et évite une usine à gaz.
+Côté frontend, la matrice ci-dessus est encodée : `core/structure/role.ts` (enum `Role`, les 8 rôles)
+et `core/structure/module-access.ts` (`MODULE_ACCESS`, la table écriture/lecture/destinataire par
+module) sont la traduction directe de ce tableau en **liste de rôles en dur avec une matrice de
+permissions en code** — l'arbitrage le plus simple pour une officine unique, pas une usine à gaz.
+Pattern repris de l'enum `Permission` + guard déclaratif de Totalis, voir
+[`reuse-totalis.md`](reuse-totalis.md#admin--comptes-rôles-permissions).
+
+Côté backend (`molecule-plus-back`), un compte peut maintenant être créé/modifié/désactivé via
+`/api/users` (module admin, lot transversal) — `app/models/user.js` lui-même n'a pas changé de forme
+(toujours `roles: [String]`), mais il n'est plus seulement créé par le script de seed. Chaque
+création/modification de compte écrit une entrée `AuditLog` (`before`/`after`/`changedFields`) —
+voir [`reuse-totalis.md`](reuse-totalis.md#admin--comptes-rôles-permissions) pour le schéma repris de
+Totalis.
+
+Côté backend toujours, la vérification serveur de `MODULE_ACCESS` est désormais **générique** :
+`molecule-plus-back/app/structure/module-access.js` reflète la même table que le frontend, et
+`middleware/requireModuleAccess(module, niveau)` la consulte — une route déclare `(module, niveau)`
+plutôt que de recopier une liste de rôles. Avant, `referentiel` et `admin` avaient chacun leur propre
+`requireRoles("TITULAIRE", ...)` en dur, ce qui aurait rendu facile d'oublier le contrôle sur un
+nouveau module (un appel HTTP direct aurait alors contourné le guard côté client,
+`core/guard/module-access.guard.ts`, qui reste de l'UX, pas la sécurité). Toujours manquant : un
+garde-fou contre l'auto-verrouillage (un Titulaire qui se retire son propre rôle) — à traiter si le
+besoin se présente.
 
 ## 5. Approvisionnement : du besoin à la livraison
 
@@ -356,6 +374,9 @@ client et la responsabilité pénale du pharmacien ; aucun gain d'ergonomie ne v
 Un périmé n'est pas « sorti du stock », il est **détruit avec procès-verbal** : produit, lot,
 quantité, valeur, motif, date, opérateur, validateur. Le PV est archivé et la valeur détruite alimente
 l'indicateur de démarque — c'est ce qui permet de voir qu'un produit est systématiquement surcommandé.
+Totalis a un modèle de retrait proche (`medicamentSuppresionExpire.js`) mais **sans** `motif` ni
+`validateur` — un manque réel à ne pas reproduire, voir
+[`reuse-totalis.md`](reuse-totalis.md#stock-lots--lots-péremption-mouvements-fefo).
 
 ## 8. La vente au comptoir
 
@@ -374,6 +395,11 @@ fermeture.
 Plusieurs sessions sont ouvertes en parallèle sur plusieurs postes ; l'écart doit être imputable à un
 opérateur précis, ce qui est impossible avec une caisse unique partagée. Une session non fermée en fin
 de journée est une alerte.
+
+**Vide confirmé côté Totalis** : son module « caisse » est de l'encaissement de factures + reporting,
+pas un modèle de poste de caisse — aucun fond de caisse, ouverture/fermeture ou écart par opérateur à
+récupérer. À construire entièrement, voir
+[`reuse-totalis.md`](reuse-totalis.md#vente-caisse--pos-session-de-caisse-paiement).
 
 ### 8.2 Le déroulé d'une vente
 
@@ -443,7 +469,9 @@ Le régime le plus strict, et celui qui justifie à lui seul une gestion fine de
 
 Les modalités légales exactes applicables à Djibouti sont *à confirmer* avant de coder ce module —
 c'est le seul où une erreur d'implémentation a des conséquences pénales pour l'utilisateur. À traiter
-après le socle, jamais à l'approximation.
+après le socle, jamais à l'approximation. Confirmé par l'audit de Totalis : aucun registre, coffre ou
+balance permanente n'existe nulle part dans son code — ce module est entièrement greenfield, voir
+[`reuse-totalis.md`](reuse-totalis.md#ordonnances--dispensation--stupéfiants).
 
 ## 10. Clients, crédit et tiers payant
 
@@ -496,6 +524,11 @@ Trois exigences de conception : chaque alerte porte un **destinataire par rôle*
 « tout le monde »), une **action attendue** explicite, et un état (nouvelle / vue / traitée / ignorée
 avec motif). Les canaux au-delà de l'affichage in-app (SMS, mail) viendront plus tard.
 
+Totalis a un schéma de notification directement récupérable pour cette collection (un document par
+événement, `destinataires[]` + `luPar[]`) — à étendre avec `traitePar[]`/`ignorePar[{user, motif}]`
+pour couvrir la state machine complète ci-dessus, voir
+[`reuse-totalis.md`](reuse-totalis.md#alertes--transversal).
+
 ## 12. Retours, avoirs et destructions
 
 - **Retour client** : un médicament sorti de l'officine est en principe **non revendable** — la chaîne
@@ -530,11 +563,21 @@ Deux indicateurs méritent d'être affichés ensemble : **rotation** et **valeur
 jours**. C'est le couple qui révèle le vrai problème d'une officine — du stock acheté trop tôt, trop
 gros, et qui va finir détruit.
 
+Les formules de rotation/couverture et les paliers de péremption avec valeur perdue existent déjà,
+testés en prod, dans les agrégations Mongo de Totalis — à copier, voir
+[`reuse-totalis.md`](reuse-totalis.md#pilotage--indicateurs).
+
 ## 14. Traçabilité et conformité
 
 **Journal d'audit** sur les actions sensibles : changement de prix, annulation de vente, ajustement de
 stock, levée de blocage, remise hors barème, suppression, modification de rôle. Pour chacune :
-utilisateur, horodatage, valeur avant / après, motif. **Non modifiable, non supprimable.**
+utilisateur, horodatage, valeur avant / après, motif. **Non modifiable, non supprimable.** Démarré
+avec le module `admin` : `molecule-plus-back/app/models/auditLog.js` (schéma repris de Totalis, voir
+[`reuse-totalis.md`](reuse-totalis.md#admin--comptes-rôles-permissions)) trace aujourd'hui la création
+et la modification d'un compte (dont « modification de rôle », explicitement citée ci-dessus) —
+les autres actions sensibles de la liste (prix, vente, stock...) devront écrire dans la même
+collection quand leurs modules respectifs existeront. Pas encore d'écran de consultation du journal,
+ni de champ « motif » distinct des `changedFields`.
 
 **Registre des stupéfiants** : voir §9.3.
 
@@ -565,7 +608,7 @@ avoir du stock sans réception.
 | Lot | Contenu | État |
 |---|---|---|
 | **0** | Authentification, rôles techniques | ✅ fait |
-| **1** | Référentiel produits + fournisseurs | à faire |
+| **1** | Référentiel produits + fournisseurs | 🚧 en cours — CRUD posé, voir [`reuse-totalis.md`](reuse-totalis.md#referentiel--produits--fournisseurs) |
 | **2** | Réception / entrée en stock **avec lots et péremption**, journal des mouvements | à faire |
 | **3** | **Vente au comptoir + caisse** — le cœur POS | à faire |
 | **4** | Alertes seuils et péremption | à faire |
