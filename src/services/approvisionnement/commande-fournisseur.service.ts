@@ -1,9 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { environment } from 'environments/environment';
 import { CommandeFournisseur, CommandeFournisseurInput } from 'core/types/CommandeFournisseur';
 import { ReceptionInput, ReceptionResultat } from 'core/types/Reception';
+import { Page } from 'core/types/Page';
 
 @Injectable({ providedIn: 'root' })
 export class CommandeFournisseurService {
@@ -16,6 +18,22 @@ export class CommandeFournisseurService {
     if (query.fournisseur) params = params.set('fournisseur', query.fournisseur);
 
     return this.http.get<CommandeFournisseur[]>(this.baseUrl, { params });
+  }
+
+  /** Variante paginée pour l'écran de liste — voir ProduitService.listPagine pour le détail du contrat. */
+  listPagine(query: { statut?: string; fournisseur?: string; page?: number; limite?: number } = {}): Observable<Page<CommandeFournisseur>> {
+    let params = new HttpParams();
+    if (query.statut) params = params.set('statut', query.statut);
+    if (query.fournisseur) params = params.set('fournisseur', query.fournisseur);
+    params = params.set('page', String(query.page ?? 1));
+    params = params.set('limite', String(query.limite ?? 50));
+
+    return this.http.get<CommandeFournisseur[]>(this.baseUrl, { params, observe: 'response' }).pipe(
+      map((reponse) => ({
+        items: reponse.body ?? [],
+        total: Number(reponse.headers.get('X-Total-Count') ?? reponse.body?.length ?? 0),
+      })),
+    );
   }
 
   get(id: string): Observable<CommandeFournisseur> {

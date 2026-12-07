@@ -7,11 +7,14 @@ import { InventaireService } from 'services/stock-lots/inventaire.service';
 import { ModuleName, hasModuleAccess } from 'core/structure/module-access';
 import { InventaireResume } from 'core/types/Inventaire';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { PaginationComponent } from 'shared/pagination/pagination.component';
+
+const LIMITE_PAR_PAGE = 50;
 
 @Component({
   selector: 'app-inventaire-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent],
   templateUrl: './inventaire-list.component.html',
 })
 export class InventaireListComponent {
@@ -21,8 +24,15 @@ export class InventaireListComponent {
   readonly inventaires = signal<InventaireResume[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly page = signal(1);
+  readonly totalPages = signal(1);
 
   constructor() {
+    this.charger();
+  }
+
+  changerPage(page: number): void {
+    this.page.set(page);
     this.charger();
   }
 
@@ -38,9 +48,10 @@ export class InventaireListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.inventaireService.list().subscribe({
-      next: (inventaires) => {
-        this.inventaires.set(inventaires);
+    this.inventaireService.listPagine({ page: this.page(), limite: LIMITE_PAR_PAGE }).subscribe({
+      next: ({ items, total }) => {
+        this.inventaires.set(items);
+        this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
         this.loading.set(false);
       },
       error: () => {

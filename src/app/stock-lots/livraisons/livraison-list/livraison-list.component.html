@@ -9,7 +9,7 @@
     </h1>
   </div>
 
-  <form class="search-bar" (ngSubmit)="charger()">
+  <form class="search-bar" (ngSubmit)="rechercher()">
     <select name="filtreFournisseur" [(ngModel)]="filtreFournisseur">
       <option value="">{{ 'STOCK_LOTS.LIVRAISONS.FILTER_FOURNISSEUR_TOUS' | translate }}</option>
       @for (fournisseur of fournisseurs(); track fournisseur._id) {
@@ -54,5 +54,6 @@
         </tbody>
       </table>
     </div>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="changerPage($event)" />
   }
 </div>

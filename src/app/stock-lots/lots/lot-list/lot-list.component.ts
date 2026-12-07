@@ -7,6 +7,7 @@ import { LotService } from 'services/stock-lots/lot.service';
 import { STATUT_LOT_LABELS, STATUT_LOT_BADGE, STATUT_LOT_OPTIONS } from 'core/structure/lot-labels';
 import { Lot, ProduitLot } from 'core/types/Lot';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { PaginationComponent } from 'shared/pagination/pagination.component';
 
 // Paliers de surveillance de péremption — molecule-plus-front/docs/
 // metier-officine.md §7.3. Purement informatif à l'affichage : rien ici ne
@@ -14,11 +15,12 @@ import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 // planifiée ne le fait basculer automatiquement pour l'instant).
 const SEUIL_A_ECOULER_JOURS = 90;
 const SEUIL_A_RETIRER_JOURS = 30;
+const LIMITE_PAR_PAGE = 50;
 
 @Component({
   selector: 'app-lot-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent],
   templateUrl: './lot-list.component.html',
 })
 export class LotListComponent {
@@ -31,10 +33,22 @@ export class LotListComponent {
   readonly lots = signal<Lot[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly page = signal(1);
+  readonly totalPages = signal(1);
   recherche = '';
   filtreStatut = '';
 
   constructor() {
+    this.charger();
+  }
+
+  changerPage(page: number): void {
+    this.page.set(page);
+    this.charger();
+  }
+
+  rechercher(): void {
+    this.page.set(1);
     this.charger();
   }
 
@@ -67,15 +81,18 @@ export class LotListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.lotService.list({ q: this.recherche || undefined, statut: this.filtreStatut || undefined }).subscribe({
-      next: (lots) => {
-        this.lots.set(lots);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('STOCK_LOTS.LOTS.ERREUR_CHARGEMENT');
-        this.loading.set(false);
-      },
-    });
+    this.lotService
+      .listPagine({ q: this.recherche || undefined, statut: this.filtreStatut || undefined, page: this.page(), limite: LIMITE_PAR_PAGE })
+      .subscribe({
+        next: ({ items, total }) => {
+          this.lots.set(items);
+          this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('STOCK_LOTS.LOTS.ERREUR_CHARGEMENT');
+          this.loading.set(false);
+        },
+      });
   }
 }

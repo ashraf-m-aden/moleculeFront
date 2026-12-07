@@ -6,11 +6,14 @@ import { CompteService } from 'services/admin/compte.service';
 import { getRoleLabel } from 'core/structure/role';
 import { UserLoad } from 'core/types/User';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { PaginationComponent } from 'shared/pagination/pagination.component';
+
+const LIMITE_PAR_PAGE = 50;
 
 @Component({
   selector: 'app-compte-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent],
   templateUrl: './compte-list.component.html',
 })
 export class CompteListComponent {
@@ -22,8 +25,15 @@ export class CompteListComponent {
   readonly comptes = signal<UserLoad[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly page = signal(1);
+  readonly totalPages = signal(1);
 
   constructor() {
+    this.charger();
+  }
+
+  changerPage(page: number): void {
+    this.page.set(page);
     this.charger();
   }
 
@@ -31,9 +41,10 @@ export class CompteListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.compteService.list().subscribe({
-      next: (comptes) => {
-        this.comptes.set(comptes);
+    this.compteService.listPagine({ page: this.page(), limite: LIMITE_PAR_PAGE }).subscribe({
+      next: ({ items, total }) => {
+        this.comptes.set(items);
+        this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
         this.loading.set(false);
       },
       error: () => {

@@ -1,8 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { environment } from 'environments/environment';
 import { Inventaire, InventaireInput, InventaireResume } from 'core/types/Inventaire';
+import { Page } from 'core/types/Page';
 
 @Injectable({ providedIn: 'root' })
 export class InventaireService {
@@ -11,6 +13,20 @@ export class InventaireService {
 
   list(): Observable<InventaireResume[]> {
     return this.http.get<InventaireResume[]>(this.baseUrl);
+  }
+
+  /** Variante paginée pour l'écran de liste — voir ProduitService.listPagine pour le détail du contrat. */
+  listPagine(query: { page?: number; limite?: number } = {}): Observable<Page<InventaireResume>> {
+    let params = new HttpParams();
+    params = params.set('page', String(query.page ?? 1));
+    params = params.set('limite', String(query.limite ?? 50));
+
+    return this.http.get<InventaireResume[]>(this.baseUrl, { params, observe: 'response' }).pipe(
+      map((reponse) => ({
+        items: reponse.body ?? [],
+        total: Number(reponse.headers.get('X-Total-Count') ?? reponse.body?.length ?? 0),
+      })),
+    );
   }
 
   get(id: string): Observable<Inventaire> {

@@ -8,11 +8,14 @@ import { FournisseurService } from 'services/referentiel/fournisseur.service';
 import { Livraison } from 'core/types/Livraison';
 import { Fournisseur } from 'core/types/Fournisseur';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { PaginationComponent } from 'shared/pagination/pagination.component';
+
+const LIMITE_PAR_PAGE = 50;
 
 @Component({
   selector: 'app-livraison-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent],
   templateUrl: './livraison-list.component.html',
 })
 export class LivraisonListComponent {
@@ -23,10 +26,22 @@ export class LivraisonListComponent {
   readonly fournisseurs = signal<Fournisseur[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly page = signal(1);
+  readonly totalPages = signal(1);
   filtreFournisseur = '';
 
   constructor() {
     this.fournisseurService.list().subscribe((fournisseurs) => this.fournisseurs.set(fournisseurs));
+    this.charger();
+  }
+
+  changerPage(page: number): void {
+    this.page.set(page);
+    this.charger();
+  }
+
+  rechercher(): void {
+    this.page.set(1);
     this.charger();
   }
 
@@ -42,15 +57,18 @@ export class LivraisonListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.livraisonService.list({ fournisseur: this.filtreFournisseur || undefined }).subscribe({
-      next: (livraisons) => {
-        this.livraisons.set(livraisons);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('STOCK_LOTS.LIVRAISONS.ERREUR_CHARGEMENT');
-        this.loading.set(false);
-      },
-    });
+    this.livraisonService
+      .listPagine({ fournisseur: this.filtreFournisseur || undefined, page: this.page(), limite: LIMITE_PAR_PAGE })
+      .subscribe({
+        next: ({ items, total }) => {
+          this.livraisons.set(items);
+          this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('STOCK_LOTS.LIVRAISONS.ERREUR_CHARGEMENT');
+          this.loading.set(false);
+        },
+      });
   }
 }

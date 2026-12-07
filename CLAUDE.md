@@ -496,17 +496,24 @@ l'utilisateur :
   `disable()`, seulement si le compte/produit/fournisseur est actuellement actif (jamais de
   confirmation pour réactiver). **Vérifié en navigateur** : annuler la confirmation laisse le produit
   "Actif" (aucun appel réseau), l'accepter le désactive normalement.
-- **Pagination des listes produits/fournisseurs** — `GET /api/produits`/`GET /api/fournisseurs`
-  acceptent désormais `page`/`limite` optionnels ; absents, le comportement est strictement inchangé
-  (liste complète, pas d'en-tête) — seul `ProduitService.listPagine()`/`FournisseurService.
-  listPagine()` (nouvelles méthodes, à côté de `list()` qui reste utilisé tel quel par tous les
-  `<select>` de formulaire qui ont besoin du catalogue entier) les demandent. Total renvoyé via
-  l'en-tête `X-Total-Count` — `cors()` doit explicitement lister `exposedHeaders: ["X-Total-Count"]`
-  dans `app/index.js`, sans quoi le navigateur masque l'en-tête au JS même en CORS autorisé (bug
-  trouvé en testant, pas en écrivant). Composant générique `shared/pagination/pagination.component.ts`
-  (page/totalPages/pageChange, aucune règle métier, masqué si `totalPages <= 1`). **Vérifié par API
-  directe** (pas en navigateur) : `page=1`/`page=2` avec `limite=1` renvoient bien deux produits
-  différents, `X-Total-Count` correct.
+- **Pagination — généralisée à toutes les listes du repo, pas seulement produits/fournisseurs.**
+  D'abord posée sur `produit-list`/`fournisseur-list` seuls, puis étendue sur demande explicite
+  ("pagination partout") à `compte-list`, `commande-list`, `lot-list`, `livraison-list`,
+  `inventaire-list` — les 7 écrans de liste du repo qui chargeaient tout sans pagination en ont
+  désormais une. Même méthode `listPagine(...)` ajoutée à chaque service (`CompteService`,
+  `CommandeFournisseurService`, `LotService`, `LivraisonService`, `InventaireService`), toujours à
+  côté de `list()` existant (inchangé, utilisé par les `<select>` de formulaire qui ont besoin du
+  catalogue/de la liste entière) — jamais une seule méthode qui change de forme selon un paramètre.
+  Même composant générique `shared/pagination/pagination.component.ts` (page/totalPages/pageChange,
+  masqué si `totalPages <= 1`) posé sur les 7 templates. Backend : les 5 nouvelles routes acceptent
+  `page`/`limite` optionnels via le même utilitaire `paginer()` (voir `molecule-plus-back/CLAUDE.md`),
+  absents → comportement strictement inchangé. **Vérifié en navigateur** sur les 3 écrans qui n'avaient
+  jamais été ouverts depuis cette extension (`admin/comptes`, `approvisionnement/commandes`,
+  `stock-lots/lots`) : chargement sans erreur, requête réseau confirmée
+  (`GET /api/lots?page=1&limite=50`), sidebar à jour (3 sous-liens sous Stock & lots). Les listes
+  actuelles (2 à 10 éléments chacune) ne dépassent jamais une page — le contrôle de pagination reste
+  donc invisible par design ; seul le comportement API (page 1 ≠ page 2, `X-Total-Count` correct) a
+  été vérifié en conditions de vrai dépassement, via appel direct sur chacun des 7 endpoints.
 - **Filtre fournisseur sur l'écran Livraisons** — le backend (`GET /api/livraisons`) acceptait déjà
   `fournisseur`/`commandeFournisseur`, jamais exposé côté UI ; `livraison-list` a maintenant un
   `<select>` fournisseur (même liste que `FournisseurService.list()`, pas de pagination ici — nombre

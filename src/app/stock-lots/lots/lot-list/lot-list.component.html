@@ -9,7 +9,7 @@
     </h1>
   </div>
 
-  <form class="search-bar" (ngSubmit)="charger()">
+  <form class="search-bar" (ngSubmit)="rechercher()">
     <input
       class="search-bar__input"
       type="text"
@@ -76,5 +76,6 @@
         </tbody>
       </table>
     </div>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="changerPage($event)" />
   }
 </div>

@@ -16,7 +16,7 @@
     }
   </div>
 
-  <form class="search-bar" (ngSubmit)="charger()">
+  <form class="search-bar" (ngSubmit)="rechercher()">
     <select class="search-bar__input" name="filtreStatut" [(ngModel)]="filtreStatut">
       <option value="">{{ 'APPROVISIONNEMENT.COMMANDES.FILTER_STATUT_TOUS' | translate }}</option>
       @for (option of statutOptions; track option.value) {
@@ -65,5 +65,6 @@
         </tbody>
       </table>
     </div>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="changerPage($event)" />
   }
 </div>

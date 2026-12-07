@@ -10,11 +10,14 @@ import { ROLES_GESTION_COMMANDES } from 'core/structure/approvisionnement-roles'
 import { STATUT_COMMANDE_LABELS, STATUT_COMMANDE_BADGE, STATUT_COMMANDE_OPTIONS } from 'core/structure/commande-fournisseur-labels';
 import { CommandeFournisseur } from 'core/types/CommandeFournisseur';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { PaginationComponent } from 'shared/pagination/pagination.component';
+
+const LIMITE_PAR_PAGE = 50;
 
 @Component({
   selector: 'app-commande-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent],
   templateUrl: './commande-list.component.html',
 })
 export class CommandeListComponent {
@@ -28,9 +31,21 @@ export class CommandeListComponent {
   readonly commandes = signal<CommandeFournisseur[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly page = signal(1);
+  readonly totalPages = signal(1);
   filtreStatut = '';
 
   constructor() {
+    this.charger();
+  }
+
+  changerPage(page: number): void {
+    this.page.set(page);
+    this.charger();
+  }
+
+  rechercher(): void {
+    this.page.set(1);
     this.charger();
   }
 
@@ -47,9 +62,10 @@ export class CommandeListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.commandeService.list({ statut: this.filtreStatut || undefined }).subscribe({
-      next: (commandes) => {
-        this.commandes.set(commandes);
+    this.commandeService.listPagine({ statut: this.filtreStatut || undefined, page: this.page(), limite: LIMITE_PAR_PAGE }).subscribe({
+      next: ({ items, total }) => {
+        this.commandes.set(items);
+        this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
         this.loading.set(false);
       },
       error: () => {
