@@ -21,8 +21,9 @@
 }
 
 .dashboard__welcome h1 {
+  font-family: $font-display;
   font-size: $font-2xl;
-  font-weight: $font-bold;
+  font-weight: $font-semibold;
   color: $color-text-primary;
   margin: 0;
 }

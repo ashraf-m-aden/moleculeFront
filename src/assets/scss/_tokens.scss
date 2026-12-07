@@ -1,41 +1,49 @@
 // ============================================
-// DESIGN TOKENS — repris du design system Totalis
-// (src/assets/scss/_tokens.scss) pour garder une identité
-// visuelle familière entre les deux produits.
+// DESIGN TOKENS — identité "Pharmacie de quartier"
+//
+// Remplace l'identité "bleu de minuit" reprise de Totalis par une palette
+// propre à Molecule+ : vert apothicaire + accent laiton, neutres à légère
+// dominante sage (pas un gris pur — un gris choisi, pas par défaut), serif
+// Fraunces pour les titres au-dessus d'un corps de texte Work Sans. Choisie
+// parmi trois pistes proposées (voir l'artifact de maquettes) — les deux
+// autres ("Comptoir du marché", "Console de pilotage") restent disponibles
+// comme alternatives si le besoin se représente.
 // ============================================
 
-// Primary Colors
-$color-primary: #0066cc;
-$color-primary-dark: #004d99;
-$color-primary-light: #3385d6;
-$color-primary-lighter: #e6f2ff;
+// Primary Colors — vert apothicaire
+$color-primary: #1f6f54;
+$color-primary-dark: #154a38;
+$color-primary-light: #4f9b81;
+$color-primary-lighter: #e7f3ec;
 
-// Secondary
-$color-secondary: #6366f1;
-$color-secondary-dark: #4f46e5;
+// Secondary — accent laiton (balance de pharmacie), utilisé pour la famille
+// "technique" du tableau de bord
+$color-secondary: #b08d3f;
+$color-secondary-dark: #8a6b28;
 
-// Success / Warning / Danger / Info
-$color-success: #00c853;
-$color-success-dark: #00a045;
-$color-warning: #ff9800;
-$color-warning-dark: #f57c00;
-$color-danger: #f44336;
-$color-danger-dark: #d32f2f;
-$color-info: #00bcd4;
+// Success / Warning / Danger / Info — tons sourds, cohérents avec le vert
+// primaire plutôt que des couleurs "signal" criardes
+$color-success: #2f8f5b;
+$color-success-dark: #1f6f3f;
+$color-warning: #c77d2b;
+$color-warning-dark: #9a5b1e;
+$color-danger: #b23a3a;
+$color-danger-dark: #8c2f2f;
+$color-info: #5b8894;
 
-// Neutral Gray Scale
+// Neutral Scale — gris à dominante sage (choisi, pas un gris pur par défaut)
 $color-white: #ffffff;
 $color-black: #000000;
-$color-gray-50: #f9fafb;
-$color-gray-100: #f3f4f6;
-$color-gray-200: #e5e7eb;
-$color-gray-300: #d1d5db;
-$color-gray-400: #9ca3af;
-$color-gray-500: #6b7280;
-$color-gray-600: #4b5563;
-$color-gray-700: #374151;
-$color-gray-800: #1f2937;
-$color-gray-900: #111827;
+$color-gray-50: #f6f8f2;
+$color-gray-100: #ecf0e6;
+$color-gray-200: #dde4d8;
+$color-gray-300: #c3cdb8;
+$color-gray-400: #9ba890;
+$color-gray-500: #647066;
+$color-gray-600: #4c564a;
+$color-gray-700: #394133;
+$color-gray-800: #263024;
+$color-gray-900: #1e2a22;
 
 $color-primary-alpha-10: rgba($color-primary, 0.1);
 $color-primary-alpha-20: rgba($color-primary, 0.2);
@@ -46,7 +54,7 @@ $color-text-secondary: $color-gray-700;
 $color-text-muted: $color-gray-500;
 $color-text-disabled: $color-gray-400;
 
-$color-bg-base: #f0f4f8;
+$color-bg-base: #f5f7f1;
 $color-bg-secondary: $color-gray-50;
 $color-bg-elevated: $color-white;
 
@@ -56,7 +64,7 @@ $color-border-dark: $color-gray-300;
 
 // Gradients
 $gradient-primary: linear-gradient(135deg, $color-primary 0%, $color-primary-dark 100%);
-$gradient-bg-light: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+$gradient-bg-light: linear-gradient(135deg, #f5f7f1 0%, #e9efe3 100%);
 // Ajoutés pour la sidebar + la grille de modules (accent par catégorie au survol,
 // voir dashboard.component.scss) — même convention 2 tons 135deg que gradient-primary.
 $gradient-secondary: linear-gradient(135deg, $color-secondary 0%, $color-secondary-dark 100%);
@@ -64,11 +72,10 @@ $gradient-success: linear-gradient(135deg, $color-success 0%, $color-success-dar
 $gradient-warning: linear-gradient(135deg, $color-warning 0%, $color-warning-dark 100%);
 $gradient-danger: linear-gradient(135deg, $color-danger 0%, $color-danger-dark 100%);
 
-// "Bleu de minuit" — fond de la sidebar, repris tel quel de Totalis
-// (layout/sidebar/sidebar.component.scss) : un dégradé à trois tons plutôt
-// que gradient-primary à deux tons, pour un aplat moins plat sur une grande
-// surface verticale.
-$gradient-sidebar: linear-gradient(165deg, #0c3a66 0%, #082747 55%, #04141f 100%);
+// Fond de la sidebar — vert apothicaire à deux tons (remplace le "bleu de
+// minuit" repris de Totalis) : une teinte propre à Molecule+ plutôt qu'une
+// identité empruntée, cohérente avec le reste de cette palette.
+$gradient-sidebar: linear-gradient(175deg, $color-primary 0%, $color-primary-dark 100%);
 
 // ============================================
 // SPACING SCALE
@@ -86,8 +93,17 @@ $spacing-12: 3rem;
 // ============================================
 // TYPOGRAPHY
 // ============================================
-$font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-$font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Courier New', monospace;
+// Corps de texte — Work Sans, net et lisible à toutes les tailles d'écran.
+$font-primary: 'Work Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+// Titres de page/section uniquement (h1 d'écran, accueil du tableau de bord,
+// titre de connexion) — un serif chaleureux employé avec retenue, jamais sur
+// le corps de texte ni les libellés de carte. Voir $font-primary pour tout
+// le reste.
+$font-display: 'Fraunces', Georgia, serif;
+// Chiffres (prix, quantités, numéros de lot) — IBM Plex Mono aligne les
+// colonnes de chiffres (tabular-nums) avec un rendu plus "fiche produit"
+// qu'une police système générique.
+$font-mono: 'IBM Plex Mono', 'SF Mono', Monaco, 'Cascadia Code', 'Courier New', monospace;
 
 $font-xs: 0.75rem;
 $font-sm: 0.875rem;
@@ -120,8 +136,8 @@ $shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06
 $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 $shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 
-$shadow-primary: 0 4px 12px rgba(0, 102, 204, 0.2);
-$shadow-primary-lg: 0 8px 20px rgba(0, 102, 204, 0.25);
+$shadow-primary: 0 4px 12px rgba($color-primary, 0.2);
+$shadow-primary-lg: 0 8px 20px rgba($color-primary, 0.25);
 
 // ============================================
 // TRANSITIONS

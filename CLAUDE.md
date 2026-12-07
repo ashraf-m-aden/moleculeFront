@@ -786,16 +786,39 @@ de rester centré verticalement dans une ligne dimensionnée par un champ texte 
 dans le CSS compilé (le `:not()` et la règle dédiée sont bien présents, pas de conflit) ; **pas
 revérifié visuellement**.
 
-### Identité visuelle
+### Identité visuelle — "Pharmacie de quartier"
 
-`src/assets/scss/_tokens.scss` et `_mixins.scss` reprennent un **sous-ensemble volontairement partiel**
-du design system de Totalis (`totalis/src/assets/scss/_variables.scss` et `_mixins.scss`) — étoffé au
-fil des écrans plutôt que copié d'un coup. Au départ ça ne couvrait que l'écran de connexion ; le
-châssis sidebar/shell et la refonte du tableau de bord ont ajouté `$gradient-secondary/success/
-warning/danger` (accent par catégorie), `$gradient-sidebar` (le "bleu de minuit" de la sidebar, un
-dégradé à trois tons plutôt que `$gradient-primary` à deux, pour un aplat moins plat sur une grande
-surface verticale), `$ease-out`, et le mixin `fade-in-up` (entrée décalée des cartes). Toujours pas de
-copie intégrale des tokens Totalis — seulement ce que les écrans réels de ce repo utilisent.
+**L'identité "bleu de minuit" reprise de Totalis a été remplacée** par une palette propre à
+Molecule+, choisie par l'utilisateur parmi trois pistes maquettées dans un artifact (vert
+apothicaire/"Pharmacie de quartier", safran-indigo/"Comptoir du marché", sombre ambré/"Console de
+pilotage" — les deux dernières restent des alternatives documentées si le besoin de les reprendre se
+présente). Tout passe par `src/assets/scss/_tokens.scss` — aucune couleur codée en dur ailleurs dans le
+repo (vérifié par recherche globale avant ce changement), donc retheme = éditer ce seul fichier :
+
+- **Couleurs** : `$color-primary` vert apothicaire (`#1F6F54`/`#154A38`), `$color-secondary` accent
+  laiton (`#B08D3F`, utilisé pour la famille "technique" du tableau de bord), `$color-success/warning/
+  danger/info` retenus sourds plutôt que des couleurs "signal" criardes, et une **échelle de gris à
+  dominante sage** (`$color-gray-50..900`) plutôt qu'un gris neutre par défaut — un gris *choisi*, pas
+  hérité. `$gradient-sidebar` passe d'un dégradé bleu nuit à trois tons à un dégradé vert à deux tons
+  (`$gradient-primary` réutilisé tel quel, plus de teinte distincte pour la sidebar).
+- **Typographie** : nouveau token `$font-display` (**Fraunces**, serif) réservé aux titres de haut
+  niveau — `.page-header h1`, `.dashboard__welcome h1`, `.login-card__title`, `.sidebar__logo-title` —
+  **jamais** au corps de texte ni aux titres de carte (`module-card h3` reste en `$font-primary`) :
+  employé avec retenue, pas partout. `$font-primary` passe d'Inter à **Work Sans** (corps de texte).
+  `$font-mono` passe de SF Mono à **IBM Plex Mono**, appliqué aux colonnes chiffrées déjà dédiées
+  (`.data-table__col-qte/-prix/-total`) — pas à chaque nombre de l'app un par un, seulement là où une
+  classe de colonne existait déjà pour ça. Polices chargées depuis Google Fonts dans `index.html`
+  (remplace l'import Inter).
+- **Pas touché** : rayons de bordure (`$radius-*`), ombres (sauf `$shadow-primary*` qui référence
+  maintenant `$color-primary` dynamiquement au lieu d'un bleu codé en dur), espacements, transitions —
+  la forme générale des composants reste celle déjà posée, seule la palette/typo change.
+- **`_mixins.scss` inchangé** : tout est déjà exprimé via les tokens (`card-base`, `button-primary`,
+  `input-base`...), donc aucune règle de mixin n'a eu besoin d'édition pour ce changement d'identité —
+  seul un signe que le découplage tokens/mixins posé dès le départ a tenu sa promesse.
+- Vérifié par `npm run build` (compilation SCSS propre) et recherche de couleurs codées en dur
+  restantes (aucune trouvée hors `_tokens.scss`) ; **vérification visuelle en navigateur non faite** —
+  Claude-in-Chrome déconnecté au moment de ce changement, à confirmer dès que possible (même réserve
+  déjà notée pour le châssis sidebar/shell).
 
 ## Documentation
 

@@ -97,9 +97,10 @@
 
 .sidebar__logo-title {
   display: block;
+  font-family: $font-display;
   font-size: $font-md;
-  font-weight: $font-bold;
-  letter-spacing: 0.02em;
+  font-weight: $font-semibold;
+  letter-spacing: 0.01em;
 }
 
 .sidebar__logo-subtitle {

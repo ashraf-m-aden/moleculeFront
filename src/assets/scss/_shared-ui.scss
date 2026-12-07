@@ -31,8 +31,9 @@
   margin-bottom: $spacing-6;
 
   h1 {
+    font-family: $font-display;
     font-size: $font-xl;
-    font-weight: $font-bold;
+    font-weight: $font-semibold;
     color: $color-text-primary;
     margin: 0;
   }
@@ -169,15 +170,20 @@
 
 .data-table__col-qte {
   width: 100px;
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
 }
 
 .data-table__col-prix {
   width: 130px;
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
 }
 
 .data-table__col-total {
   width: 130px;
   text-align: right;
+  font-family: $font-mono;
   font-variant-numeric: tabular-nums;
 }
 
