@@ -612,7 +612,7 @@ avoir du stock sans réception.
 | **2** | Réception / entrée en stock **avec lots et péremption**, journal des mouvements | 🚧 en cours — commandes fournisseur + réception posées, voir [`reuse-totalis.md`](reuse-totalis.md#approvisionnement--commandes--réception) |
 | **3** | **Vente au comptoir + caisse** — le cœur POS | à faire |
 | **4** | Alertes seuils et péremption | à faire |
-| **5** | Inventaire (tournant et général), transferts réserve/rayon | à faire |
+| **5** | Inventaire (tournant et général), transferts réserve/rayon | 🚧 en cours — comparaison comptage/stock posée (sans ajustement automatique), voir [`reuse-totalis.md`](reuse-totalis.md#stock-lots--lots-péremption-mouvements-fefo) |
 | **6** | Ordonnances, substitution, puis stupéfiants | à faire |
 | **7** | Clients, crédit, tiers payant | à faire |
 | **8** | Pilotage et indicateurs | à faire |

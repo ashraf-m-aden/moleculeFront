@@ -429,6 +429,95 @@ voir ce qui existait en base sans passer par l'API directement.
   fonctionnel vers la commande d'origine, rôle `CAISSIER` (absent de `MODULE_ACCESS.stock-lots`)
   redirigé vers `/dashboard` et sans entrée dans la sidebar.
 
+**Extension : `/stock-lots/livraisons` et `/stock-lots/inventaires`.** Demandés directement par
+l'utilisateur après une critique côté client des écrans existants — deux besoins distincts, tous deux
+rattachés à ce module plutôt qu'à `approvisionnement` (même nature « consultation/historique » que
+`lot-list`/`lot-detail`, même garde `STOCK_LOTS`) :
+
+- **Livraisons** (`livraison-list`/`livraison-detail`) : historique des réceptions. Chaque appel réussi
+  à `POST /commandes-fournisseur/:id/reception` crée désormais un en-tête `Livraison` (reçu historique
+  gelé — `commandeFournisseur`, `fournisseur`, `dateReception`, `utilisateur`, `lots[]` avec quantité/
+  péremption/prix/emplacement figés au moment de la réception) — voir `molecule-plus-back/CLAUDE.md`
+  pour le détail et pourquoi ce n'est pas l'anti-pattern « quantité sur la fiche ». **Décision actée
+  avec l'utilisateur : pas de reconstruction rétroactive** — les réceptions de test déjà en base avant
+  l'ajout de ce document n'apparaissent pas dans la liste, l'historique démarre à partir de maintenant.
+- **Inventaire** (`inventaire-list`/`inventaire-form`/`inventaire-detail`) : comptage physique (saisie
+  manuelle ligne par ligne **ou** import Excel via `shared/import-fichier`, même composant générique
+  que la réception) comparé à la quantité calculée (même agrégation que `GET /api/lots`). **Scope
+  explicitement réduit à la comparaison pour cette première version** — décision actée avec
+  l'utilisateur, symétrique au choix déjà fait pour l'écran de consultation `stock-lots` lui-même :
+  `metier-officine.md` §6.4 prévoit une étape de validation par un rôle différent du compteur qui
+  génère des mouvements d'ajustement, **pas construite ici**. L'écriture (`POST /api/inventaires`) est
+  gardée par le niveau `ecriture` de `STOCK_LOTS`, qui correspond déjà très exactement à la ligne
+  « Comptage d'inventaire » de la matrice §4 (Titulaire/Adjoint/Préparateur/Magasinier) — vérifié avant
+  de coder, aucun nouveau groupe de rôles à inventer. Le rapprochement Excel porte sur **tout le
+  catalogue** (contrairement à celui de la réception, volontairement limité aux lignes d'une commande)
+  puisqu'un inventaire n'a pas de périmètre de produits prédéfini.
+- **Sidebar** : `dashboard-modules.ts` donne maintenant trois `subLinks` à `STOCK_LOTS` (Lots /
+  Livraisons / Inventaire) — le composant sidebar était déjà générique sur `subLinks` (seul
+  `referentiel` en avait jusqu'ici), aucune modification du composant lui-même n'a été nécessaire.
+- **Bug trouvé en écrivant la correction d'import de l'inventaire, puis corrigé rétroactivement dans
+  la réception existante** : `reception.component.ts` (`validerImport()`) vidait tout le tableau de
+  correction d'import en un seul geste, y compris les lignes encore « ambiguës » ou « non trouvées »
+  jamais traitées par le pharmacien — perte silencieuse de lignes du bon de livraison sans aucun
+  avertissement. Corrigé dans les deux écrans : seules les lignes rapprochées ou explicitement
+  « ignorées » sont retirées du tableau ; une ligne encore ambiguë/non trouvée reste affichée pour
+  correction. Trouvé en se relisant soi-même avec un œil de client exigeant, pas en testant en
+  navigateur.
+- **Deux bugs backend corrigés au passage** (trouvés par la même relecture, dans `GET /api/lots`,
+  réutilisé tel quel pour la recherche de `inventaire.js`) : recherche libre `q` non échappée avant
+  `new RegExp()` (plantait en 500 sur un terme contenant une parenthèse — fréquent en pharma), et
+  `produit`+`q` passés ensemble écrasaient silencieusement l'un l'autre au lieu de s'intersecter.
+  Appliqué aussi à `produit.js`/`fournisseur.js`, qui avaient le même défaut de recherche non échappée.
+  Détail dans `molecule-plus-back/CLAUDE.md`.
+- **Vérifié en navigateur depuis** (voir la section suivante) : bandeau de succès après modification
+  d'un produit, confirmation (annulée puis acceptée) avant désactivation. **Toujours non confirmé
+  visuellement** : le rapprochement Excel de l'inventaire et son `<select>` de correction — seulement
+  `npm run build` et relecture manuelle à ce stade.
+
+### Améliorations UX transverses (critique client, deuxième passe)
+
+Une deuxième critique côté client (après celle qui avait produit la flèche de retour et les deux
+bugs du début de session) a listé 8 points ; 4 ont été traités dans la foulée, choisis par
+l'utilisateur :
+
+- **Retour de succès après enregistrement** (`services/core/feedback.service.ts`, nouveau) — un
+  signal applicatif unique (`message: Signal<string | null>`), pas par écran : `succes(cleTraduction)`
+  l'affiche 4 secondes puis l'efface tout seul. Affiché dans `layout/shell/shell.component.html`
+  (au-dessus du `<router-outlet>`, donc visible après la navigation qui suit un save) plutôt que dans
+  chaque composant de formulaire — un seul bandeau, pas un par écran. Posé sur les 5 formulaires
+  d'enregistrement existants (`produit-form`, `fournisseur-form`, `compte-form`, `commande-form`,
+  `inventaire-form`), chacun appelant `feedback.succes(...)` juste avant son `router.navigate(...)`
+  existant — zéro changement de flux de navigation, juste un message en plus. **Vérifié en
+  navigateur** : modifier "Doliprane Enfant" affiche bien "Produit modifié." en haut de l'écran liste,
+  avec un bouton de fermeture.
+- **Confirmation avant désactivation** — `produit-list`/`fournisseur-list`/`compte-list` font
+  désormais `confirm(translate.instant('...CONFIRM_DESACTIVATION', { nom }))` avant d'appeler
+  `disable()`, seulement si le compte/produit/fournisseur est actuellement actif (jamais de
+  confirmation pour réactiver). **Vérifié en navigateur** : annuler la confirmation laisse le produit
+  "Actif" (aucun appel réseau), l'accepter le désactive normalement.
+- **Pagination des listes produits/fournisseurs** — `GET /api/produits`/`GET /api/fournisseurs`
+  acceptent désormais `page`/`limite` optionnels ; absents, le comportement est strictement inchangé
+  (liste complète, pas d'en-tête) — seul `ProduitService.listPagine()`/`FournisseurService.
+  listPagine()` (nouvelles méthodes, à côté de `list()` qui reste utilisé tel quel par tous les
+  `<select>` de formulaire qui ont besoin du catalogue entier) les demandent. Total renvoyé via
+  l'en-tête `X-Total-Count` — `cors()` doit explicitement lister `exposedHeaders: ["X-Total-Count"]`
+  dans `app/index.js`, sans quoi le navigateur masque l'en-tête au JS même en CORS autorisé (bug
+  trouvé en testant, pas en écrivant). Composant générique `shared/pagination/pagination.component.ts`
+  (page/totalPages/pageChange, aucune règle métier, masqué si `totalPages <= 1`). **Vérifié par API
+  directe** (pas en navigateur) : `page=1`/`page=2` avec `limite=1` renvoient bien deux produits
+  différents, `X-Total-Count` correct.
+- **Filtre fournisseur sur l'écran Livraisons** — le backend (`GET /api/livraisons`) acceptait déjà
+  `fournisseur`/`commandeFournisseur`, jamais exposé côté UI ; `livraison-list` a maintenant un
+  `<select>` fournisseur (même liste que `FournisseurService.list()`, pas de pagination ici — nombre
+  de fournisseurs toujours restreint). **Vérifié par API directe uniquement.**
+
+**Reporté, pas oublié** (4 autres points de la même critique, non traités ce tour, à reprendre sur
+demande explicite) : validation personnalisée des champs obligatoires (au-delà du `required` natif du
+navigateur), recherche dans les `<select>` produit pour les gros catalogues, aide visuelle sur le
+champ "numéro de lot" du comptage manuel d'inventaire (texte libre sans garde-fou, contrairement au
+`<select>` de la correction d'import), confirmation avant les autres actions destructrices.
+
 ### Châssis applicatif : sidebar + shell
 
 L'espace authentifié a maintenant un châssis persistant, directement inspiré de la sidebar réelle de

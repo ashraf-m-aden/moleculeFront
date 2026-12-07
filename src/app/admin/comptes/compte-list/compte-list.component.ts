@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CompteService } from 'services/admin/compte.service';
 import { getRoleLabel } from 'core/structure/role';
 import { UserLoad } from 'core/types/User';
@@ -15,6 +15,7 @@ import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 })
 export class CompteListComponent {
   private readonly compteService = inject(CompteService);
+  private readonly translate = inject(TranslateService);
 
   readonly getRoleLabel = getRoleLabel;
 
@@ -43,6 +44,9 @@ export class CompteListComponent {
   }
 
   basculerActivation(compte: UserLoad): void {
+    if (compte.enabled && !confirm(this.translate.instant('ADMIN.COMPTES.CONFIRM_DESACTIVATION', { nom: compte.name }))) {
+      return;
+    }
     const requete = compte.enabled ? this.compteService.disable(compte._id) : this.compteService.enable(compte._id);
     requete.subscribe(() => this.charger());
   }

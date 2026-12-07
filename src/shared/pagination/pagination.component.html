@@ -1,0 +1,7 @@
+@if (totalPages > 1) {
+  <div class="pagination">
+    <button type="button" [disabled]="page <= 1" (click)="precedent()">‹ {{ 'SHARED.PAGINATION.PRECEDENT' | translate }}</button>
+    <span>{{ 'SHARED.PAGINATION.PAGE_SUR' | translate: { page, totalPages } }}</span>
+    <button type="button" [disabled]="page >= totalPages" (click)="suivant()">{{ 'SHARED.PAGINATION.SUIVANT' | translate }} ›</button>
+  </div>
+}

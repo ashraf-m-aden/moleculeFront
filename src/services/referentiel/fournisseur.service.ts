@@ -1,9 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { environment } from 'environments/environment';
 import { Fournisseur, FournisseurInput } from 'core/types/Fournisseur';
 import { RapportImport } from 'core/types/Import';
+import { Page } from 'core/types/Page';
 
 @Injectable({ providedIn: 'root' })
 export class FournisseurService {
@@ -15,6 +17,21 @@ export class FournisseurService {
     if (query.q) params = params.set('q', query.q);
 
     return this.http.get<Fournisseur[]>(this.baseUrl, { params });
+  }
+
+  /** Variante paginée pour l'écran de liste principal — voir ProduitService.listPagine pour le détail du contrat. */
+  listPagine(query: { q?: string; page?: number; limite?: number } = {}): Observable<Page<Fournisseur>> {
+    let params = new HttpParams();
+    if (query.q) params = params.set('q', query.q);
+    params = params.set('page', String(query.page ?? 1));
+    params = params.set('limite', String(query.limite ?? 50));
+
+    return this.http.get<Fournisseur[]>(this.baseUrl, { params, observe: 'response' }).pipe(
+      map((reponse) => ({
+        items: reponse.body ?? [],
+        total: Number(reponse.headers.get('X-Total-Count') ?? reponse.body?.length ?? 0),
+      })),
+    );
   }
 
   get(id: string): Observable<Fournisseur> {

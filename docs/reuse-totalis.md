@@ -160,9 +160,16 @@ de §5.3 n'a **rien à récupérer** : c'est entièrement à construire.
 > chaque réception. Un premier écran de **consultation** existe aussi (`/stock-lots/lots`,
 > `lot-list`/`lot-detail`) — volontairement indépendant du découpage en lots métier (§16 n'a pas de
 > « lot stock-lots » dédié) : il comble juste le trou d'usage où rien ne permettait de voir ce que la
-> réception avait déjà créé. Toujours à construire : les requêtes FEFO elles-mêmes (rien ne trie encore
+> réception avait déjà créé. Deux écrans de plus s'y sont ajoutés depuis, demandés directement par
+> l'utilisateur : `/stock-lots/livraisons` (historique des réceptions, via un nouveau document
+> `Livraison` — reçu gelé, pas une deuxième source de vérité sur le stock) et `/stock-lots/inventaires`
+> (comptage physique vs stock calculé, comparaison seule, sans ajustement automatique — scope réduit
+> explicitement pour cette première version du lot 5). Toujours à construire : les requêtes FEFO
+> elles-mêmes (rien ne trie encore
 > par péremption pour choisir un lot à consommer — pas de besoin avant la vente, lot 3), les transferts
-> réserve/rayon, la destruction de périmés avec PV, et l'inventaire (lot 5).
+> réserve/rayon, la destruction de périmés avec PV, et la validation d'un écart d'inventaire (génère
+> l'ajustement de stock, réservée à un rôle différent du compteur — §4 « séparation des tâches » — pas
+> encore construite).
 
 **Dans Totalis.** Pas de journal de mouvements de stock dédié.
 `totalis-backend/app/models/pharmacie/medicamentSuppresionExpire.js` enregistre le stock

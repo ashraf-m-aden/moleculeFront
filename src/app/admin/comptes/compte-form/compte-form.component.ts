@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { CompteService } from 'services/admin/compte.service';
+import { FeedbackService } from 'services/core/feedback.service';
 import { UserCreateInput, UserUpdateInput } from 'core/types/User';
 import { ROLE_OPTIONS } from 'core/structure/role';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
@@ -17,6 +18,7 @@ import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 })
 export class CompteFormComponent {
   private readonly compteService = inject(CompteService);
+  private readonly feedback = inject(FeedbackService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -86,7 +88,10 @@ export class CompteFormComponent {
         });
 
     requete.subscribe({
-      next: () => this.router.navigate(['/admin/comptes']),
+      next: () => {
+        this.feedback.succes(this.idEdition ? 'ADMIN.COMPTES.FORM.SUCCES_MODIFICATION' : 'ADMIN.COMPTES.FORM.SUCCES_CREATION');
+        this.router.navigate(['/admin/comptes']);
+      },
       error: (err) => {
         this.saving.set(false);
         this.error.set(err?.error?.error ?? 'ADMIN.COMPTES.ERREUR_ENREGISTREMENT');

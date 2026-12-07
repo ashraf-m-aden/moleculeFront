@@ -1,6 +1,8 @@
-import { Component, HostListener, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { FeedbackService } from 'services/core/feedback.service';
 
 const MOBILE_BREAKPOINT_PX = 1024;
 
@@ -12,11 +14,13 @@ const MOBILE_BREAKPOINT_PX = 1024;
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, SidebarComponent],
+  imports: [RouterOutlet, SidebarComponent, TranslateModule],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
 })
 export class ShellComponent {
+  readonly feedback = inject(FeedbackService);
+
   readonly isSmallScreen = signal(this.computeIsSmallScreen());
   readonly collapsed = signal(false);
   readonly mobileOpen = signal(false);

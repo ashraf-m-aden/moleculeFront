@@ -38,6 +38,13 @@
       </button>
     </div>
 
+    @if (feedback.message(); as cle) {
+      <div class="shell__bandeau-succes" role="status">
+        <span>{{ cle | translate }}</span>
+        <button type="button" (click)="feedback.effacer()" aria-label="Fermer">×</button>
+      </div>
+    }
+
     <main class="shell__content">
       <router-outlet />
     </main>

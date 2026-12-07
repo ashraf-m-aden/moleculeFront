@@ -86,6 +86,7 @@
       "ERREUR_CHARGEMENT": "Impossible de charger les produits",
       "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer le produit",
       "ERREUR_IMPORT": "Impossible d'importer le fichier",
+      "CONFIRM_DESACTIVATION": "Désactiver « {{nom}} » ? Ce produit ne sera plus proposé à la vente ni aux commandes.",
       "COL_NOM": "Nom",
       "COL_DOSAGE": "Dosage / forme",
       "COL_RAYON": "Rayon",
@@ -136,7 +137,9 @@
         "FOURNISSEUR_PREFERE": "Fournisseur préféré",
         "INDISPENSABLE": "Produit indispensable",
         "CANCEL": "Annuler",
-        "SAVE": "Enregistrer"
+        "SAVE": "Enregistrer",
+        "SUCCES_CREATION": "Produit créé.",
+        "SUCCES_MODIFICATION": "Produit modifié."
       }
     },
     "FOURNISSEURS": {
@@ -158,6 +161,7 @@
       "ERREUR_CHARGEMENT": "Impossible de charger les fournisseurs",
       "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer le fournisseur",
       "ERREUR_IMPORT": "Impossible d'importer le fichier",
+      "CONFIRM_DESACTIVATION": "Désactiver « {{nom}} » ? Ce fournisseur ne sera plus proposé dans les nouvelles commandes.",
       "COL_RAISON_SOCIALE": "Raison sociale",
       "COL_TYPE": "Type",
       "COL_CONTACT": "Contact",
@@ -182,7 +186,9 @@
         "REMISES": "Remises négociées",
         "NOTES": "Notes",
         "CANCEL": "Annuler",
-        "SAVE": "Enregistrer"
+        "SAVE": "Enregistrer",
+        "SUCCES_CREATION": "Fournisseur créé.",
+        "SUCCES_MODIFICATION": "Fournisseur modifié."
       }
     }
   },
@@ -201,6 +207,11 @@
       "BUTTON": "Importer un fichier Excel",
       "EN_COURS": "Lecture en cours…",
       "MODELE": "Télécharger le modèle"
+    },
+    "PAGINATION": {
+      "PRECEDENT": "Précédent",
+      "SUIVANT": "Suivant",
+      "PAGE_SUR": "Page {{page}} sur {{totalPages}}"
     }
   },
   "ADMIN": {
@@ -220,6 +231,7 @@
       "EMPTY": "Aucun compte",
       "ERREUR_CHARGEMENT": "Impossible de charger les comptes",
       "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer le compte",
+      "CONFIRM_DESACTIVATION": "Désactiver le compte de « {{nom}} » ? Cette personne ne pourra plus se connecter immédiatement.",
       "COL_LOGIN": "Identifiant",
       "COL_NOM": "Nom",
       "COL_ROLES": "Rôles",
@@ -240,7 +252,9 @@
         "ENABLED": "Compte actif",
         "ROLES": "Rôles",
         "CANCEL": "Annuler",
-        "SAVE": "Enregistrer"
+        "SAVE": "Enregistrer",
+        "SUCCES_CREATION": "Compte créé.",
+        "SUCCES_MODIFICATION": "Compte modifié."
       }
     }
   },
@@ -285,7 +299,9 @@
         "ADD_LIGNE": "Ajouter une ligne",
         "REMOVE_LIGNE": "Retirer",
         "CANCEL": "Annuler",
-        "SAVE": "Enregistrer"
+        "SAVE": "Enregistrer",
+        "SUCCES_CREATION": "Commande créée.",
+        "SUCCES_MODIFICATION": "Commande modifiée."
       },
       "DETAIL": {
         "AIDE": {
@@ -383,6 +399,82 @@
           "TITRE": "Détail d'un lot",
           "P1": "Cet écran montre l'identité complète d'un lot (péremption, prix d'achat réel, fournisseur) et l'historique de tous les mouvements qui l'ont affecté.",
           "P2": "C'est ce qui permet de répondre vite à un rappel de lot : que reste-t-il de ce lot, et par quels mouvements est-il passé."
+        }
+      }
+    },
+    "LIVRAISONS": {
+      "TITLE": "Livraisons",
+      "EMPTY": "Aucune livraison",
+      "ERREUR_CHARGEMENT": "Impossible de charger les livraisons",
+      "COL_DATE": "Date",
+      "COL_FOURNISSEUR": "Fournisseur",
+      "COL_NB_LOTS": "Lots reçus",
+      "COL_UTILISATEUR": "Reçue par",
+      "COL_ACTIONS": "Actions",
+      "VOIR": "Voir",
+      "FILTER_FOURNISSEUR_TOUS": "Tous les fournisseurs",
+      "AIDE": {
+        "TITRE": "Livraisons",
+        "P1": "Chaque réception d'une commande fournisseur crée automatiquement une livraison ici — c'est l'historique des bons de livraison reçus, utile pour retrouver rapidement ce qui est arrivé un jour donné.",
+        "P2": "C'est un reçu : il ne change jamais après coup, même si les lots qu'il a créés bougent ensuite (vente, destruction…). Pour la quantité actuelle d'un lot, voir l'écran « Stock & lots »."
+      },
+      "DETAIL": {
+        "TITLE": "Livraison",
+        "SECTION_IDENTITE": "Identité",
+        "SECTION_LOTS": "Lots reçus",
+        "COMMANDE": "Commande fournisseur",
+        "VOIR_COMMANDE": "Voir la commande",
+        "AIDE": {
+          "TITRE": "Détail d'une livraison",
+          "P1": "Le détail d'une réception : tous les lots créés ce jour-là, avec leur quantité, péremption et emplacement au moment de la réception."
+        }
+      }
+    },
+    "INVENTAIRES": {
+      "TITLE": "Inventaire",
+      "NOUVEAU": "Nouveau comptage",
+      "EMPTY": "Aucun comptage d'inventaire",
+      "ERREUR_CHARGEMENT": "Impossible de charger les inventaires",
+      "COL_DATE": "Date",
+      "COL_NB_LIGNES": "Lignes comptées",
+      "COL_NB_ECARTS": "Écarts",
+      "COL_QUANTITE_COMPTEE": "Quantité comptée",
+      "AIDE": {
+        "TITRE": "Inventaire",
+        "P1": "Un comptage compare ce qui a été physiquement compté (saisie manuelle ou import Excel) à la quantité calculée par le logiciel pour chaque lot.",
+        "P2": "Cette première version affiche l'écart constaté mais ne corrige jamais le stock automatiquement — la validation d'un écart, qui génère un ajustement, viendra dans une étape suivante."
+      },
+      "FORM": {
+        "TITLE": "Nouveau comptage d'inventaire",
+        "SECTION_LIGNES": "Lignes comptées",
+        "ADD_LIGNE": "Ajouter une ligne",
+        "SUBMIT": "Enregistrer la comparaison",
+        "ERREUR_AUCUNE_LIGNE": "Au moins une ligne complète (produit, numéro de lot, quantité) est nécessaire",
+        "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer ce comptage",
+        "SUCCES_ENREGISTREMENT": "Comptage enregistré.",
+        "AIDE": {
+          "TITRE": "Nouveau comptage",
+          "P1": "Saisissez le produit, le numéro de lot tel que lu sur l'emballage, et la quantité physiquement comptée — une ligne par lot compté.",
+          "P2": "Vous pouvez aussi importer un fichier Excel du comptage : téléchargez d'abord le modèle pour respecter les colonnes attendues."
+        },
+        "IMPORT": {
+          "TITRE": "Importer un fichier de comptage",
+          "CORRECTION_TITRE": "Vérification avant validation",
+          "COL_PRODUIT_FICHIER": "Produit (fichier)",
+          "ERREUR_LECTURE": "Impossible de lire ce fichier — vérifiez qu'il s'agit bien d'un .xlsx/.xls",
+          "AIDE_RESTANTES": "Les lignes ambiguës ou non trouvées restent affichées tant qu'elles n'ont pas été associées ou ignorées."
+        }
+      },
+      "DETAIL": {
+        "TITLE": "Comptage d'inventaire",
+        "SECTION_LIGNES": "Lignes comptées",
+        "COL_QUANTITE_SYSTEME": "Quantité système",
+        "COL_ECART": "Écart",
+        "LOT_INCONNU": "Lot inconnu",
+        "AIDE": {
+          "TITRE": "Détail d'un comptage",
+          "P1": "Pour chaque ligne comptée : la quantité physiquement trouvée, la quantité que le logiciel calculait à cet instant, et l'écart entre les deux.",
+          "P2": "« Lot inconnu » signifie que le produit ou le numéro de lot saisi ne correspond à aucun lot existant dans le système — à vérifier en priorité, c'est souvent une erreur de saisie plutôt qu'un vrai écart de stock."
         }
       }
     }

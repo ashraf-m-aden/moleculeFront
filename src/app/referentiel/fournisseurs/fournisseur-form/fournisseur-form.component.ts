@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { FournisseurService } from 'services/referentiel/fournisseur.service';
+import { FeedbackService } from 'services/core/feedback.service';
 import { FournisseurInput } from 'core/types/Fournisseur';
 import { TYPE_FOURNISSEUR_OPTIONS } from 'core/structure/fournisseur-labels';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
@@ -31,6 +32,7 @@ function modeleVide(): FournisseurInput {
 })
 export class FournisseurFormComponent {
   private readonly fournisseurService = inject(FournisseurService);
+  private readonly feedback = inject(FeedbackService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -71,7 +73,10 @@ export class FournisseurFormComponent {
       : this.fournisseurService.create(this.modele);
 
     requete.subscribe({
-      next: () => this.router.navigate(['/referentiel/fournisseurs']),
+      next: () => {
+        this.feedback.succes(this.idEdition ? 'REFERENTIEL.FOURNISSEURS.FORM.SUCCES_MODIFICATION' : 'REFERENTIEL.FOURNISSEURS.FORM.SUCCES_CREATION');
+        this.router.navigate(['/referentiel/fournisseurs']);
+      },
       error: (err) => {
         this.saving.set(false);
         this.error.set(err?.error?.error ?? 'REFERENTIEL.FOURNISSEURS.ERREUR_ENREGISTREMENT');

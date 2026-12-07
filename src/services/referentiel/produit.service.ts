@@ -1,9 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { environment } from 'environments/environment';
 import { Produit, ProduitInput } from 'core/types/Produit';
 import { RapportImport } from 'core/types/Import';
+import { Page } from 'core/types/Page';
 
 @Injectable({ providedIn: 'root' })
 export class ProduitService {
@@ -16,6 +18,28 @@ export class ProduitService {
     if (query.rayon) params = params.set('rayon', query.rayon);
 
     return this.http.get<Produit[]>(this.baseUrl, { params });
+  }
+
+  /**
+   * Variante paginée, pour l'écran de liste principal uniquement — les
+   * autres usages de `list()` (ex. `<select>` de formulaire) ont besoin du
+   * catalogue entier et restent inchangés. `total` vient de l'en-tête
+   * `X-Total-Count`, posé par le backend seulement quand `limite` est fourni
+   * (voir `routes/produit.js`) — absent sinon, jamais recalculé ici.
+   */
+  listPagine(query: { q?: string; rayon?: string; page?: number; limite?: number } = {}): Observable<Page<Produit>> {
+    let params = new HttpParams();
+    if (query.q) params = params.set('q', query.q);
+    if (query.rayon) params = params.set('rayon', query.rayon);
+    params = params.set('page', String(query.page ?? 1));
+    params = params.set('limite', String(query.limite ?? 50));
+
+    return this.http.get<Produit[]>(this.baseUrl, { params, observe: 'response' }).pipe(
+      map((reponse) => ({
+        items: reponse.body ?? [],
+        total: Number(reponse.headers.get('X-Total-Count') ?? reponse.body?.length ?? 0),
+      })),
+    );
   }
 
   get(id: string): Observable<Produit> {

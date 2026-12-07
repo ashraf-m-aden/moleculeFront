@@ -56,10 +56,40 @@
 
 .btn-primary {
   @include button-primary;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .btn-secondary {
   @include button-secondary;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-4;
+  margin-top: $spacing-5;
+  font-size: $font-sm;
+  color: $color-text-muted;
+
+  button {
+    @include button-secondary;
+    padding: $spacing-2 $spacing-3;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
 }
 
 .search-bar {

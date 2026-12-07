@@ -86,6 +86,7 @@
       "ERREUR_CHARGEMENT": "Could not load products",
       "ERREUR_ENREGISTREMENT": "Could not save the product",
       "ERREUR_IMPORT": "Could not import the file",
+      "CONFIRM_DESACTIVATION": "Disable \"{{nom}}\"? This product will no longer be offered for sale or in orders.",
       "COL_NOM": "Name",
       "COL_DOSAGE": "Dosage / form",
       "COL_RAYON": "Category",
@@ -136,7 +137,9 @@
         "FOURNISSEUR_PREFERE": "Preferred supplier",
         "INDISPENSABLE": "Essential product",
         "CANCEL": "Cancel",
-        "SAVE": "Save"
+        "SAVE": "Save",
+        "SUCCES_CREATION": "Product created.",
+        "SUCCES_MODIFICATION": "Product updated."
       }
     },
     "FOURNISSEURS": {
@@ -158,6 +161,7 @@
       "ERREUR_CHARGEMENT": "Could not load suppliers",
       "ERREUR_ENREGISTREMENT": "Could not save the supplier",
       "ERREUR_IMPORT": "Could not import the file",
+      "CONFIRM_DESACTIVATION": "Disable \"{{nom}}\"? This supplier will no longer be offered on new orders.",
       "COL_RAISON_SOCIALE": "Company name",
       "COL_TYPE": "Type",
       "COL_CONTACT": "Contact",
@@ -182,7 +186,9 @@
         "REMISES": "Negotiated discounts",
         "NOTES": "Notes",
         "CANCEL": "Cancel",
-        "SAVE": "Save"
+        "SAVE": "Save",
+        "SUCCES_CREATION": "Supplier created.",
+        "SUCCES_MODIFICATION": "Supplier updated."
       }
     }
   },
@@ -201,6 +207,11 @@
       "BUTTON": "Import an Excel file",
       "EN_COURS": "Reading…",
       "MODELE": "Download template"
+    },
+    "PAGINATION": {
+      "PRECEDENT": "Previous",
+      "SUIVANT": "Next",
+      "PAGE_SUR": "Page {{page}} of {{totalPages}}"
     }
   },
   "ADMIN": {
@@ -220,6 +231,7 @@
       "EMPTY": "No accounts",
       "ERREUR_CHARGEMENT": "Could not load accounts",
       "ERREUR_ENREGISTREMENT": "Could not save the account",
+      "CONFIRM_DESACTIVATION": "Disable \"{{nom}}\"'s account? This person will be immediately unable to sign in.",
       "COL_LOGIN": "Username",
       "COL_NOM": "Name",
       "COL_ROLES": "Roles",
@@ -240,7 +252,9 @@
         "ENABLED": "Account active",
         "ROLES": "Roles",
         "CANCEL": "Cancel",
-        "SAVE": "Save"
+        "SAVE": "Save",
+        "SUCCES_CREATION": "Account created.",
+        "SUCCES_MODIFICATION": "Account updated."
       }
     }
   },
@@ -285,7 +299,9 @@
         "ADD_LIGNE": "Add a line",
         "REMOVE_LIGNE": "Remove",
         "CANCEL": "Cancel",
-        "SAVE": "Save"
+        "SAVE": "Save",
+        "SUCCES_CREATION": "Order created.",
+        "SUCCES_MODIFICATION": "Order updated."
       },
       "DETAIL": {
         "AIDE": {
@@ -383,6 +399,82 @@
           "TITRE": "Batch detail",
           "P1": "This screen shows a batch's full identity (expiry, actual purchase price, supplier) and the history of every movement that affected it.",
           "P2": "This is what lets you answer a recall quickly: what's left of this batch, and what movements it went through."
+        }
+      }
+    },
+    "LIVRAISONS": {
+      "TITLE": "Deliveries",
+      "EMPTY": "No deliveries",
+      "ERREUR_CHARGEMENT": "Could not load deliveries",
+      "COL_DATE": "Date",
+      "COL_FOURNISSEUR": "Supplier",
+      "COL_NB_LOTS": "Batches received",
+      "COL_UTILISATEUR": "Received by",
+      "COL_ACTIONS": "Actions",
+      "VOIR": "View",
+      "FILTER_FOURNISSEUR_TOUS": "All suppliers",
+      "AIDE": {
+        "TITRE": "Deliveries",
+        "P1": "Every reception of a supplier order automatically creates a delivery record here — a history of received delivery notes, useful to quickly find what arrived on a given day.",
+        "P2": "It's a receipt: it never changes afterwards, even if the batches it created later move (sale, destruction…). For a batch's current quantity, see the \"Stock & batches\" screen."
+      },
+      "DETAIL": {
+        "TITLE": "Delivery",
+        "SECTION_IDENTITE": "Identity",
+        "SECTION_LOTS": "Batches received",
+        "COMMANDE": "Supplier order",
+        "VOIR_COMMANDE": "View order",
+        "AIDE": {
+          "TITRE": "Delivery detail",
+          "P1": "The detail of a reception: every batch created that day, with its quantity, expiry and location at the time of receipt."
+        }
+      }
+    },
+    "INVENTAIRES": {
+      "TITLE": "Inventory",
+      "NOUVEAU": "New count",
+      "EMPTY": "No inventory counts yet",
+      "ERREUR_CHARGEMENT": "Could not load inventories",
+      "COL_DATE": "Date",
+      "COL_NB_LIGNES": "Lines counted",
+      "COL_NB_ECARTS": "Discrepancies",
+      "COL_QUANTITE_COMPTEE": "Counted quantity",
+      "AIDE": {
+        "TITRE": "Inventory",
+        "P1": "A count compares what was physically counted (manual entry or Excel import) against the quantity computed by the software for each batch.",
+        "P2": "This first version shows the discrepancy found but never corrects stock automatically — validating a discrepancy, which generates an adjustment, will come in a later step."
+      },
+      "FORM": {
+        "TITLE": "New inventory count",
+        "SECTION_LIGNES": "Counted lines",
+        "ADD_LIGNE": "Add a line",
+        "SUBMIT": "Save the comparison",
+        "ERREUR_AUCUNE_LIGNE": "At least one complete line (product, batch number, quantity) is required",
+        "ERREUR_ENREGISTREMENT": "Could not save this count",
+        "SUCCES_ENREGISTREMENT": "Count saved.",
+        "AIDE": {
+          "TITRE": "New count",
+          "P1": "Enter the product, the batch number as read on the packaging, and the physically counted quantity — one line per batch counted.",
+          "P2": "You can also import an Excel file of the count: download the template first to match the expected columns."
+        },
+        "IMPORT": {
+          "TITRE": "Import a count file",
+          "CORRECTION_TITRE": "Review before validating",
+          "COL_PRODUIT_FICHIER": "Product (file)",
+          "ERREUR_LECTURE": "Could not read this file — check that it is a .xlsx/.xls",
+          "AIDE_RESTANTES": "Ambiguous or unmatched lines stay visible until they are matched or ignored."
+        }
+      },
+      "DETAIL": {
+        "TITLE": "Inventory count",
+        "SECTION_LIGNES": "Counted lines",
+        "COL_QUANTITE_SYSTEME": "System quantity",
+        "COL_ECART": "Discrepancy",
+        "LOT_INCONNU": "Unknown batch",
+        "AIDE": {
+          "TITRE": "Count detail",
+          "P1": "For each counted line: the quantity physically found, the quantity the software computed at that moment, and the discrepancy between the two.",
+          "P2": "\"Unknown batch\" means the product or batch number entered doesn't match any existing batch in the system — check this first, it's often a data-entry mistake rather than a real stock discrepancy."
         }
       }
     }

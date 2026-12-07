@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ProduitService } from 'services/referentiel/produit.service';
 import { AuthService } from 'services/core/auth.service';
 import { ModuleName, hasModuleAccess } from 'core/structure/module-access';
@@ -11,6 +11,9 @@ import { Produit } from 'core/types/Produit';
 import { RapportImport } from 'core/types/Import';
 import { CsvImportComponent } from 'shared/csv-import/csv-import.component';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { PaginationComponent } from 'shared/pagination/pagination.component';
+
+const LIMITE_PAR_PAGE = 50;
 
 // Mêmes noms de colonnes que CHAMPS_TEXTE_PRODUIT/CHAMPS_NUMERIQUES_PRODUIT/
 // CHAMPS_BOOLEENS_PRODUIT dans molecule-plus-back/app/routes/produit.js —
@@ -48,12 +51,13 @@ const COLONNES_MODELE_PRODUITS = [
 @Component({
   selector: 'app-produit-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent, PaginationComponent],
   templateUrl: './produit-list.component.html',
 })
 export class ProduitListComponent {
   private readonly produitService = inject(ProduitService);
   private readonly authService = inject(AuthService);
+  private readonly translate = inject(TranslateService);
 
   readonly rayonLabels = RAYON_LABELS;
   readonly colonnesModeleImport = COLONNES_MODELE_PRODUITS;
@@ -63,9 +67,16 @@ export class ProduitListComponent {
   readonly error = signal<string | null>(null);
   readonly important = signal(false);
   readonly rapportImport = signal<RapportImport | null>(null);
+  readonly page = signal(1);
+  readonly totalPages = signal(1);
   recherche = '';
 
   constructor() {
+    this.charger();
+  }
+
+  changerPage(page: number): void {
+    this.page.set(page);
     this.charger();
   }
 
@@ -79,13 +90,20 @@ export class ProduitListComponent {
     return hasModuleAccess(this.authService.user()?.roles ?? [], ModuleName.REFERENTIEL, 'ecriture');
   }
 
+  /** Relance toujours depuis la page 1 — une recherche qui change le résultat ne doit pas rester sur une page devenue hors limites. */
+  rechercher(): void {
+    this.page.set(1);
+    this.charger();
+  }
+
   charger(): void {
     this.loading.set(true);
     this.error.set(null);
 
-    this.produitService.list({ q: this.recherche || undefined }).subscribe({
-      next: (produits) => {
-        this.produits.set(produits);
+    this.produitService.listPagine({ q: this.recherche || undefined, page: this.page(), limite: LIMITE_PAR_PAGE }).subscribe({
+      next: ({ items, total }) => {
+        this.produits.set(items);
+        this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
         this.loading.set(false);
       },
       error: () => {
@@ -96,6 +114,9 @@ export class ProduitListComponent {
   }
 
   basculerActivation(produit: Produit): void {
+    if (produit.enabled && !confirm(this.translate.instant('REFERENTIEL.PRODUITS.CONFIRM_DESACTIVATION', { nom: produit.nom }))) {
+      return;
+    }
     const requete = produit.enabled ? this.produitService.disable(produit._id) : this.produitService.enable(produit._id);
     requete.subscribe(() => this.charger());
   }
@@ -108,6 +129,7 @@ export class ProduitListComponent {
       next: (rapport) => {
         this.rapportImport.set(rapport);
         this.important.set(false);
+        this.page.set(1);
         this.charger();
       },
       error: () => {

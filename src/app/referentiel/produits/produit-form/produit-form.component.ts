@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ProduitService } from 'services/referentiel/produit.service';
 import { FournisseurService } from 'services/referentiel/fournisseur.service';
+import { FeedbackService } from 'services/core/feedback.service';
 import { ProduitInput } from 'core/types/Produit';
 import { Fournisseur } from 'core/types/Fournisseur';
 import { RAYON_OPTIONS, LISTE_REGLEMENTAIRE_OPTIONS } from 'core/structure/produit-labels';
@@ -53,6 +54,7 @@ function modeleVide(): ProduitInput {
 export class ProduitFormComponent {
   private readonly produitService = inject(ProduitService);
   private readonly fournisseurService = inject(FournisseurService);
+  private readonly feedback = inject(FeedbackService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -97,7 +99,10 @@ export class ProduitFormComponent {
       : this.produitService.create(this.modele);
 
     requete.subscribe({
-      next: () => this.router.navigate(['/referentiel/produits']),
+      next: () => {
+        this.feedback.succes(this.idEdition ? 'REFERENTIEL.PRODUITS.FORM.SUCCES_MODIFICATION' : 'REFERENTIEL.PRODUITS.FORM.SUCCES_CREATION');
+        this.router.navigate(['/referentiel/produits']);
+      },
       error: (err) => {
         this.saving.set(false);
         this.error.set(err?.error?.error ?? 'REFERENTIEL.PRODUITS.ERREUR_ENREGISTREMENT');

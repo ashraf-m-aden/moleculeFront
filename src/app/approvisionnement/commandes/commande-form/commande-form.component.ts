@@ -6,6 +6,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { CommandeFournisseurService } from 'services/approvisionnement/commande-fournisseur.service';
 import { ProduitService } from 'services/referentiel/produit.service';
 import { FournisseurService } from 'services/referentiel/fournisseur.service';
+import { FeedbackService } from 'services/core/feedback.service';
 import { CommandeFournisseurInput, LigneCommandeFournisseurInput } from 'core/types/CommandeFournisseur';
 import { Produit } from 'core/types/Produit';
 import { Fournisseur } from 'core/types/Fournisseur';
@@ -31,6 +32,7 @@ export class CommandeFormComponent {
   private readonly commandeService = inject(CommandeFournisseurService);
   private readonly produitService = inject(ProduitService);
   private readonly fournisseurService = inject(FournisseurService);
+  private readonly feedback = inject(FeedbackService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -132,7 +134,10 @@ export class CommandeFormComponent {
       : this.commandeService.create(this.modele);
 
     requete.subscribe({
-      next: (commande) => this.router.navigate(['/approvisionnement/commandes', commande._id]),
+      next: (commande) => {
+        this.feedback.succes(this.idEdition ? 'APPROVISIONNEMENT.COMMANDES.FORM.SUCCES_MODIFICATION' : 'APPROVISIONNEMENT.COMMANDES.FORM.SUCCES_CREATION');
+        this.router.navigate(['/approvisionnement/commandes', commande._id]);
+      },
       error: (err) => {
         this.saving.set(false);
         this.error.set(err?.error?.error ?? 'APPROVISIONNEMENT.COMMANDES.ERREUR_ENREGISTREMENT');

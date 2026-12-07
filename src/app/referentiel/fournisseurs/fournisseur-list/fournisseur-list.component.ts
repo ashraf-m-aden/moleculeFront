@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FournisseurService } from 'services/referentiel/fournisseur.service';
 import { AuthService } from 'services/core/auth.service';
 import { ModuleName, hasModuleAccess } from 'core/structure/module-access';
@@ -11,6 +11,9 @@ import { Fournisseur } from 'core/types/Fournisseur';
 import { RapportImport } from 'core/types/Import';
 import { CsvImportComponent } from 'shared/csv-import/csv-import.component';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { PaginationComponent } from 'shared/pagination/pagination.component';
+
+const LIMITE_PAR_PAGE = 50;
 
 // Mêmes noms de colonnes que CHAMPS_TEXTE_FOURNISSEUR dans
 // molecule-plus-back/app/routes/fournisseur.js.
@@ -29,12 +32,13 @@ const COLONNES_MODELE_FOURNISSEURS = [
 @Component({
   selector: 'app-fournisseur-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent, PaginationComponent],
   templateUrl: './fournisseur-list.component.html',
 })
 export class FournisseurListComponent {
   private readonly fournisseurService = inject(FournisseurService);
   private readonly authService = inject(AuthService);
+  private readonly translate = inject(TranslateService);
 
   readonly typeLabels = TYPE_FOURNISSEUR_LABELS;
   readonly colonnesModeleImport = COLONNES_MODELE_FOURNISSEURS;
@@ -44,6 +48,8 @@ export class FournisseurListComponent {
   readonly error = signal<string | null>(null);
   readonly important = signal(false);
   readonly rapportImport = signal<RapportImport | null>(null);
+  readonly page = signal(1);
+  readonly totalPages = signal(1);
   recherche = '';
 
   constructor() {
@@ -54,13 +60,24 @@ export class FournisseurListComponent {
     return hasModuleAccess(this.authService.user()?.roles ?? [], ModuleName.REFERENTIEL, 'ecriture');
   }
 
+  changerPage(page: number): void {
+    this.page.set(page);
+    this.charger();
+  }
+
+  rechercher(): void {
+    this.page.set(1);
+    this.charger();
+  }
+
   charger(): void {
     this.loading.set(true);
     this.error.set(null);
 
-    this.fournisseurService.list({ q: this.recherche || undefined }).subscribe({
-      next: (fournisseurs) => {
-        this.fournisseurs.set(fournisseurs);
+    this.fournisseurService.listPagine({ q: this.recherche || undefined, page: this.page(), limite: LIMITE_PAR_PAGE }).subscribe({
+      next: ({ items, total }) => {
+        this.fournisseurs.set(items);
+        this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
         this.loading.set(false);
       },
       error: () => {
@@ -71,6 +88,12 @@ export class FournisseurListComponent {
   }
 
   basculerActivation(fournisseur: Fournisseur): void {
+    if (
+      fournisseur.enabled &&
+      !confirm(this.translate.instant('REFERENTIEL.FOURNISSEURS.CONFIRM_DESACTIVATION', { nom: fournisseur.raisonSociale }))
+    ) {
+      return;
+    }
     const requete = fournisseur.enabled
       ? this.fournisseurService.disable(fournisseur._id)
       : this.fournisseurService.enable(fournisseur._id);
@@ -85,6 +108,7 @@ export class FournisseurListComponent {
       next: (rapport) => {
         this.rapportImport.set(rapport);
         this.important.set(false);
+        this.page.set(1);
         this.charger();
       },
       error: () => {
