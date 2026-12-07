@@ -72,6 +72,7 @@
                       <div>
                         <input
                           type="text"
+                          required
                           [name]="'motifOrdonnance' + index"
                           [(ngModel)]="ligne.motifOrdonnance"
                           [placeholder]="'VENTE_CAISSE.COMPTOIR.MOTIF_ORDONNANCE_PLACEHOLDER' | translate"
@@ -80,7 +81,7 @@
                     }
                   </td>
                   <td>
-                    <input type="number" min="1" step="1" [name]="'quantite' + index" [(ngModel)]="ligne.quantite" />
+                    <input type="number" min="1" step="1" required [name]="'quantite' + index" [(ngModel)]="ligne.quantite" />
                   </td>
                   <td>{{ ligne.produit.prixVenteTTC ?? 0 }}</td>
                   <td>{{ totalLigne(ligne) | number }}</td>
@@ -129,7 +130,7 @@
                   </select>
                 </td>
                 <td>
-                  <input type="number" min="0" step="1" [name]="'montant' + index" [(ngModel)]="paiement.montant" (focus)="completerDernierMontant()" />
+                  <input type="number" min="0" step="1" [name]="'montant' + index" [(ngModel)]="paiement.montant" (focus)="completerDernierMontant(index)" />
                 </td>
                 <td>
                   @if (estEspeces(paiement.typePaiement)) {

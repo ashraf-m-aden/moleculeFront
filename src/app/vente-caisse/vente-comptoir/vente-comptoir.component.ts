@@ -59,7 +59,9 @@ export class VenteComptoirComponent {
       this.resultatsRecherche.set([]);
       return;
     }
-    this.produitService.list({ q: this.recherche }).subscribe((produits) => this.resultatsRecherche.set(produits.slice(0, 10)));
+    // enabled:true — un produit désactivé (discontinué) ne doit jamais pouvoir être vendu au comptoir,
+    // même s'il lui reste du stock sur un lot actif.
+    this.produitService.list({ q: this.recherche, enabled: true }).subscribe((produits) => this.resultatsRecherche.set(produits.slice(0, 10)));
   }
 
   ajouterProduit(produit: Produit): void {
@@ -109,17 +111,29 @@ export class VenteComptoirComponent {
     return Math.round(this.paiements.reduce((somme, p) => somme + (p.montant ?? 0), 0));
   }
 
-  /** Remplit automatiquement le montant restant à payer dans la dernière ligne ajoutée — simple confort de saisie, pas une validation. */
-  completerDernierMontant(): void {
-    if (this.paiements.length === 0) return;
+  /**
+   * Remplit automatiquement le montant restant à payer dans la dernière ligne ajoutée — simple
+   * confort de saisie, pas une validation. Ne s'applique qu'à la dernière ligne elle-même (`index`
+   * vérifié) : sinon, focuser n'importe quelle ligne pour la corriger réécrirait silencieusement le
+   * montant d'une AUTRE ligne (la dernière) que le caissier n'a pas touchée.
+   */
+  completerDernierMontant(index: number): void {
+    if (this.paiements.length === 0 || index !== this.paiements.length - 1) return;
     const derniere = this.paiements[this.paiements.length - 1];
     const resteAvant = this.paiements.slice(0, -1).reduce((s, p) => s + (p.montant ?? 0), 0);
     derniere.montant = Math.max(this.total() - resteAvant, 0);
   }
 
+  ligneValide(ligne: LigneCaisse): boolean {
+    if (!Number.isInteger(ligne.quantite) || ligne.quantite <= 0) return false;
+    if (ligne.produit.ordonnanceObligatoire && !ligne.motifOrdonnance.trim()) return false;
+    return true;
+  }
+
   peutValider(): boolean {
     return (
       this.lignes.length > 0 &&
+      this.lignes.every((l) => this.ligneValide(l)) &&
       this.paiements.length > 0 &&
       this.paiements.every((p) => p.typePaiement && p.montant != null && p.montant >= 0) &&
       this.totalPaiements() === this.total() &&

@@ -12,10 +12,11 @@ export class ProduitService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/produits`;
 
-  list(query: { q?: string; rayon?: string } = {}): Observable<Produit[]> {
+  list(query: { q?: string; rayon?: string; enabled?: boolean } = {}): Observable<Produit[]> {
     let params = new HttpParams();
     if (query.q) params = params.set('q', query.q);
     if (query.rayon) params = params.set('rayon', query.rayon);
+    if (query.enabled !== undefined) params = params.set('enabled', String(query.enabled));
 
     return this.http.get<Produit[]>(this.baseUrl, { params });
   }
