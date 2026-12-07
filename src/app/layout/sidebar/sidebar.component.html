@@ -4,7 +4,7 @@
   [class.sidebar--mobile]="isSmallScreen"
   [class.sidebar--mobile-open]="isSmallScreen && mobileOpen"
 >
-  <div class="sidebar__logo">
+  <a class="sidebar__logo" routerLink="/dashboard" (click)="onNavigate()" [title]="'DASHBOARD.HOME_LINK' | translate">
     <span class="sidebar__mark">M+</span>
     <div class="sidebar__logo-text">
       <span class="sidebar__logo-title">Molecule+</span>
@@ -12,10 +12,25 @@
         <span class="sidebar__logo-subtitle">{{ site }}</span>
       }
     </div>
-  </div>
+  </a>
 
   <nav class="sidebar__nav">
     <ul class="sidebar__list">
+      <li class="sidebar__item">
+        <a
+          class="sidebar__link"
+          routerLink="/dashboard"
+          routerLinkActive="sidebar__link--active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          [title]="'DASHBOARD.HOME_LINK' | translate"
+          (click)="onNavigate()"
+        >
+          <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11.5 12 4l9 7.5" /><path d="M5 10v10h14V10" /><path d="M9 20v-6h6v6" />
+          </svg>
+          <span class="sidebar__text">{{ 'DASHBOARD.HOME_LINK' | translate }}</span>
+        </a>
+      </li>
       @for (module of modules(); track module.module) {
         <li class="sidebar__item">
           @if (module.subLinks?.length && !iconOnly) {

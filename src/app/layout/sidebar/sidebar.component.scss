@@ -59,6 +59,14 @@
   gap: $spacing-3;
   border-bottom: 1px solid rgba($color-white, 0.1);
   flex-shrink: 0;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    background: rgba($color-white, 0.06);
+  }
 
   .sidebar--collapsed & {
     justify-content: center;
@@ -209,6 +217,14 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+
+  // Sans ça, le texte ne disparaît pas en mode rail (icônes seules) — il se
+  // réduit à un fragment tronqué ("A.", "R.") au lieu de s'effacer, puisque
+  // `flex:1` lui laisse encore un peu de largeur même à 72px de rail. Même
+  // traitement que .sidebar__logo-text, qui l'avait déjà.
+  .sidebar--collapsed & {
+    display: none;
+  }
 }
 
 .sidebar__chevron {
