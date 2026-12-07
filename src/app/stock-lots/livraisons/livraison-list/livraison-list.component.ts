@@ -10,7 +10,7 @@ import { Fournisseur } from 'core/types/Fournisseur';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
 
-const LIMITE_PAR_PAGE = 50;
+const LIMITE_PAR_PAGE_DEFAUT = 50;
 
 @Component({
   selector: 'app-livraison-list',
@@ -28,6 +28,7 @@ export class LivraisonListComponent {
   readonly error = signal<string | null>(null);
   readonly page = signal(1);
   readonly totalPages = signal(1);
+  readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   filtreFournisseur = '';
 
   constructor() {
@@ -37,6 +38,12 @@ export class LivraisonListComponent {
 
   changerPage(page: number): void {
     this.page.set(page);
+    this.charger();
+  }
+
+  changerLimite(limite: number): void {
+    this.limite.set(limite);
+    this.page.set(1);
     this.charger();
   }
 
@@ -58,11 +65,11 @@ export class LivraisonListComponent {
     this.error.set(null);
 
     this.livraisonService
-      .listPagine({ fournisseur: this.filtreFournisseur || undefined, page: this.page(), limite: LIMITE_PAR_PAGE })
+      .listPagine({ fournisseur: this.filtreFournisseur || undefined, page: this.page(), limite: this.limite() })
       .subscribe({
         next: ({ items, total }) => {
           this.livraisons.set(items);
-          this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
+          this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
           this.loading.set(false);
         },
         error: () => {

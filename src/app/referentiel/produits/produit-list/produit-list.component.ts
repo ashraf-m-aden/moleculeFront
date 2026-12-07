@@ -13,7 +13,7 @@ import { CsvImportComponent } from 'shared/csv-import/csv-import.component';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
 
-const LIMITE_PAR_PAGE = 50;
+const LIMITE_PAR_PAGE_DEFAUT = 50;
 
 // Mêmes noms de colonnes que CHAMPS_TEXTE_PRODUIT/CHAMPS_NUMERIQUES_PRODUIT/
 // CHAMPS_BOOLEENS_PRODUIT dans molecule-plus-back/app/routes/produit.js —
@@ -69,6 +69,7 @@ export class ProduitListComponent {
   readonly rapportImport = signal<RapportImport | null>(null);
   readonly page = signal(1);
   readonly totalPages = signal(1);
+  readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   recherche = '';
 
   constructor() {
@@ -77,6 +78,13 @@ export class ProduitListComponent {
 
   changerPage(page: number): void {
     this.page.set(page);
+    this.charger();
+  }
+
+  /** Changer la taille de page revient toujours à la page 1 — la page courante n'a plus de sens avec un découpage différent. */
+  changerLimite(limite: number): void {
+    this.limite.set(limite);
+    this.page.set(1);
     this.charger();
   }
 
@@ -100,10 +108,10 @@ export class ProduitListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.produitService.listPagine({ q: this.recherche || undefined, page: this.page(), limite: LIMITE_PAR_PAGE }).subscribe({
+    this.produitService.listPagine({ q: this.recherche || undefined, page: this.page(), limite: this.limite() }).subscribe({
       next: ({ items, total }) => {
         this.produits.set(items);
-        this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
+        this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
         this.loading.set(false);
       },
       error: () => {

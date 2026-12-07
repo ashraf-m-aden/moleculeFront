@@ -496,24 +496,41 @@ l'utilisateur :
   `disable()`, seulement si le compte/produit/fournisseur est actuellement actif (jamais de
   confirmation pour réactiver). **Vérifié en navigateur** : annuler la confirmation laisse le produit
   "Actif" (aucun appel réseau), l'accepter le désactive normalement.
-- **Pagination — généralisée à toutes les listes du repo, pas seulement produits/fournisseurs.**
-  D'abord posée sur `produit-list`/`fournisseur-list` seuls, puis étendue sur demande explicite
-  ("pagination partout") à `compte-list`, `commande-list`, `lot-list`, `livraison-list`,
-  `inventaire-list` — les 7 écrans de liste du repo qui chargeaient tout sans pagination en ont
-  désormais une. Même méthode `listPagine(...)` ajoutée à chaque service (`CompteService`,
-  `CommandeFournisseurService`, `LotService`, `LivraisonService`, `InventaireService`), toujours à
-  côté de `list()` existant (inchangé, utilisé par les `<select>` de formulaire qui ont besoin du
-  catalogue/de la liste entière) — jamais une seule méthode qui change de forme selon un paramètre.
-  Même composant générique `shared/pagination/pagination.component.ts` (page/totalPages/pageChange,
-  masqué si `totalPages <= 1`) posé sur les 7 templates. Backend : les 5 nouvelles routes acceptent
-  `page`/`limite` optionnels via le même utilitaire `paginer()` (voir `molecule-plus-back/CLAUDE.md`),
-  absents → comportement strictement inchangé. **Vérifié en navigateur** sur les 3 écrans qui n'avaient
-  jamais été ouverts depuis cette extension (`admin/comptes`, `approvisionnement/commandes`,
-  `stock-lots/lots`) : chargement sans erreur, requête réseau confirmée
-  (`GET /api/lots?page=1&limite=50`), sidebar à jour (3 sous-liens sous Stock & lots). Les listes
-  actuelles (2 à 10 éléments chacune) ne dépassent jamais une page — le contrôle de pagination reste
-  donc invisible par design ; seul le comportement API (page 1 ≠ page 2, `X-Total-Count` correct) a
-  été vérifié en conditions de vrai dépassement, via appel direct sur chacun des 7 endpoints.
+- **Pagination — généralisée à toutes les listes du repo, pas seulement produits/fournisseurs,
+  avec un vrai choix de taille de page.** D'abord posée sur `produit-list`/`fournisseur-list` seuls,
+  puis étendue sur demande explicite ("pagination partout") à `compte-list`, `commande-list`,
+  `lot-list`, `livraison-list`, `inventaire-list` — les 7 écrans de liste du repo qui chargeaient tout
+  sans pagination en ont désormais une. Même méthode `listPagine(...)` ajoutée à chaque service
+  (`CompteService`, `CommandeFournisseurService`, `LotService`, `LivraisonService`,
+  `InventaireService`), toujours à côté de `list()` existant (inchangé, utilisé par les `<select>` de
+  formulaire qui ont besoin du catalogue/de la liste entière) — jamais une seule méthode qui change de
+  forme selon un paramètre. Backend : les 5 nouvelles routes acceptent `page`/`limite` optionnels via
+  le même utilitaire `paginer()` (voir `molecule-plus-back/CLAUDE.md`), absents → comportement
+  strictement inchangé.
+  - **Composant partagé étendu avec un sélecteur de taille** (`shared/pagination/
+    pagination.component.ts`) suite à une demande explicite de l'utilisateur ("il faut aussi le choix
+    d'affichage"). Deux sous-parties désormais, dans un seul `<div class="pagination">` en
+    `justify-content: space-between` : `.pagination__taille` (label + `<select>` 10/25/50/100, nouvel
+    `@Input() limite`/`@Output() limiteChange`, toujours visible dès qu'il y a des données — y compris
+    sur une seule page, pour permettre de réduire la taille de page soi-même) et `.pagination__nav`
+    (Précédent/Page X sur Y/Suivant, masqué si `totalPages <= 1`, inchangé). Chaque écran garde
+    maintenant `limite = signal(50)` (au lieu d'une constante figée) et `changerLimite(limite)` qui
+    repart systématiquement en page 1 (changer la taille rend la page courante potentiellement hors
+    limites) avant de relancer `charger()`.
+  - **Vérifié en navigateur, pas seulement par API**, sur 4 écrans avec des données de test seedées
+    pour de vrai forcer plusieurs pages (fournisseur et réception supplémentaires créés via API
+    directe) : `produit-list` (2 éléments, limite forcée à 1 → navigation Suivant/Précédent, boutons
+    désactivés aux deux bornes, `recherche` confirmée réinitialiser la page à 1), `lot-list` (11
+    éléments, limite forcée à 3 → 4 pages, recherche testée depuis la page 4 et confirmée revenir en
+    page 1), `commande-list` (6 éléments, limite forcée à 2 → 3 pages, filtre statut combiné à la
+    pagination confirmé réinitialiser la page), `fournisseur-list` (2 éléments après seed). Puis
+    **sélecteur de taille lui-même testé** sur `lot-list` (changement 50→10 confirmé par la requête
+    réseau `GET /api/lots?page=2&limite=10` après clic Suivant, la taille choisie persiste bien à
+    travers la navigation) et `produit-list` (changement 50→10, pagination restant masquée car 2≤10 —
+    comportement correct, pas un bug). `compte-list`/`livraison-list`/`inventaire-list` vérifiés en
+    navigation réelle (Suivant/Précédent) mais pas sur le sélecteur de taille lui-même — même
+    composant partagé, déjà prouvé ailleurs. Toutes les limites de test temporaires ont été retirées du
+    code avant ce commit (restaurées à `signal(50)` par défaut).
 - **Filtre fournisseur sur l'écran Livraisons** — le backend (`GET /api/livraisons`) acceptait déjà
   `fournisseur`/`commandeFournisseur`, jamais exposé côté UI ; `livraison-list` a maintenant un
   `<select>` fournisseur (même liste que `FournisseurService.list()`, pas de pagination ici — nombre

@@ -15,7 +15,7 @@ import { PaginationComponent } from 'shared/pagination/pagination.component';
 // planifiée ne le fait basculer automatiquement pour l'instant).
 const SEUIL_A_ECOULER_JOURS = 90;
 const SEUIL_A_RETIRER_JOURS = 30;
-const LIMITE_PAR_PAGE = 50;
+const LIMITE_PAR_PAGE_DEFAUT = 50;
 
 @Component({
   selector: 'app-lot-list',
@@ -35,6 +35,7 @@ export class LotListComponent {
   readonly error = signal<string | null>(null);
   readonly page = signal(1);
   readonly totalPages = signal(1);
+  readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   recherche = '';
   filtreStatut = '';
 
@@ -44,6 +45,12 @@ export class LotListComponent {
 
   changerPage(page: number): void {
     this.page.set(page);
+    this.charger();
+  }
+
+  changerLimite(limite: number): void {
+    this.limite.set(limite);
+    this.page.set(1);
     this.charger();
   }
 
@@ -82,11 +89,11 @@ export class LotListComponent {
     this.error.set(null);
 
     this.lotService
-      .listPagine({ q: this.recherche || undefined, statut: this.filtreStatut || undefined, page: this.page(), limite: LIMITE_PAR_PAGE })
+      .listPagine({ q: this.recherche || undefined, statut: this.filtreStatut || undefined, page: this.page(), limite: this.limite() })
       .subscribe({
         next: ({ items, total }) => {
           this.lots.set(items);
-          this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
+          this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
           this.loading.set(false);
         },
         error: () => {

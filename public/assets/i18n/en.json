@@ -211,7 +211,8 @@
     "PAGINATION": {
       "PRECEDENT": "Previous",
       "SUIVANT": "Next",
-      "PAGE_SUR": "Page {{page}} of {{totalPages}}"
+      "PAGE_SUR": "Page {{page}} of {{totalPages}}",
+      "PAR_PAGE": "Show per page:"
     }
   },
   "ADMIN": {

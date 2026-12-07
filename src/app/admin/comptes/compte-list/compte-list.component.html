@@ -54,6 +54,12 @@
         </tbody>
       </table>
     </div>
-    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="changerPage($event)" />
+    <app-pagination
+      [page]="page()"
+      [totalPages]="totalPages()"
+      [limite]="limite()"
+      (pageChange)="changerPage($event)"
+      (limiteChange)="changerLimite($event)"
+    />
   }
 </div>

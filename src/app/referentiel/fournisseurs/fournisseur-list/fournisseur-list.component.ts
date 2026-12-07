@@ -13,7 +13,7 @@ import { CsvImportComponent } from 'shared/csv-import/csv-import.component';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
 
-const LIMITE_PAR_PAGE = 50;
+const LIMITE_PAR_PAGE_DEFAUT = 50;
 
 // Mêmes noms de colonnes que CHAMPS_TEXTE_FOURNISSEUR dans
 // molecule-plus-back/app/routes/fournisseur.js.
@@ -50,6 +50,7 @@ export class FournisseurListComponent {
   readonly rapportImport = signal<RapportImport | null>(null);
   readonly page = signal(1);
   readonly totalPages = signal(1);
+  readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   recherche = '';
 
   constructor() {
@@ -65,6 +66,12 @@ export class FournisseurListComponent {
     this.charger();
   }
 
+  changerLimite(limite: number): void {
+    this.limite.set(limite);
+    this.page.set(1);
+    this.charger();
+  }
+
   rechercher(): void {
     this.page.set(1);
     this.charger();
@@ -74,10 +81,10 @@ export class FournisseurListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.fournisseurService.listPagine({ q: this.recherche || undefined, page: this.page(), limite: LIMITE_PAR_PAGE }).subscribe({
+    this.fournisseurService.listPagine({ q: this.recherche || undefined, page: this.page(), limite: this.limite() }).subscribe({
       next: ({ items, total }) => {
         this.fournisseurs.set(items);
-        this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
+        this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
         this.loading.set(false);
       },
       error: () => {

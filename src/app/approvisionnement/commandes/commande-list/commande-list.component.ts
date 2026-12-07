@@ -12,7 +12,7 @@ import { CommandeFournisseur } from 'core/types/CommandeFournisseur';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
 
-const LIMITE_PAR_PAGE = 50;
+const LIMITE_PAR_PAGE_DEFAUT = 50;
 
 @Component({
   selector: 'app-commande-list',
@@ -33,6 +33,7 @@ export class CommandeListComponent {
   readonly error = signal<string | null>(null);
   readonly page = signal(1);
   readonly totalPages = signal(1);
+  readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   filtreStatut = '';
 
   constructor() {
@@ -41,6 +42,12 @@ export class CommandeListComponent {
 
   changerPage(page: number): void {
     this.page.set(page);
+    this.charger();
+  }
+
+  changerLimite(limite: number): void {
+    this.limite.set(limite);
+    this.page.set(1);
     this.charger();
   }
 
@@ -62,10 +69,10 @@ export class CommandeListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.commandeService.listPagine({ statut: this.filtreStatut || undefined, page: this.page(), limite: LIMITE_PAR_PAGE }).subscribe({
+    this.commandeService.listPagine({ statut: this.filtreStatut || undefined, page: this.page(), limite: this.limite() }).subscribe({
       next: ({ items, total }) => {
         this.commandes.set(items);
-        this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
+        this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
         this.loading.set(false);
       },
       error: () => {

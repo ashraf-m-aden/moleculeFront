@@ -9,7 +9,7 @@ import { InventaireResume } from 'core/types/Inventaire';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
 
-const LIMITE_PAR_PAGE = 50;
+const LIMITE_PAR_PAGE_DEFAUT = 50;
 
 @Component({
   selector: 'app-inventaire-list',
@@ -26,6 +26,7 @@ export class InventaireListComponent {
   readonly error = signal<string | null>(null);
   readonly page = signal(1);
   readonly totalPages = signal(1);
+  readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
 
   constructor() {
     this.charger();
@@ -33,6 +34,12 @@ export class InventaireListComponent {
 
   changerPage(page: number): void {
     this.page.set(page);
+    this.charger();
+  }
+
+  changerLimite(limite: number): void {
+    this.limite.set(limite);
+    this.page.set(1);
     this.charger();
   }
 
@@ -48,10 +55,10 @@ export class InventaireListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.inventaireService.listPagine({ page: this.page(), limite: LIMITE_PAR_PAGE }).subscribe({
+    this.inventaireService.listPagine({ page: this.page(), limite: this.limite() }).subscribe({
       next: ({ items, total }) => {
         this.inventaires.set(items);
-        this.totalPages.set(Math.max(1, Math.ceil(total / LIMITE_PAR_PAGE)));
+        this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
         this.loading.set(false);
       },
       error: () => {
