@@ -230,6 +230,22 @@ budgétiser comme travail neuf, ne pas perdre de temps à le chercher ailleurs d
 **Confiance :** haute sur l'absence du modèle de session ; moyenne sur `typePayment.js` (modèle lu,
 pas les effects/facade qui le consomment dans `src/store/paiement/`).
 
+**🚧 Statut (lot 3, première tranche construite).** Relecture plus approfondie de `typePayment.js`
+demandée explicitement par l'utilisateur en cours de route (le premier passage avait sous-estimé sa
+complexité) : chez Totalis, le montant par type de paiement n'est **pas** un simple tableau
+`{type, montant}` mais `idTypePaiements: [ObjectId]` + `isMobile`/texte libre + `manualAmountByItem`,
+pensé pour une facture avec répartition assurance/CNSS par item — hospitalier, pas transposable tel
+quel à un multi-tender de comptoir. **Repris** : la forme *catalogue géré en base* (`TypePaiement`
+collection, pas un enum statique) et les 17 noms réels de `moyensPaiementDjibouti`
+(`totalis/src/core/models/allEnum.ts`), seedés verbatim. La forme `{name, seq}` de `counters.js` est
+reprise à l'identique pour la numérotation de ticket, **sans ses hooks `pre('find'/'findById'/
+'findOne')`** — anti-pattern déjà signalé ailleurs dans ce document (populate/tri implicite et
+silencieux). **Construit entièrement de zéro, confirmé greenfield** : le modèle `SessionCaisse`
+complet (fond de caisse, ouverture/fermeture, comptage par moyen, théorique recalculé depuis les
+`Vente` de la session, écart), le modèle `Vente` (lignes avec répartition FEFO sur *n* lots, *n*
+paiements par vente dans notre propre forme `{typePaiement: ref, montant, montantRecu}`), la
+consommation FEFO elle-même, et l'annulation/retour qui remet le stock dans le lot d'origine exact.
+
 ---
 
 ## ordonnances — dispensation & stupéfiants

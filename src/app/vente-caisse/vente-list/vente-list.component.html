@@ -1,0 +1,65 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'VENTE_CAISSE.VENTES.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'VENTE_CAISSE.VENTES.AIDE.TITRE' | translate"
+        [paragraphes]="['VENTE_CAISSE.VENTES.AIDE.P1' | translate]"
+      />
+    </h1>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (ventes().length === 0) {
+    <p class="state-message">{{ 'VENTE_CAISSE.VENTES.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'VENTE_CAISSE.VENTES.COL_NUMERO' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.VENTES.COL_DATE' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.VENTES.COL_PRODUITS' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.VENTES.COL_TOTAL' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.VENTES.COL_UTILISATEUR' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.VENTES.COL_STATUT' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.VENTES.COL_ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (vente of ventes(); track vente._id) {
+            <tr>
+              <td>#{{ vente.numero }}</td>
+              <td>{{ vente.dateVente | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ nomsProduits(vente) }}</td>
+              <td>{{ vente.total | number }}</td>
+              <td>{{ nomUtilisateur(vente) }}</td>
+              <td>
+                @if (vente.statut === 'annulee') {
+                  <span class="badge badge--danger">{{ 'VENTE_CAISSE.VENTES.STATUT_ANNULEE' | translate }}</span>
+                } @else {
+                  <span class="badge badge--success">{{ 'VENTE_CAISSE.VENTES.STATUT_FINALISEE' | translate }}</span>
+                }
+              </td>
+              <td class="data-table__actions">
+                <a [routerLink]="['/vente-caisse/ventes', vente._id]">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [page]="page()"
+      [totalPages]="totalPages()"
+      [limite]="limite()"
+      (pageChange)="changerPage($event)"
+      (limiteChange)="changerLimite($event)"
+    />
+  }
+</div>

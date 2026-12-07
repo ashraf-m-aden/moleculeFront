@@ -1,0 +1,73 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'VENTE_CAISSE.SESSIONS.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'VENTE_CAISSE.SESSIONS.AIDE.TITRE' | translate"
+        [paragraphes]="['VENTE_CAISSE.SESSIONS.AIDE.P1' | translate, 'VENTE_CAISSE.SESSIONS.AIDE.P2' | translate]"
+      />
+    </h1>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (sessions().length === 0) {
+    <p class="state-message">{{ 'VENTE_CAISSE.SESSIONS.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'VENTE_CAISSE.SESSIONS.COL_POSTE' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.VENTES.COL_UTILISATEUR' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.SESSIONS.COL_OUVERTURE' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.VENTES.COL_STATUT' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.SESSIONS.COL_ECART' | translate }}</th>
+            <th>{{ 'VENTE_CAISSE.VENTES.COL_ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (session of sessions(); track session._id) {
+            <tr>
+              <td>{{ session.poste }}</td>
+              <td>{{ nomUtilisateur(session) }}</td>
+              <td>{{ session.dateOuverture | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                @if (session.statut === 'ouverte') {
+                  <span class="badge badge--success">{{ 'VENTE_CAISSE.SESSIONS.STATUT_OUVERTE' | translate }}</span>
+                } @else {
+                  <span class="badge badge--muted">{{ 'VENTE_CAISSE.SESSIONS.STATUT_FERMEE' | translate }}</span>
+                }
+              </td>
+              <td>
+                @if (session.ecartTotal != null) {
+                  @if (session.ecartTotal === 0) {
+                    <span class="badge badge--success">0</span>
+                  } @else {
+                    <span class="badge badge--warning">{{ session.ecartTotal > 0 ? '+' : '' }}{{ session.ecartTotal }}</span>
+                  }
+                } @else {
+                  —
+                }
+              </td>
+              <td class="data-table__actions">
+                <a [routerLink]="['/vente-caisse/sessions', session._id]">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [page]="page()"
+      [totalPages]="totalPages()"
+      [limite]="limite()"
+      (pageChange)="changerPage($event)"
+      (limiteChange)="changerLimite($event)"
+    />
+  }
+</div>

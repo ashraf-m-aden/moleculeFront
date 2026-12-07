@@ -1,0 +1,125 @@
+<div class="page">
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (vente()) {
+    @let v = vente()!;
+    <div class="page-header">
+      <div class="page-header__title-group">
+        <app-retour-bouton vers="/vente-caisse/ventes" />
+        <h1>
+          {{ 'VENTE_CAISSE.VENTES.DETAIL.TITLE' | translate }} #{{ v.numero }}
+          <app-aide-bouton
+            [titre]="'VENTE_CAISSE.VENTES.DETAIL.AIDE.TITRE' | translate"
+            [paragraphes]="['VENTE_CAISSE.VENTES.DETAIL.AIDE.P1' | translate]"
+          />
+        </h1>
+      </div>
+      <div class="page-header__actions">
+        @if (v.statut === 'annulee') {
+          <span class="badge badge--danger">{{ 'VENTE_CAISSE.VENTES.STATUT_ANNULEE' | translate }}</span>
+        } @else {
+          <span class="badge badge--success">{{ 'VENTE_CAISSE.VENTES.STATUT_FINALISEE' | translate }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-card">
+      <fieldset class="form-section">
+        <legend>{{ 'VENTE_CAISSE.VENTES.DETAIL.SECTION_IDENTITE' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>{{ 'VENTE_CAISSE.VENTES.COL_DATE' | translate }}</label>
+            <span>{{ v.dateVente | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <div class="form-field">
+            <label>{{ 'VENTE_CAISSE.VENTES.COL_UTILISATEUR' | translate }}</label>
+            <span>{{ nomUtilisateur(v) }}</span>
+          </div>
+        </div>
+        @if (v.motifAnnulation) {
+          <p class="state-message state-message--error">
+            {{ 'VENTE_CAISSE.VENTES.DETAIL.MOTIF_ANNULATION' | translate }} : {{ v.motifAnnulation }}
+          </p>
+        }
+      </fieldset>
+    </div>
+
+    <div class="form-card form-card--wide">
+      <fieldset class="form-section">
+        <legend>{{ 'VENTE_CAISSE.VENTES.DETAIL.SECTION_LIGNES' | translate }}</legend>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ 'STOCK_LOTS.LOTS.COL_PRODUIT' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_QUANTITE' | translate }}</th>
+                <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_PRIX_UNITAIRE' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_TOTAL' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ligne of v.lignes; track $index) {
+                <tr>
+                  <td>
+                    {{ nomProduit(ligne) }}
+                    @if (ligne.motifOrdonnance) {
+                      <div class="state-message">{{ 'VENTE_CAISSE.VENTES.DETAIL.MOTIF_ORDONNANCE' | translate }} : {{ ligne.motifOrdonnance }}</div>
+                    }
+                  </td>
+                  <td>{{ ligne.quantite }}</td>
+                  <td>{{ ligne.prixUnitaire }}</td>
+                  <td>{{ ligne.quantite * ligne.prixUnitaire | number }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3">{{ 'VENTE_CAISSE.COMPTOIR.TOTAL_VENTE' | translate }}</td>
+                <td>{{ v.total | number }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'VENTE_CAISSE.COMPTOIR.SECTION_PAIEMENT' | translate }}</legend>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MOYEN' | translate }}</th>
+                <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MONTANT' | translate }}</th>
+                <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MONTANT_RECU' | translate }}</th>
+                <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_RENDU' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (paiement of v.paiements; track $index) {
+                <tr>
+                  <td>{{ nomTypePaiement(paiement) }}</td>
+                  <td>{{ paiement.montant | number }}</td>
+                  <td>{{ paiement.montantRecu ?? '—' }}</td>
+                  <td>{{ rendu(paiement) ?? '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" (click)="imprimer()">{{ 'VENTE_CAISSE.VENTES.DETAIL.IMPRIMER' | translate }}</button>
+        @if (peutAnnuler()) {
+          <button class="btn-secondary" type="button" [disabled]="working()" (click)="annuler()">
+            {{ 'VENTE_CAISSE.VENTES.DETAIL.ACTION_ANNULER' | translate }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>

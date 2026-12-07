@@ -1,0 +1,120 @@
+<div class="page">
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (session()) {
+    @let s = session()!;
+    <div class="page-header">
+      <div class="page-header__title-group">
+        <app-retour-bouton vers="/vente-caisse/sessions" />
+        <h1>
+          {{ s.poste }}
+          <app-aide-bouton
+            [titre]="'VENTE_CAISSE.SESSIONS.DETAIL.AIDE.TITRE' | translate"
+            [paragraphes]="['VENTE_CAISSE.SESSIONS.DETAIL.AIDE.P1' | translate, 'VENTE_CAISSE.SESSIONS.DETAIL.AIDE.P2' | translate]"
+          />
+        </h1>
+      </div>
+      <div class="page-header__actions">
+        @if (s.statut === 'ouverte') {
+          <span class="badge badge--success">{{ 'VENTE_CAISSE.SESSIONS.STATUT_OUVERTE' | translate }}</span>
+        } @else {
+          <span class="badge badge--muted">{{ 'VENTE_CAISSE.SESSIONS.STATUT_FERMEE' | translate }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-card">
+      <fieldset class="form-section">
+        <legend>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.SECTION_IDENTITE' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>{{ 'VENTE_CAISSE.VENTES.COL_UTILISATEUR' | translate }}</label>
+            <span>{{ nomUtilisateur(s) }}</span>
+          </div>
+          <div class="form-field">
+            <label>{{ 'VENTE_CAISSE.SESSIONS.COL_OUVERTURE' | translate }}</label>
+            <span>{{ s.dateOuverture | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <div class="form-field">
+            <label>{{ 'VENTE_CAISSE.ACCUEIL.FOND_CAISSE' | translate }}</label>
+            <span>{{ s.fondCaisseOuverture | number }}</span>
+          </div>
+          @if (s.dateFermeture) {
+            <div class="form-field">
+              <label>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.FERMETURE' | translate }}</label>
+              <span>{{ s.dateFermeture | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+          }
+        </div>
+      </fieldset>
+    </div>
+
+    @if (s.statut === 'fermee') {
+      <div class="form-card form-card--wide">
+        <fieldset class="form-section">
+          <legend>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.SECTION_RAPPROCHEMENT' | translate }}</legend>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MOYEN' | translate }}</th>
+                  <th>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COL_THEORIQUE' | translate }}</th>
+                  <th>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COL_COMPTE' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ligne of s.theoriqueFermeture; track $index) {
+                  <tr>
+                    <td>{{ nomTypePaiement(ligne) }}</td>
+                    <td>{{ ligne.montant | number }}</td>
+                    <td>{{ comptePourLigne(s, ligne) | number }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="state-message" [class.state-message--error]="s.ecartTotal !== 0">
+            {{ 'VENTE_CAISSE.SESSIONS.DETAIL.ECART_TOTAL' | translate }} :
+            {{ s.ecartTotal! > 0 ? '+' : '' }}{{ s.ecartTotal }}
+          </p>
+        </fieldset>
+      </div>
+    } @else if (peutFermer()) {
+      <div class="form-card form-card--wide">
+        <fieldset class="form-section">
+          <legend>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.SECTION_FERMETURE' | translate }}</legend>
+          <p class="state-message">{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COMPTAGE_INTRO' | translate }}</p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MOYEN' | translate }}</th>
+                  <th>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COL_COMPTE' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ligne of comptage; track ligne.typePaiement; let index = $index) {
+                  <tr>
+                    <td>{{ typesPaiement()[index]?.nom }}</td>
+                    <td>
+                      <input type="number" min="0" step="1" [name]="'comptage' + index" [(ngModel)]="ligne.montant" />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" type="button" [disabled]="saving()" (click)="fermer()">
+              {{ 'VENTE_CAISSE.SESSIONS.DETAIL.ACTION_FERMER' | translate }}
+            </button>
+          </div>
+        </fieldset>
+      </div>
+    }
+  }
+</div>

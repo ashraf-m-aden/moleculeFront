@@ -1,0 +1,113 @@
+import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { SessionCaisseService } from 'services/vente-caisse/session-caisse.service';
+import { TypePaiementService } from 'services/vente-caisse/type-paiement.service';
+import { AuthService } from 'services/core/auth.service';
+import { hasAnyRole } from 'core/structure/role';
+import { ROLES_FERMETURE_SESSION_AUTRUI } from 'core/structure/vente-caisse-roles';
+import { SessionCaisse, LigneComptage } from 'core/types/SessionCaisse';
+import { TypePaiement } from 'core/types/TypePaiement';
+import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
+
+interface LigneComptageFormulaire {
+  typePaiement: string;
+  montant: number | null;
+}
+
+@Component({
+  selector: 'app-session-detail',
+  standalone: true,
+  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
+  templateUrl: './session-detail.component.html',
+})
+export class SessionDetailComponent {
+  private readonly sessionService = inject(SessionCaisseService);
+  private readonly typePaiementService = inject(TypePaiementService);
+  private readonly authService = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+
+  readonly session = signal<SessionCaisse | null>(null);
+  readonly typesPaiement = signal<TypePaiement[]>([]);
+  readonly loading = signal(false);
+  readonly saving = signal(false);
+  readonly error = signal<string | null>(null);
+
+  comptage: LigneComptageFormulaire[] = [];
+
+  private readonly id: string;
+
+  constructor() {
+    this.id = this.route.snapshot.paramMap.get('id')!;
+    this.typePaiementService.list().subscribe((types) => {
+      this.typesPaiement.set(types);
+      this.comptage = types.map((t) => ({ typePaiement: t._id, montant: null }));
+    });
+    this.charger();
+  }
+
+  nomUtilisateur(session: SessionCaisse): string {
+    return typeof session.utilisateur === 'string' ? session.utilisateur : session.utilisateur.name;
+  }
+
+  nomTypePaiement(ligne: LigneComptage): string {
+    return typeof ligne.typePaiement === 'string' ? ligne.typePaiement : (ligne.typePaiement as TypePaiement).nom;
+  }
+
+  private idDe(ligne: LigneComptage): string {
+    return typeof ligne.typePaiement === 'string' ? ligne.typePaiement : ligne.typePaiement._id;
+  }
+
+  /** Montant compté pour le même type de paiement qu'une ligne théorique donnée — les deux tableaux ne sont pas garantis dans le même ordre. */
+  comptePourLigne(session: SessionCaisse, ligneTheorique: LigneComptage): number {
+    const match = session.comptageFermeture.find((c) => this.idDe(c) === this.idDe(ligneTheorique));
+    return match?.montant ?? 0;
+  }
+
+  peutFermer(): boolean {
+    const session = this.session();
+    if (!session || session.statut !== 'ouverte') return false;
+    const utilisateur = this.authService.user();
+    const estSoiMeme = typeof session.utilisateur === 'string' ? session.utilisateur === utilisateur?._id : session.utilisateur._id === utilisateur?._id;
+    return estSoiMeme || hasAnyRole(utilisateur?.roles ?? [], ...ROLES_FERMETURE_SESSION_AUTRUI);
+  }
+
+  fermer(): void {
+    this.saving.set(true);
+    this.error.set(null);
+
+    const comptageValide = this.comptage
+      .filter((c) => c.montant != null)
+      .map((c) => ({ typePaiement: c.typePaiement, montant: Number(c.montant) }));
+
+    this.sessionService.fermer(this.id, { comptage: comptageValide }).subscribe({
+      next: (session) => {
+        this.session.set(session);
+        this.saving.set(false);
+      },
+      error: (err) => {
+        this.saving.set(false);
+        this.error.set(err?.error?.error ?? 'VENTE_CAISSE.SESSIONS.DETAIL.ERREUR_FERMETURE');
+      },
+    });
+  }
+
+  private charger(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.sessionService.get(this.id).subscribe({
+      next: (session) => {
+        this.session.set(session);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('VENTE_CAISSE.SESSIONS.ERREUR_CHARGEMENT');
+        this.loading.set(false);
+      },
+    });
+  }
+}

@@ -36,12 +36,14 @@ le login échoue mais l'app compile et se sert normalement.
 
 ## Architecture
 
-### État actuel (authentification, `referentiel`, `admin`, `approvisionnement`)
+### État actuel (authentification, `referentiel`, `admin`, `approvisionnement`, `vente-caisse`)
 
 Modules métier posés : `referentiel` (produits + fournisseurs, lot 1), `admin` (comptes/rôles,
-transversal) et `approvisionnement` (commandes fournisseur + réception avec lots/péremption/mouvements
-de stock, lot 2 — voir `docs/metier-officine.md` §16 et §4). Pas de NgRx store branché, pas des modules
-suivants (vente/ordonnances) — ces fondations seront posées au fur et à mesure, pas par anticipation.
+transversal), `approvisionnement` (commandes fournisseur + réception avec lots/péremption/mouvements
+de stock, lot 2) et `vente-caisse` (session de caisse + vente au comptoir FEFO + annulation, lot 3 —
+voir `docs/metier-officine.md` §16 et §4, § dédiée plus bas). Pas de NgRx store branché, pas des
+modules suivants (ordonnances/stupéfiants au-delà des garde-fous déjà posés) — ces fondations seront
+posées au fur et à mesure, pas par anticipation.
 
 **Quand un store devient nécessaire** : reprendre tel quel le découpage de Totalis plutôt que d'en
 inventer un autre — un dossier `src/store/<feature>/` à la racine (cohérent avec le `baseUrl` ci-dessous),
@@ -71,12 +73,18 @@ src/
 │   │   └── approvisionnement.routes.ts
 │   ├── stock-lots/                 # écran de consultation des lots/mouvements (voir § dédiée)
 │   │   ├── lots/lot-list, lot-detail
+│   │   ├── livraisons/livraison-list, livraison-detail
+│   │   ├── inventaires/inventaire-list, inventaire-form, inventaire-detail
 │   │   └── stock-lots.routes.ts
+│   ├── vente-caisse/                # session de caisse + vente au comptoir FEFO (lot 3, voir § dédiée)
+│   │   ├── vente-accueil, vente-comptoir, vente-list, vente-detail
+│   │   ├── session-list, session-detail
+│   │   └── vente-caisse.routes.ts
 │   ├── layout/                     # châssis persistant de l'espace authentifié
 │   │   ├── shell/shell.component.ts   # sidebar + <router-outlet>, collapse/mobile
 │   │   └── sidebar/sidebar.component.ts # nav par rôle, "bleu de minuit" façon Totalis
 │   ├── app.config.ts            # providers (router, http, i18n)
-│   └── app.routes.ts            # '/connection' (hors châssis), puis châssis → dashboard/referentiel/admin/approvisionnement/stock-lots
+│   └── app.routes.ts            # '/connection' (hors châssis), puis châssis → dashboard/referentiel/admin/approvisionnement/stock-lots/vente-caisse
 ├── core/
 │   ├── interceptor/auth.interceptor.ts
 │   ├── guard/
@@ -89,24 +97,28 @@ src/
 │   │   ├── produit-labels.ts, fournisseur-labels.ts
 │   │   ├── commande-fournisseur-labels.ts, emplacement-labels.ts
 │   │   ├── lot-labels.ts, mouvement-stock-labels.ts
-│   │   └── approvisionnement-roles.ts          # ROLES_GESTION_COMMANDES (Titulaire/Gestionnaire)
+│   │   ├── approvisionnement-roles.ts          # ROLES_GESTION_COMMANDES (Titulaire/Gestionnaire)
+│   │   └── vente-caisse-roles.ts                 # ROLES_ANNULATION_VENTE, ROLES_FERMETURE_SESSION_AUTRUI, ROLES_DISPENSATION
 │   └── types/
 │       ├── User.ts                            # UserLoad + UserCreateInput/UserUpdateInput (module admin)
 │       ├── Produit.ts, Fournisseur.ts
 │       ├── CommandeFournisseur.ts, Lot.ts, MouvementStock.ts, Reception.ts
+│       ├── TypePaiement.ts, SessionCaisse.ts, Vente.ts
 │       └── Import.ts                          # RapportImport — reflet du rapport POST /<module>/import
 ├── services/
-│   ├── core/auth.service.ts
+│   ├── core/auth.service.ts, feedback.service.ts             # feedback.service.ts : bandeau de succès applicatif, voir § UX transverses
 │   ├── referentiel/produit.service.ts, fournisseur.service.ts  # CRUD + importer(csv)
 │   ├── admin/compte.service.ts
 │   ├── approvisionnement/commande-fournisseur.service.ts        # CRUD + envoyer/annuler/clore/receptionner
-│   └── stock-lots/lot.service.ts, mouvement-stock.service.ts      # lecture seule
+│   ├── stock-lots/lot.service.ts, mouvement-stock.service.ts, livraison.service.ts, inventaire.service.ts  # lecture seule (inventaire : + création)
+│   └── vente-caisse/type-paiement.service.ts, session-caisse.service.ts, vente.service.ts
 ├── shared/
 │   ├── module-icon/module-icon.component.ts  # les 9 icônes de module, un seul endroit (dashboard + sidebar)
 │   ├── csv-import/csv-import.component.ts     # bouton import + modèle + rapport, générique (voir § referentiel)
 │   ├── aide/aide-bouton.component.ts, aide-dialog.component.ts  # rond "?" + mat-dialog, voir § dédiée
 │   ├── retour/retour-bouton.component.ts  # flèche "<" à gauche du titre des écrans enfants, voir § dédiée
-│   └── import-fichier/import-fichier.component.ts  # import .xlsx/.xls générique (exceljs), voir § approvisionnement
+│   ├── import-fichier/import-fichier.component.ts  # import .xlsx/.xls générique (exceljs), voir § approvisionnement
+│   └── pagination/pagination.component.ts   # nav + sélecteur de taille (10/25/50/100), les 7 écrans de liste
 ├── assets/scss/                 # _tokens.scss + _mixins.scss (Totalis) + _shared-ui.scss (chrome générique)
 └── environments/
 ```
@@ -509,6 +521,72 @@ rattachés à ce module plutôt qu'à `approvisionnement` (même nature « consu
   d'un produit, confirmation (annulée puis acceptée) avant désactivation. **Toujours non confirmé
   visuellement** : le rapprochement Excel de l'inventaire et son `<select>` de correction — seulement
   `npm run build` et relecture manuelle à ce stade.
+
+### Module `vente-caisse` (lot 3 — vente au comptoir & caisse)
+
+Construit à partir de `docs/metier-officine.md` §8 (« le cœur du produit ») et de la session de
+planification dédiée (`AskUserQuestion` sur déconditionnement/vente en attente/moyens de paiement/
+FEFO — voir `docs/reuse-totalis.md#vente-caisse--pos-session-de-caisse-paiement` pour le détail de la
+relecture `typePayment.js` qui a tranché la forme du catalogue de paiement). Premier module 100%
+greenfield côté Totalis (aucun modèle de session de caisse là-bas).
+
+- **Routes** `/vente-caisse[/comptoir|/ventes[/:id]|/sessions[/:id]]`, lazy-loadées via
+  `vente-caisse.routes.ts`, parent gardé par `moduleAccessGuard(ModuleName.VENTE_CAISSE)` (niveau
+  `'any'`) dans `app.routes.ts` — pas de `rolesGuard` supplémentaire sur les routes : contrairement à
+  l'approvisionnement, les permissions fines (annulation, fermeture de la session d'autrui,
+  dispensation sur ordonnance) dépendent de données chargées à l'exécution (statut de la vente,
+  propriétaire de la session), pas de la route elle-même — vérifiées côté serveur et masquées
+  côté client composant par composant (`peutAnnuler()`, `peutFermer()`), même pattern que
+  `peutGererCommandes()` déjà établi.
+- **`core/structure/vente-caisse-roles.ts`** (miroir d'`approvisionnement-roles.ts`) :
+  `ROLES_ANNULATION_VENTE` (Titulaire/Adjoint), `ROLES_FERMETURE_SESSION_AUTRUI` (+ Préparateur),
+  `ROLES_DISPENSATION` (mêmes trois — produit à ordonnance obligatoire sans rôle habilité → vente
+  refusée).
+- **`vente-accueil`** : point d'entrée du module. Vérifie `GET /sessions-caisse/courante` — une
+  session ouverte existe → redirection directe vers `comptoir` ; sinon formulaire d'ouverture
+  (poste, fond de caisse). Mêmes conventions que les redirections déjà posées sur `reception.component.ts`
+  selon l'état de la commande.
+- **`vente-comptoir`** : l'écran de vente lui-même. Recherche produit (réutilise le pattern de
+  recherche de `produit-list`/`lot-list`), panier de lignes avec quantité éditable, motif obligatoire
+  en ligne pour un produit `ordonnanceObligatoire`, panneau de paiement à *n* lignes
+  (`typePaiement`/`montant`/`montantRecu`) chargé depuis `GET /types-paiement`. `estEspeces()` (via
+  `CODE_ESPECES`) conditionne l'affichage de la colonne « Montant reçu »/rendu — ce champ ne sert
+  qu'à l'affichage, jamais validé contre `montant` côté serveur. `peutValider()` exige un panier non
+  vide et `totalPaiements() === total()` exactement.
+- **`vente-list`/`vente-detail`** : historique paginé + vue ticket (produits, paiements, rendu,
+  `window.print()`). `peutAnnuler()` = vente `finalisee` ET rôle dans `ROLES_ANNULATION_VENTE` ;
+  `annuler()` utilise `prompt()` natif (motif obligatoire) plutôt qu'un formulaire dédié — cohérent
+  avec l'usage déjà fait d'un `confirm()` natif pour les désactivations (§UX transverses), un motif
+  d'annulation étant tout aussi ponctuel.
+- **`session-list`/`session-detail`** : historique paginé (badge d'écart succès/avertissement/neutre
+  selon `ecartTotal`) + détail avec formulaire de fermeture (une ligne par `TypePaiement`, montant
+  laissé vide = non utilisé, filtré avant l'envoi) et, une fois fermée, le tableau de rapprochement
+  théorique/compté. `comptePourLigne()` fait correspondre les deux tableaux par id de type de paiement,
+  jamais par position — les deux ne sont pas garantis dans le même ordre.
+- **Dashboard & sidebar** : `VENTE_CAISSE` passe de `{lotLabel:'Lot 3', routerLink:null}` à
+  `{lotLabel:null, routerLink:['/vente-caisse'], subLinks:[Comptoir, Historique des ventes, Sessions
+  de caisse]}` — même pattern que `stock-lots`/`referentiel`.
+- **Deux bugs trouvés en vérifiant la fermeture de session en navigateur, corrigés côté backend** (détail
+  complet dans `molecule-plus-back/CLAUDE.md` §vente-caisse) : le tableau de rapprochement
+  n'affichait aucune ligne pour un moyen de paiement compté mais jamais vendu pendant la session
+  (l'écart total était correct, mais invisible/inexpliqué dans le détail) ; la réponse de fermeture
+  n'était pas peuplée (`utilisateur`/`typePaiement` affichés en ObjectId brut au lieu du nom). Les
+  deux corrigés par une réécriture de la construction de `theoriqueFermeture` sur l'union des types
+  comptés/vendus et un `populate()` de la session avant la réponse.
+- Vérifié en conditions réelles (API directe pour les scénarios FEFO/mixte/ordonnance/stupéfiant/
+  stock insuffisant/annulation/fermeture multi-rôles — tous passés au premier essai) **et en
+  navigateur de bout en bout** : ouverture de session, vente simple espèces (panier, paiement,
+  validation), ticket affiché correctement avec le bon lot FEFO consommé (le plus proche de la
+  péremption, y compris un lot limite accepté lors d'un test de réception antérieur), annulation par
+  un Pharmacien adjoint via le `prompt()` natif (statut → Annulée, motif affiché, actions masquées
+  ensuite), fermeture de session avec comptage saisi et écart affiché — les deux bugs ci-dessus
+  trouvés et corrigés pendant cette passe, revérifiés après correction (rapprochement affichant
+  désormais les deux lignes, nom d'opérateur correct immédiatement après fermeture).
+- **Piège de clic natif réobservé** : un clic `computer` (coordonnées) sur certains liens/boutons
+  (lien « Voir » d'une liste, bouton « Annuler la vente » juste après avoir stubé `window.prompt`)
+  n'a parfois pas déclenché le gestionnaire Angular, sans erreur visible — contourné de façon fiable
+  en sélectionnant l'élément par son texte et en appelant `.click()` directement via
+  `javascript_tool`, comme déjà noté pour la saisie de formulaire ailleurs dans ce document.
 
 ### Améliorations UX transverses (critique client, deuxième passe)
 

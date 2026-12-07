@@ -507,5 +507,111 @@
         }
       }
     }
+  },
+  "VENTE_CAISSE": {
+    "ACCUEIL": {
+      "TITLE": "Open a cash register session",
+      "SECTION_OUVERTURE": "Opening the till",
+      "POSTE": "Till",
+      "FOND_CAISSE": "Starting cash float",
+      "SUBMIT": "Open session",
+      "SUCCES_OUVERTURE": "Cash register session opened.",
+      "ERREUR_OUVERTURE": "Could not open the session",
+      "AIDE": {
+        "TITRE": "Opening a session",
+        "P1": "A sale always belongs to a cash register session: a till, an operator, a starting cash float declared up front.",
+        "P2": "If you already have an open session, you're redirected straight to the counter."
+      }
+    },
+    "COMPTOIR": {
+      "TITLE": "Counter",
+      "SECTION_RECHERCHE": "Add a product",
+      "SEARCH_PLACEHOLDER": "Name, INN, barcode, internal code…",
+      "AJOUTER": "Add",
+      "SECTION_PANIER": "Cart",
+      "PANIER_VIDE": "The cart is empty — search for a product above.",
+      "COL_PRIX_UNITAIRE": "Unit price",
+      "TOTAL_VENTE": "Total",
+      "MOTIF_ORDONNANCE_PLACEHOLDER": "Reason (prescription not captured) — required",
+      "SECTION_PAIEMENT": "Payment",
+      "COL_MOYEN": "Method",
+      "COL_MONTANT": "Amount",
+      "COL_MONTANT_RECU": "Amount received",
+      "COL_RENDU": "Change due",
+      "ADD_PAIEMENT": "Add a payment method",
+      "TOTAL_PAIEMENTS": "Total payments",
+      "SUBMIT": "Confirm sale",
+      "ERREUR_VENTE": "Could not save the sale",
+      "AIDE": {
+        "TITRE": "The counter",
+        "P1": "Search for a product, add it to the cart, then check out — possibly with several payment methods (mixed payment).",
+        "P2": "The batch delivered is chosen automatically by the system (FEFO: the batch expiring soonest first) — you don't need to pick one yourself."
+      }
+    },
+    "VENTES": {
+      "TITLE": "Sales history",
+      "EMPTY": "No sales",
+      "ERREUR_CHARGEMENT": "Could not load sales",
+      "COL_NUMERO": "No.",
+      "COL_DATE": "Date",
+      "COL_PRODUITS": "Products",
+      "COL_TOTAL": "Total",
+      "COL_UTILISATEUR": "Operator",
+      "COL_STATUT": "Status",
+      "COL_ACTIONS": "Actions",
+      "STATUT_FINALISEE": "Finalized",
+      "STATUT_ANNULEE": "Cancelled",
+      "AIDE": {
+        "TITRE": "Sales history",
+        "P1": "Every recorded sale, across all cash register sessions — click \"View\" for a receipt's detail."
+      },
+      "DETAIL": {
+        "TITLE": "Receipt",
+        "SECTION_IDENTITE": "Identity",
+        "SECTION_LIGNES": "Products sold",
+        "MOTIF_ORDONNANCE": "Prescription reason",
+        "MOTIF_ANNULATION": "Cancellation reason",
+        "IMPRIMER": "Print",
+        "ACTION_ANNULER": "Cancel sale",
+        "PROMPT_MOTIF_ANNULATION": "Reason for cancellation (required):",
+        "ERREUR_ANNULATION": "Could not cancel this sale",
+        "AIDE": {
+          "TITRE": "Receipt detail",
+          "P1": "The detail of a sale: products sold, payments, and the change due for a cash payment if any."
+        }
+      }
+    },
+    "SESSIONS": {
+      "TITLE": "Cash register sessions",
+      "EMPTY": "No cash register sessions",
+      "ERREUR_CHARGEMENT": "Could not load sessions",
+      "COL_POSTE": "Till",
+      "COL_OUVERTURE": "Opened",
+      "COL_ECART": "Discrepancy",
+      "STATUT_OUVERTE": "Open",
+      "STATUT_FERMEE": "Closed",
+      "AIDE": {
+        "TITRE": "Cash register sessions",
+        "P1": "Each session belongs to one operator and one till, with a starting cash float declared at opening.",
+        "P2": "The discrepancy (physical count minus computed theoretical total) appears once the session is closed — beyond a small amount, it's often the first sign of a cash handling error."
+      },
+      "DETAIL": {
+        "SECTION_IDENTITE": "Identity",
+        "FERMETURE": "Closed",
+        "SECTION_RAPPROCHEMENT": "Reconciliation",
+        "COL_THEORIQUE": "Theoretical",
+        "COL_COMPTE": "Counted",
+        "ECART_TOTAL": "Total discrepancy",
+        "SECTION_FERMETURE": "Close the session",
+        "COMPTAGE_INTRO": "Enter the physically counted amount for each payment method used during this session — leave blank what wasn't used.",
+        "ACTION_FERMER": "Close session",
+        "ERREUR_FERMETURE": "Could not close the session",
+        "AIDE": {
+          "TITRE": "Session detail",
+          "P1": "The session's identity, and if it's open, the counting form to close it.",
+          "P2": "Once closed, the theoretical/counted reconciliation and the discrepancy per payment method stay available here."
+        }
+      }
+    }
   }
 }

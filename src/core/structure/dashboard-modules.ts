@@ -90,8 +90,13 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     icon: 'vente-caisse',
     nameKey: 'DASHBOARD.MODULES.VENTE_CAISSE.NAME',
     descKey: 'DASHBOARD.MODULES.VENTE_CAISSE.DESC',
-    lotLabel: 'Lot 3',
-    routerLink: null,
+    lotLabel: null,
+    routerLink: ['/vente-caisse'],
+    subLinks: [
+      { labelKey: 'VENTE_CAISSE.COMPTOIR.TITLE', routerLink: ['/vente-caisse/comptoir'] },
+      { labelKey: 'VENTE_CAISSE.VENTES.TITLE', routerLink: ['/vente-caisse/ventes'] },
+      { labelKey: 'VENTE_CAISSE.SESSIONS.TITLE', routerLink: ['/vente-caisse/sessions'] },
+    ],
   },
   {
     module: ModuleName.ALERTES,

@@ -422,22 +422,37 @@ récupérer. À construire entièrement, voir
 
 ### 8.3 Moyens de paiement
 
-Espèces (avec calcul du rendu), carte bancaire, **mobile money** (usage très répandu à Djibouti — les
-services exacts à intégrer sont *à confirmer*), **tiers payant** (part assurance / part client),
-**compte client à crédit**, chèque.
+✅ **Tranché et construit (lot 3)** : un vrai **catalogue géré en base** (`TypePaiement` :
+`nom`/`code`/`enabled`/`ordre`), pas une liste codée en dur — seedé avec `especes` + les 17 moyens
+réels de Djibouti repris verbatim de `totalis/src/core/models/allEnum.ts`
+(`moyensPaiementDjibouti` : BCIMR Connect, BRED Mobile, BOA Mobile App, Exim Pay, Saba Pay, CAC Pay,
+E-Dahab, Zaad, Waafi, D-Money, Salaam Wallet, Visa, Mastercard, PayPal, WorldRemit, Dahabshiil,
+MoneyGram). Espèces avec calcul du rendu (`montantRecu`, affichage seulement, n'affecte pas la
+comptabilité). **Paiement mixte** porté dès le départ (`Vente.paiements[]`, *n* lignes par vente) —
+forme propre à Molecule+, volontairement différente du modèle Totalis (`idTypePaiements[]` +
+répartition assurance/CNSS par item, pensé pour la facturation hospitalière, hors sujet ici). Tiers
+payant reste lot 7. Détail : [`reuse-totalis.md`](reuse-totalis.md#vente-caisse--pos-session-de-caisse-paiement).
 
 ### 8.4 Cas particuliers à prévoir dès la conception
 
-- **Vente en attente** : le client part chercher de l'argent, le panier est mis de côté. Le stock
-  est-il réservé ? Proposition : oui, avec expiration automatique (ex. 2 h), sinon un panier oublié
-  immobilise du stock.
-- **Déconditionnement** : vendre 6 comprimés d'une boîte de 20. Décrémente le stock en unités de
-  délivrance, ce qui impose le facteur de conversion de la fiche produit. Autorisé ou non à Djibouti,
-  et sur quels rayons — *à confirmer*.
-- **Annulation** : avant encaissement, simple abandon du panier. Après encaissement, c'est un
-  **retour/avoir** (droit restreint, motif obligatoire), qui remet la quantité **dans le lot
-  d'origine** — pas dans un lot quelconque, sinon la traçabilité se brise.
+- **Vente en attente** : ❌ reportée (lot 3 ne construit pas de panier réservé avec expiration — décidé
+  avec l'utilisateur, à reprendre si le besoin se confirme).
+- **Déconditionnement** : ❌ reporté (lot 3). L'utilisateur anticipe qu'un futur champ de paramétrage
+  par produit (« déconditionnement activé ») sera nécessaire avant de construire ce cas — voir §17
+  point 6.
+- **Annulation** : ✅ construite (lot 3) — après encaissement, **retour/avoir** (`Vente.annuler`, rôles
+  Titulaire/Adjoint seulement, motif obligatoire) qui remet la quantité **dans le lot d'origine** via
+  un mouvement `retour_client` référencé sur les mêmes sous-lignes de lot que la vente — jamais un lot
+  quelconque.
 - **Conseil sans vente** : fréquent au comptoir, hors périmètre logiciel.
+
+**Garde-fous de conformité minimaux, construits par anticipation du lot 6 (§9)** : un produit
+`listeReglementaire === 'stupefiant'` est bloqué **en dur, sans contournement possible** ; un produit
+`ordonnanceObligatoire === true` est bloqué sauf pour un rôle habilité à la dispensation
+(Titulaire/Adjoint/Préparateur), qui doit alors saisir un motif obligatoire (contournement tracé, pas
+interdit — même principe que la péremption courte en réception, §5.4). Ce ne sont que des palliatifs
+en attendant la vraie capture d'ordonnance du lot 6, pas une implémentation de la dispensation
+elle-même.
 
 ## 9. Ordonnances et dispensation
 
@@ -613,7 +628,7 @@ avoir du stock sans réception.
 | **0** | Authentification, rôles techniques | ✅ fait |
 | **1** | Référentiel produits + fournisseurs | 🚧 en cours — CRUD posé, voir [`reuse-totalis.md`](reuse-totalis.md#referentiel--produits--fournisseurs) |
 | **2** | Réception / entrée en stock **avec lots et péremption**, journal des mouvements | 🚧 en cours — commandes fournisseur + réception posées, voir [`reuse-totalis.md`](reuse-totalis.md#approvisionnement--commandes--réception) |
-| **3** | **Vente au comptoir + caisse** — le cœur POS | à faire |
+| **3** | **Vente au comptoir + caisse** — le cœur POS | 🚧 en cours — session de caisse, vente FEFO/paiement mixte/annulation posées, voir [`reuse-totalis.md`](reuse-totalis.md#vente-caisse--pos-session-de-caisse-paiement) |
 | **4** | Alertes seuils et péremption | à faire |
 | **5** | Inventaire (tournant et général), transferts réserve/rayon | 🚧 en cours — comparaison comptage/stock posée (sans ajustement automatique), voir [`reuse-totalis.md`](reuse-totalis.md#stock-lots--lots-péremption-mouvements-fefo) |
 | **6** | Ordonnances, substitution, puis stupéfiants | à faire |
@@ -642,7 +657,10 @@ proposées ici sont des positions de départ raisonnables, pas des décisions.
 5. Existe-t-il un référentiel national des médicaments (codes, prix administrés) ?
 
 **Pratiques de l'officine**
-6. Le **déconditionnement** est-il pratiqué, et sur quels rayons ?
+6. Le **déconditionnement** est-il pratiqué, et sur quels rayons ? *(à confirmer)* — en attendant,
+   anticipé côté modélisation : un futur champ de paramétrage par produit (« déconditionnement
+   activé ») sera probablement nécessaire plutôt qu'une règle globale par rayon ; pas encore ajouté à
+   `Produit` (pas par anticipation), noté ici pour quand ce point sera tranché.
 7. Politique de **retour client** sur médicament : destruction systématique ou remise en stock ?
 8. Conditions de **reprise des périmés** par les grossistes (délai avant péremption).
 9. Seuil de refus d'un lot à la réception sur péremption courte.

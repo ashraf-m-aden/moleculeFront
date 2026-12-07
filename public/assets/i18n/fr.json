@@ -507,5 +507,111 @@
         }
       }
     }
+  },
+  "VENTE_CAISSE": {
+    "ACCUEIL": {
+      "TITLE": "Ouvrir une session de caisse",
+      "SECTION_OUVERTURE": "Ouverture de caisse",
+      "POSTE": "Poste",
+      "FOND_CAISSE": "Fond de caisse de départ",
+      "SUBMIT": "Ouvrir la session",
+      "SUCCES_OUVERTURE": "Session de caisse ouverte.",
+      "ERREUR_OUVERTURE": "Impossible d'ouvrir la session",
+      "AIDE": {
+        "TITRE": "Ouverture de session",
+        "P1": "Une vente appartient toujours à une session de caisse : un poste, un opérateur, un fond de caisse déclaré au départ.",
+        "P2": "Si vous avez déjà une session ouverte, vous êtes redirigé directement vers le comptoir."
+      }
+    },
+    "COMPTOIR": {
+      "TITLE": "Comptoir",
+      "SECTION_RECHERCHE": "Ajouter un produit",
+      "SEARCH_PLACEHOLDER": "Nom, DCI, code-barres, code interne…",
+      "AJOUTER": "Ajouter",
+      "SECTION_PANIER": "Panier",
+      "PANIER_VIDE": "Le panier est vide — recherchez un produit ci-dessus.",
+      "COL_PRIX_UNITAIRE": "Prix unitaire",
+      "TOTAL_VENTE": "Total",
+      "MOTIF_ORDONNANCE_PLACEHOLDER": "Motif (ordonnance non capturée) — obligatoire",
+      "SECTION_PAIEMENT": "Paiement",
+      "COL_MOYEN": "Moyen",
+      "COL_MONTANT": "Montant",
+      "COL_MONTANT_RECU": "Montant reçu",
+      "COL_RENDU": "Rendu",
+      "ADD_PAIEMENT": "Ajouter un moyen de paiement",
+      "TOTAL_PAIEMENTS": "Total des paiements",
+      "SUBMIT": "Valider la vente",
+      "ERREUR_VENTE": "Impossible d'enregistrer la vente",
+      "AIDE": {
+        "TITRE": "Le comptoir",
+        "P1": "Recherchez un produit, ajoutez-le au panier, puis encaissez — éventuellement avec plusieurs moyens de paiement (paiement mixte).",
+        "P2": "Le lot délivré est choisi automatiquement par le système (FEFO : le lot qui périme le plus tôt en premier) — vous n'avez rien à choisir vous-même."
+      }
+    },
+    "VENTES": {
+      "TITLE": "Historique des ventes",
+      "EMPTY": "Aucune vente",
+      "ERREUR_CHARGEMENT": "Impossible de charger les ventes",
+      "COL_NUMERO": "N°",
+      "COL_DATE": "Date",
+      "COL_PRODUITS": "Produits",
+      "COL_TOTAL": "Total",
+      "COL_UTILISATEUR": "Opérateur",
+      "COL_STATUT": "Statut",
+      "COL_ACTIONS": "Actions",
+      "STATUT_FINALISEE": "Finalisée",
+      "STATUT_ANNULEE": "Annulée",
+      "AIDE": {
+        "TITRE": "Historique des ventes",
+        "P1": "Toutes les ventes enregistrées, quelle que soit la session de caisse — cliquez sur « Voir » pour le détail d'un ticket."
+      },
+      "DETAIL": {
+        "TITLE": "Ticket",
+        "SECTION_IDENTITE": "Identité",
+        "SECTION_LIGNES": "Produits vendus",
+        "MOTIF_ORDONNANCE": "Motif ordonnance",
+        "MOTIF_ANNULATION": "Motif d'annulation",
+        "IMPRIMER": "Imprimer",
+        "ACTION_ANNULER": "Annuler la vente",
+        "PROMPT_MOTIF_ANNULATION": "Motif de l'annulation (obligatoire) :",
+        "ERREUR_ANNULATION": "Impossible d'annuler cette vente",
+        "AIDE": {
+          "TITRE": "Détail d'un ticket",
+          "P1": "Le détail d'une vente : produits vendus, paiements, et le rendu éventuel pour un paiement en espèces."
+        }
+      }
+    },
+    "SESSIONS": {
+      "TITLE": "Sessions de caisse",
+      "EMPTY": "Aucune session de caisse",
+      "ERREUR_CHARGEMENT": "Impossible de charger les sessions",
+      "COL_POSTE": "Poste",
+      "COL_OUVERTURE": "Ouverture",
+      "COL_ECART": "Écart",
+      "STATUT_OUVERTE": "Ouverte",
+      "STATUT_FERMEE": "Fermée",
+      "AIDE": {
+        "TITRE": "Sessions de caisse",
+        "P1": "Chaque session appartient à un opérateur et un poste, avec un fond de caisse déclaré à l'ouverture.",
+        "P2": "L'écart (comptage physique moins théorique calculé) apparaît une fois la session fermée — au-delà d'un petit montant, c'est souvent le premier signe d'une erreur de caisse."
+      },
+      "DETAIL": {
+        "SECTION_IDENTITE": "Identité",
+        "FERMETURE": "Fermeture",
+        "SECTION_RAPPROCHEMENT": "Rapprochement",
+        "COL_THEORIQUE": "Théorique",
+        "COL_COMPTE": "Compté",
+        "ECART_TOTAL": "Écart total",
+        "SECTION_FERMETURE": "Fermer la session",
+        "COMPTAGE_INTRO": "Saisissez le montant physiquement compté pour chaque moyen de paiement utilisé pendant cette session — laissez à vide ce qui n'a pas servi.",
+        "ACTION_FERMER": "Fermer la session",
+        "ERREUR_FERMETURE": "Impossible de fermer la session",
+        "AIDE": {
+          "TITRE": "Détail d'une session",
+          "P1": "Identité de la session, et si elle est ouverte, le formulaire de comptage pour la fermer.",
+          "P2": "Une fois fermée, le rapprochement théorique/compté et l'écart par moyen de paiement restent consultables ici."
+        }
+      }
+    }
   }
 }

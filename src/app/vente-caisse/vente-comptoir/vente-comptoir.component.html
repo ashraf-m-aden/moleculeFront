@@ -1,0 +1,166 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'VENTE_CAISSE.COMPTOIR.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'VENTE_CAISSE.COMPTOIR.AIDE.TITRE' | translate"
+        [paragraphes]="['VENTE_CAISSE.COMPTOIR.AIDE.P1' | translate, 'VENTE_CAISSE.COMPTOIR.AIDE.P2' | translate]"
+      />
+    </h1>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  <div class="form-card form-card--wide">
+    <fieldset class="form-section">
+      <legend>{{ 'VENTE_CAISSE.COMPTOIR.SECTION_RECHERCHE' | translate }}</legend>
+      <form class="search-bar" (ngSubmit)="rechercher()">
+        <input
+          class="search-bar__input"
+          type="text"
+          name="recherche"
+          [(ngModel)]="recherche"
+          (ngModelChange)="rechercher()"
+          [placeholder]="'VENTE_CAISSE.COMPTOIR.SEARCH_PLACEHOLDER' | translate"
+        />
+      </form>
+      @if (resultatsRecherche().length > 0) {
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <tbody>
+              @for (produit of resultatsRecherche(); track produit._id) {
+                <tr>
+                  <td>{{ produit.nom }} <span class="state-message">({{ produit.codeInterne }})</span></td>
+                  <td>{{ produit.prixVenteTTC ?? '—' }}</td>
+                  <td class="data-table__actions">
+                    <button type="button" class="btn-secondary" (click)="ajouterProduit(produit)">
+                      {{ 'VENTE_CAISSE.COMPTOIR.AJOUTER' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </fieldset>
+
+    <fieldset class="form-section">
+      <legend>{{ 'VENTE_CAISSE.COMPTOIR.SECTION_PANIER' | translate }}</legend>
+      @if (lignes.length === 0) {
+        <p class="state-message">{{ 'VENTE_CAISSE.COMPTOIR.PANIER_VIDE' | translate }}</p>
+      } @else {
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ 'STOCK_LOTS.LOTS.COL_PRODUIT' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_QUANTITE' | translate }}</th>
+                <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_PRIX_UNITAIRE' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_TOTAL' | translate }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ligne of lignes; track ligne.produit._id; let index = $index) {
+                <tr>
+                  <td>
+                    {{ ligne.produit.nom }}
+                    @if (ligne.produit.ordonnanceObligatoire) {
+                      <div>
+                        <input
+                          type="text"
+                          [name]="'motifOrdonnance' + index"
+                          [(ngModel)]="ligne.motifOrdonnance"
+                          [placeholder]="'VENTE_CAISSE.COMPTOIR.MOTIF_ORDONNANCE_PLACEHOLDER' | translate"
+                        />
+                      </div>
+                    }
+                  </td>
+                  <td>
+                    <input type="number" min="1" step="1" [name]="'quantite' + index" [(ngModel)]="ligne.quantite" />
+                  </td>
+                  <td>{{ ligne.produit.prixVenteTTC ?? 0 }}</td>
+                  <td>{{ totalLigne(ligne) | number }}</td>
+                  <td class="data-table__actions">
+                    <button type="button" (click)="supprimerLigne(index)">
+                      {{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3">{{ 'VENTE_CAISSE.COMPTOIR.TOTAL_VENTE' | translate }}</td>
+                <td>{{ total() | number }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      }
+    </fieldset>
+
+    <fieldset class="form-section">
+      <legend>{{ 'VENTE_CAISSE.COMPTOIR.SECTION_PAIEMENT' | translate }}</legend>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MOYEN' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MONTANT' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MONTANT_RECU' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_RENDU' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (paiement of paiements; track $index; let index = $index) {
+              <tr>
+                <td>
+                  <select [name]="'typePaiement' + index" [(ngModel)]="paiement.typePaiement">
+                    <option value="" disabled>—</option>
+                    @for (type of typesPaiement(); track type._id) {
+                      <option [value]="type._id">{{ type.nom }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <input type="number" min="0" step="1" [name]="'montant' + index" [(ngModel)]="paiement.montant" (focus)="completerDernierMontant()" />
+                </td>
+                <td>
+                  @if (estEspeces(paiement.typePaiement)) {
+                    <input type="number" min="0" step="1" [name]="'montantRecu' + index" [(ngModel)]="paiement.montantRecu" />
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>{{ rendu(paiement) ?? '—' }}</td>
+                <td class="data-table__actions">
+                  <button type="button" (click)="supprimerPaiement(index)">
+                    {{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <button class="btn-secondary" type="button" (click)="ajouterPaiement()">
+        {{ 'VENTE_CAISSE.COMPTOIR.ADD_PAIEMENT' | translate }}
+      </button>
+      <p class="state-message">
+        {{ 'VENTE_CAISSE.COMPTOIR.TOTAL_PAIEMENTS' | translate }} : {{ totalPaiements() | number }} / {{ total() | number }}
+      </p>
+    </fieldset>
+
+    <div class="form-actions">
+      <button class="btn-primary" type="button" [disabled]="!peutValider()" (click)="valider()">
+        {{ 'VENTE_CAISSE.COMPTOIR.SUBMIT' | translate }}
+      </button>
+    </div>
+  </div>
+</div>
