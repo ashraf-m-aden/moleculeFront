@@ -36,12 +36,12 @@ le login échoue mais l'app compile et se sert normalement.
 
 ## Architecture
 
-### État actuel (authentification, `referentiel`, `admin`)
+### État actuel (authentification, `referentiel`, `admin`, `approvisionnement`)
 
-Modules métier posés : `referentiel` (produits + fournisseurs, lot 1) et `admin` (comptes/rôles,
-transversal — voir `docs/metier-officine.md` §16 et §4). Pas de NgRx store branché, pas des modules
-suivants (stock/ventes/ordonnances) — ces fondations seront posées au fur et à mesure, pas par
-anticipation.
+Modules métier posés : `referentiel` (produits + fournisseurs, lot 1), `admin` (comptes/rôles,
+transversal) et `approvisionnement` (commandes fournisseur + réception avec lots/péremption/mouvements
+de stock, lot 2 — voir `docs/metier-officine.md` §16 et §4). Pas de NgRx store branché, pas des modules
+suivants (vente/ordonnances) — ces fondations seront posées au fur et à mesure, pas par anticipation.
 
 **Quand un store devient nécessaire** : reprendre tel quel le découpage de Totalis plutôt que d'en
 inventer un autre — un dossier `src/store/<feature>/` à la racine (cohérent avec le `baseUrl` ci-dessous),
@@ -66,31 +66,43 @@ src/
 │   ├── admin/                     # module comptes + rôles (transversal)
 │   │   ├── comptes/compte-list, compte-form
 │   │   └── admin.routes.ts
+│   ├── approvisionnement/          # module commandes fournisseur + réception (lot 2)
+│   │   ├── commandes/commande-list, commande-form, commande-detail, reception
+│   │   └── approvisionnement.routes.ts
 │   ├── layout/                     # châssis persistant de l'espace authentifié
 │   │   ├── shell/shell.component.ts   # sidebar + <router-outlet>, collapse/mobile
 │   │   └── sidebar/sidebar.component.ts # nav par rôle, "bleu de minuit" façon Totalis
 │   ├── app.config.ts            # providers (router, http, i18n)
-│   └── app.routes.ts            # '/connection' (hors châssis), puis châssis → dashboard/referentiel/admin
+│   └── app.routes.ts            # '/connection' (hors châssis), puis châssis → dashboard/referentiel/admin/approvisionnement
 ├── core/
 │   ├── interceptor/auth.interceptor.ts
 │   ├── guard/
 │   │   ├── authenticated.guard.ts
-│   │   └── module-access.guard.ts
+│   │   ├── module-access.guard.ts
+│   │   └── roles.guard.ts                     # grain plus fin qu'un module entier (voir § approvisionnement)
 │   ├── structure/
-│   │   ├── role.ts, module-access.ts        # rôles + matrice de permissions (voir § suivant)
+│   │   ├── role.ts, module-access.ts        # rôles + matrice de permissions (voir § suivant) ; role.ts expose aussi hasAnyRole()
 │   │   ├── dashboard-modules.ts               # catalogue des 9 modules — partagé dashboard + sidebar
-│   │   └── produit-labels.ts, fournisseur-labels.ts
+│   │   ├── produit-labels.ts, fournisseur-labels.ts
+│   │   ├── commande-fournisseur-labels.ts, emplacement-labels.ts
+│   │   └── approvisionnement-roles.ts          # ROLES_GESTION_COMMANDES (Titulaire/Gestionnaire)
 │   └── types/
 │       ├── User.ts                            # UserLoad + UserCreateInput/UserUpdateInput (module admin)
 │       ├── Produit.ts, Fournisseur.ts
+│       ├── CommandeFournisseur.ts, Lot.ts, MouvementStock.ts, Reception.ts
 │       └── Import.ts                          # RapportImport — reflet du rapport POST /<module>/import
 ├── services/
 │   ├── core/auth.service.ts
 │   ├── referentiel/produit.service.ts, fournisseur.service.ts  # CRUD + importer(csv)
-│   └── admin/compte.service.ts
+│   ├── admin/compte.service.ts
+│   ├── approvisionnement/commande-fournisseur.service.ts        # CRUD + envoyer/annuler/clore/receptionner
+│   └── stock-lots/lot.service.ts, mouvement-stock.service.ts      # lecture seule
 ├── shared/
 │   ├── module-icon/module-icon.component.ts  # les 9 icônes de module, un seul endroit (dashboard + sidebar)
-│   └── csv-import/csv-import.component.ts     # bouton import + modèle + rapport, générique (voir § referentiel)
+│   ├── csv-import/csv-import.component.ts     # bouton import + modèle + rapport, générique (voir § referentiel)
+│   ├── aide/aide-bouton.component.ts, aide-dialog.component.ts  # rond "?" + mat-dialog, voir § dédiée
+│   ├── retour/retour-bouton.component.ts  # flèche "<" à gauche du titre des écrans enfants, voir § dédiée
+│   └── import-fichier/import-fichier.component.ts  # import .xlsx/.xls générique (exceljs), voir § approvisionnement
 ├── assets/scss/                 # _tokens.scss + _mixins.scss (Totalis) + _shared-ui.scss (chrome générique)
 └── environments/
 ```
@@ -142,6 +154,65 @@ reflètent la même table que `module-access.ts` (plus de rôles recopiés en du
 le CLAUDE.md de ce repo) — mais poser l'appel `requireModuleAccess(...)` sur une route reste manuel :
 tant qu'un nouveau module n'a pas posé le sien, un appel HTTP direct le contourne entièrement. Testé :
 un rôle `CAISSIER` reçoit `403` sur `POST /api/produits` et sur `GET /api/users`.
+
+### Aide contextuelle par écran — `shared/aide/`
+
+Chaque écran porte un petit rond « ? » à côté de son titre, qui ouvre un `mat-dialog` expliquant
+l'écran en langage simple (pas de documentation technique) pour l'utilisateur final — un pharmacien ou
+un caissier, pas un développeur. Deux composants génériques, même esprit que `shared/module-icon` et
+`shared/csv-import` (sans aucune règle métier, l'écran appelant passe son propre texte) :
+
+- `shared/aide/aide-bouton.component.ts` — le rond « ? » lui-même (`@Input() titre`,
+  `@Input() paragraphes: string[]`), ouvre `AideDialogComponent` via `MatDialog.open(...)`.
+- `shared/aide/aide-dialog.component.ts` — le contenu du dialogue, reçoit `{ titre, paragraphes }` via
+  `MAT_DIALOG_DATA`.
+
+**`@angular/material` était déjà une dépendance** (utilisée pour `MatIconModule` sur l'écran de
+connexion, `provideAnimations()` déjà posé dans `app.config.ts`) — aucune installation supplémentaire.
+Mais l'app n'a **aucun thème Material chargé** (`styles.scss` n'inclut ni `@use '@angular/material' as
+mat'` ni `mat.core()`) : seul le mécanisme de `MatDialog` est réutilisé (overlay, fond assombri, échap
+pour fermer, piège de focus) — `node_modules/@angular/cdk/overlay-prebuilt.css` a été ajouté aux
+`styles` d'`angular.json` (build et test) pour que l'overlay s'affiche correctement, mais tout le
+contenu du dialogue (titre, texte, bouton Fermer) est stylé avec les classes/tokens déjà utilisés
+partout ailleurs (`.btn-primary`, tokens de `_tokens.scss`), **pas** `mat-button`/`mat-dialog-title` —
+volontairement, pour ne pas faire cohabiter deux langages visuels dans l'app.
+
+Textes traduits comme le reste de l'app (`SHARED.AIDE.FERMER`, puis `<NAMESPACE>.AIDE_LISTE`/
+`AIDE_FORM`/`AIDE` par écran dans chaque section de `fr.json`/`en.json`) — chaque composant résout ses
+clés via `| translate` avant de les passer en `@Input()`, le dialogue lui-même ne connaît aucune clé
+i18n. Posé sur les 11 écrans existants (dashboard, référentiel ×4, admin ×2, approvisionnement ×4) ;
+tout nouvel écran doit faire pareil dès sa création, pas après coup. Vérifié en navigateur : ouverture/
+fermeture sur un titre fixe (`REFERENTIEL.PRODUITS.TITLE`) et sur un titre dynamique (nom du fournisseur
+dans `commande-detail`), fond assombri et positionnement corrects sans thème Material chargé.
+
+**Appliqué mécaniquement, pas seulement documenté** : `.claude/settings.json` (committé, pas
+`settings.local.json`) pose un hook `PostToolUse` sur `Write|Edit` qui exécute
+`.claude/hooks/check-aide-bouton.ps1` après chaque écriture — le script lit le fichier modifié, et s'il
+s'agit d'un `*.component.html` sous `src/app` qui ressemble à un écran (`class="page"` + `<h1`) mais
+**sans** `app-aide-bouton`, il renvoie un retour bloquant à Claude (et un message visible pour
+l'utilisateur) plutôt que de laisser l'oubli passer inaperçu. Vérifié en conditions réelles : retirer
+temporairement le composant de `produit-list.component.html` puis le modifier via l'outil d'édition a
+immédiatement déclenché l'avertissement ; le remettre ne déclenche plus rien.
+
+### Flèche de retour sur les écrans enfants — `shared/retour/`
+
+Tout écran "enfant" (formulaire, détail, réception — jamais une liste ni le tableau de bord, qui sont
+le point d'entrée de leur module) porte une flèche `<` à gauche de son titre, qui ramène à l'écran
+parent logique : `produit-form`/`fournisseur-form`/`compte-form` → la liste correspondante ;
+`commande-form` → la commande éditée si on modifiait (`idEdition`), sinon la liste si on en créait une
+nouvelle ; `commande-detail` → la liste des commandes ; `reception` → le détail de la commande (pas la
+liste — on y réceptionne une commande précise). `shared/retour/retour-bouton.component.ts` est
+générique comme `shared/aide` : un seul `@Input() vers` (routerLink-compatible), aucune règle métier,
+chaque écran fournit sa propre destination (voir `retourVers()` dans `commande-form.component.ts` pour
+le cas conditionnel).
+
+**Cette flèche reprend littéralement l'ancienne icône de repli de la sidebar** (`M15 6l-6 6 6 6`) — pour
+éviter que les deux significations ("revenir en arrière" vs "replier le menu") ne se confondent sur un
+même écran, `layout/shell/shell.component.html` a changé l'icône de son bouton de repli pour un
+pictogramme "panneau latéral" (rectangle + trait vertical), identique dans les deux états replié/déplié
+(plus besoin de variante gauche/droite). Vérifié en navigateur : la flèche de `produit-form` ramène
+bien à `/referentiel/produits`, celle de `commande-detail` à la liste des commandes, le bouton de
+repli de la sidebar affiche la nouvelle icône et fonctionne toujours (testé replié puis redéplié).
 
 ### Module `referentiel` (lot 1 — produits & fournisseurs)
 
@@ -225,6 +296,101 @@ vrai à la fois pour la liste et pour le détail (pas de nuance « je peux consu
   session caissier active → désactivation par un autre compte → même requête suivante rejetée en
   `401` immédiatement, sans attendre l'expiration.
 
+### Module `approvisionnement` (lot 2 — commandes fournisseur & réception)
+
+Construit à partir de `docs/metier-officine.md` §5 (`commande fournisseur`, `réception`) et §6/§7
+(`stock` : le **journal de mouvements comme source de vérité**, le **lot** comme unité de traçabilité).
+Premier module qui écrit dans une vraie collection de stock (`Lot`/`MouvementStock`) — le modèle de
+données posé ici conditionne tous les modules suivants (vente, inventaire, stupéfiants).
+
+- **Routes** `/approvisionnement/commandes[/nouvelle|:id|:id/modifier|:id/reception]`, lazy-loadées via
+  `approvisionnement.routes.ts`, parent chargé depuis `app.routes.ts` avec `canActivate:
+  [moduleAccessGuard(ModuleName.APPROVISIONNEMENT)]` (niveau `'any'`, module n'ayant qu'un niveau
+  `ecriture` dans la matrice). `dashboard-modules.ts` pointe désormais `routerLink: ['/approvisionnement/
+  commandes']` (plus de `lotLabel: 'Lot 2'`) — sidebar et tableau de bord le reflètent automatiquement
+  via `accessibleDashboardModules()`, aucun code dédié n'était nécessaire là.
+- **Grain de rôle plus fin qu'un module entier** : la matrice §4 distingue « Commandes fournisseur »
+  (Titulaire/Gestionnaire seulement) de « Réception de livraison » (Titulaire/Adjoint/Préparateur/
+  Magasinier/Gestionnaire) — deux permissions réelles dans le seul niveau `ecriture` que
+  `MODULE_ACCESS.approvisionnement` sait exprimer. Nouveau primitif symétrique au backend
+  (`requireRoles` comme « échappatoire pour un contrôle hors MODULE_ACCESS ») : `role.ts` expose
+  `hasAnyRole()`, `core/structure/approvisionnement-roles.ts` définit `ROLES_GESTION_COMMANDES`
+  (Titulaire/Gestionnaire), et `core/guard/roles.guard.ts` (`rolesGuard(...roles)`, même forme que
+  `moduleAccessGuard`) protège `commandes/nouvelle` et `commandes/:id/modifier`. Les composants
+  masquent en plus les boutons correspondants via un `peutGererCommandes()` local — même pattern que
+  `peutEcrire()` dans `referentiel`, la réception elle-même reste ouverte à tout le niveau `ecriture`.
+- **Données** : `CommandeFournisseur` (lignes produit/quantité/prix, state machine de statut
+  `brouillon→envoyee→partiellement_livree/livree→soldee`, plus `annulee`), `Lot` (identité seule —
+  produit, n° de lot, péremption, prix d'achat réel — **jamais de quantité**, même règle que `Produit`)
+  et `MouvementStock` (journal append-only, quantité signée, aucune route d'édition n'existe). La
+  réception accepte **n lots par ligne de commande** (`{ lignes: [{ produit, lots: [...] }] }`) — §5.4
+  prévient explicitement que c'est la contrainte de modélisation la plus facile à rater au départ.
+- **UI** : composants standalone, mêmes conventions `_shared-ui.scss` que `referentiel`
+  (`.page`/`.data-table`/`.form-card`/`.form-field`). Nouveaux badges `.badge--info`/`.badge--warning`/
+  `.badge--danger` ajoutés pour les 6 statuts de commande (succès/muted seuls ne suffisaient plus).
+  `reception.component.ts` marque `datePeremption` requis seulement si `produit.rayon === 'medicament'`
+  (§5.4, « à confirmer par rayon » — pas une règle universelle) et affiche les avertissements
+  (péremption proche, marge négative) renvoyés par l'API sans jamais bloquer la validation dessus.
+- **PMP (prix moyen pondéré)** recalculé côté backend à chaque lot reçu, jamais le prix de vente — une
+  marge qui deviendrait négative est juste un avertissement affiché, pas une correction silencieuse
+  (§5.5). Voir `molecule-plus-back/CLAUDE.md` pour la formule exacte et le contrat de l'endpoint de
+  réception.
+- **AuditLog** étendu à ce module : création de commande, chaque transition de statut, et chaque
+  recalcul de PMP sur `Produit` écrivent une entrée — même collection que le module admin.
+- Vérifié en conditions réelles (navigateur + comptes `seed:dev-roles`, après un redémarrage du serveur
+  de dev — voir note ci-dessous) : création d'une commande, envoi, réception partielle sur 2 produits
+  (statut → partiellement livrée), réception du reliquat (→ livrée), clôture refusée tant que du stock
+  reste dû, annulation refusée (`409`) dès qu'un lot est arrivé ; rôle `MAGASINIER` voit la liste et
+  peut réceptionner mais n'a ni bouton « Nouvelle commande » ni actions de cycle de vie sur le détail ;
+  rôle `CAISSIER` n'a accès à rien du module, ni dans la navigation ni par URL directe.
+- **Import Excel du bon de livraison, avec rapprochement et correction** — `shared/import-fichier/
+  import-fichier.component.ts` (générique comme `shared/csv-import`, mais lit un fichier binaire
+  .xlsx/.xls via la librairie `exceljs` plutôt que du texte brut : émet des lignes déjà structurées,
+  `Record<string, string | number | Date>`) posé sur l'écran `reception.component.ts`. Le rapprochement
+  (`rapprocherLigne`) est **volontairement limité aux lignes de la commande en cours**, jamais tout le
+  catalogue — le scénario normal est "le fournisseur livre ce qui a été commandé" ; une ligne du
+  fichier qui ne correspond à rien est signalée "non trouvée" et simplement ignorée, à ajouter à la
+  main si besoin. Priorité de rapprochement : code-barres/code interne exact, puis nom exact, puis
+  correspondance partielle (texte normalisé minuscule/sans accents) — plusieurs candidats → "ambiguë",
+  jamais un choix arbitraire. **Correction inspirée de Totalis** (`totalis/src/app/modules/
+  pharmacie_intern/pharmacy_gestion/livraison-medicament/`, qui a un assistant d'import similaire) :
+  son principe clé repris ici est que la correction ne laisse jamais taper du texte libre, seulement
+  choisir parmi des références réelles (ici, un `<select>` listant les lignes de la commande, ou
+  "ignorer cette ligne") — adapté à notre échelle (quelques lignes par commande, pas un catalogue
+  entier, donc un simple menu déroulant plutôt qu'une recherche floue). Une fois validé
+  (`validerImport()`), chaque ligne rapprochée pousse un lot dans le tableau manuel déjà existant
+  (`ajouterLot`), rempli au lieu de vide — **zéro nouvel endpoint backend, zéro nouvelle logique de
+  stock** : le même contrat `POST /commandes-fournisseur/:id/reception` déjà construit et testé
+  s'applique tel quel, le fichier ne fait qu'accélérer la saisie.
+- **Dépendance `exceljs` choisie plutôt que `xlsx` (SheetJS)**, bien que Totalis utilise cette dernière
+  pour son propre import : `xlsx@0.18.5` (seule version publiée sur le registre npm public) porte deux
+  failles HIGH connues (pollution de prototype, ReDoS) sans correctif disponible via `npm install` —
+  SheetJS a arrêté d'y publier les versions patchées. `exceljs` n'a qu'une vulnérabilité MODERATE
+  (transitive, via `archiver`/`uuid`) et est déjà une dépendance de `molecule-plus-back` par ailleurs.
+  `allowedCommonJsDependencies: ["exceljs"]` ajouté à `angular.json` (c'est un paquet CommonJS, pas
+  ESM — avertissement de build attendu, pas une erreur). Le chunk lazy `reception-component` grossit
+  significativement (~965 Ko brut, ~223 Ko transféré) à cause des dépendances internes d'`exceljs`
+  (support zip/stream du format .xlsx) — chargé uniquement à la navigation vers cet écran, pas dans le
+  bundle initial.
+- Vérifié en conditions réelles (navigateur, commande réelle `envoyee` à 2 lignes) : fichier `.xlsx` de
+  test à 4 lignes (date Excel réelle + date texte `dd/mm/yyyy`, un nom exact, un nom partiel "Paracetamol"
+  sans "500mg", un produit absent de la commande) → rapprochement correct des 3 lignes valides (statuts
+  "Rapprochée"/"Rapprochée"/"Rapprochée"), ligne absente correctement signalée "Non trouvée" et
+  ignorée par défaut ; après "Valider l'import", les 3 lots apparaissent préremplis et modifiables dans
+  le formulaire manuel existant ; réception soumise avec succès, 3 lots créés, PMP recalculé, et
+  l'avertissement de marge négative déjà existant s'est déclenché correctement sur le lot au prix
+  laissé vide dans le fichier (confirmant que le reste du pipeline de réception, inchangé, fonctionne
+  identiquement que les lots viennent d'un import ou d'une saisie manuelle).
+
+- **Piège de dev rencontré, pas un bug applicatif** : après l'ajout de ce module (nouveaux dossiers
+  `src/app/approvisionnement/`, `src/services/approvisionnement/`, `src/services/stock-lots/`), le
+  serveur `ng serve` déjà démarré ne détectait pas les nouvelles routes lazy-loadées — toute navigation
+  vers `/approvisionnement/...` retombait silencieusement sur `/connection` (aucune erreur console,
+  aucune requête réseau, le routeur ne trouvait simplement pas la route et retombait sur le `**` du
+  wildcard). Un redémarrage complet du serveur de dev (pas un simple hot-reload) a suffi à le résoudre.
+  À garder en tête : un **nouvel arbre de routes lazy-loadées entier** (pas juste un fichier édité) peut
+  nécessiter un redémarrage du serveur Vite/`ng serve`, contrairement à l'édition d'un fichier existant.
+
 ### Châssis applicatif : sidebar + shell
 
 L'espace authentifié a maintenant un châssis persistant, directement inspiré de la sidebar réelle de
@@ -252,6 +418,15 @@ Totalis (`totalis/src/layout/sidebar/`), pas seulement de ses tokens de couleur 
   `shared/module-icon/module-icon.component.ts`, qui existait déjà pour le tableau de bord — une seule
   dépendance de moins, et un seul catalogue d'icônes (`core/structure/dashboard-modules.ts`) pour les
   deux endroits où il sert, plutôt que deux systèmes d'icônes différents dans la même app.
+- **Retour à l'accueil, pour tous les rôles** : le logo (`sidebar__logo`, devenu un `<a routerLink
+  ="/dashboard">`) et un item « Accueil » en tête de `sidebar__list` pointent tous les deux vers
+  `/dashboard`. Volontairement **hors** de `accessibleDashboardModules(...)` — ce n'est pas un module
+  de `MODULE_ACCESS`, juste le tableau de bord lui-même, déjà accessible à tout utilisateur authentifié
+  (aucun `moduleAccessGuard` sur la route `dashboard` dans `app.routes.ts`). L'icône est une maison en
+  SVG inline (même pattern que l'icône de déconnexion), pas une entrée de plus dans
+  `shared/module-icon/` — elle ne décrit aucun module métier. Vérifié en navigateur (Claude-in-Chrome
+  enfin connecté) avec un rôle `CAISSIER` : item « Accueil » bien présent malgré l'accès module le
+  plus restreint, clic sur le logo depuis `/referentiel/produits` ramène à `/dashboard`.
 - **Deux bugs de logique trouvés et corrigés en relisant avant tout test navigateur** (voir plus bas
   pour la raison) :
   1. Le bouton de bascule d'un groupe à sous-liens ne faisait rien tant qu'on était sur une de ses

@@ -10,6 +10,12 @@
     "DEV_QUICK_LOGIN": "Quick login (development)"
   },
   "DASHBOARD": {
+    "HOME_LINK": "Home",
+    "AIDE": {
+      "TITRE": "The dashboard",
+      "P1": "This screen is the home page: it lists every module you have access to, based on your role.",
+      "P2": "Click a card to open that module. Greyed-out cards with a \"Lot X\" tag are coming later."
+    },
     "WELCOME": "Signed in successfully",
     "HELLO": "Hello",
     "MODULES_TITLE": "Modules",
@@ -63,6 +69,16 @@
   "REFERENTIEL": {
     "PRODUITS": {
       "TITLE": "Products",
+      "AIDE_LISTE": {
+        "TITRE": "The product catalog",
+        "P1": "This list gathers every product sold at the pharmacy: medicines, over-the-counter care, medical supplies…",
+        "P2": "Use the search box to find a product by name, INN or code. Click \"Edit\" to view or change its record."
+      },
+      "AIDE_FORM": {
+        "TITRE": "Product record",
+        "P1": "This screen describes a product from the catalog: its name, price, category, and sales rules (prescription required, regulatory schedule…).",
+        "P2": "Stock quantities aren't here: a single product can have several batches with different expiry dates, tracked in the Stock & batches module."
+      },
       "NEW_BUTTON": "New product",
       "SEARCH_PLACEHOLDER": "Name, INN, barcode, internal code…",
       "SEARCH_BUTTON": "Search",
@@ -125,6 +141,16 @@
     },
     "FOURNISSEURS": {
       "TITLE": "Suppliers",
+      "AIDE_LISTE": {
+        "TITRE": "Suppliers",
+        "P1": "This list gathers the wholesalers and labs the pharmacy orders from.",
+        "P2": "Each record keeps the contact and usual lead time, useful when preparing an order."
+      },
+      "AIDE_FORM": {
+        "TITRE": "Supplier record",
+        "P1": "Enter a supplier's details here: contact, lead time, payment terms.",
+        "P2": "This information is later used to prepare and track orders in the Procurement module."
+      },
       "NEW_BUTTON": "New supplier",
       "SEARCH_PLACEHOLDER": "Company name, email…",
       "SEARCH_BUTTON": "Search",
@@ -161,17 +187,35 @@
     }
   },
   "SHARED": {
+    "AIDE": {
+      "FERMER": "Close"
+    },
     "CSV_IMPORT": {
       "BUTTON": "Import CSV",
       "EN_COURS": "Importing…",
       "MODELE": "Download template",
       "RESUME": "{{total}} row(s) read — {{crees}} created, {{misAJour}} updated, {{erreurs}} error(s)",
       "LIGNE": "Row {{ligne}}"
+    },
+    "IMPORT_FICHIER": {
+      "BUTTON": "Import an Excel file",
+      "EN_COURS": "Reading…",
+      "MODELE": "Download template"
     }
   },
   "ADMIN": {
     "COMPTES": {
       "TITLE": "Accounts",
+      "AIDE_LISTE": {
+        "TITRE": "User accounts",
+        "P1": "This list gathers the team's accounts: pharmacists, assistants, cashiers…",
+        "P2": "Only the owner-pharmacist and the administrator see this screen. Disabling an account immediately prevents that person from signing back in."
+      },
+      "AIDE_FORM": {
+        "TITRE": "Account record",
+        "P1": "Create or edit a team member's account here: their username, name, and above all their roles.",
+        "P2": "Roles determine what the person can see and do in the software — check every role that applies."
+      },
       "NEW_BUTTON": "New account",
       "EMPTY": "No accounts",
       "ERREUR_CHARGEMENT": "Could not load accounts",
@@ -197,6 +241,108 @@
         "ROLES": "Roles",
         "CANCEL": "Cancel",
         "SAVE": "Save"
+      }
+    }
+  },
+  "APPROVISIONNEMENT": {
+    "COMMANDES": {
+      "TITLE": "Purchase orders",
+      "AIDE_LISTE": {
+        "TITRE": "Purchase orders",
+        "P1": "This list gathers orders placed with suppliers: what was ordered, and what has already been delivered.",
+        "P2": "The status shows where each order stands: draft (not sent yet), sent, partially delivered, delivered, closed, or cancelled."
+      },
+      "NEW_BUTTON": "New order",
+      "SEARCH_BUTTON": "Filter",
+      "FILTER_STATUT_TOUS": "All statuses",
+      "EMPTY": "No orders",
+      "ERREUR_CHARGEMENT": "Could not load the order",
+      "ERREUR_ENREGISTREMENT": "Could not save the order",
+      "COL_FOURNISSEUR": "Supplier",
+      "COL_DATE": "Date",
+      "COL_LIGNES": "Lines",
+      "COL_STATUT": "Status",
+      "COL_ACTIONS": "Actions",
+      "VOIR": "View",
+      "FORM": {
+        "TITLE_NEW": "New order",
+        "TITLE_EDIT": "Edit order",
+        "AIDE": {
+          "TITRE": "Preparing an order",
+          "P1": "Choose the supplier, then add one line per product to order with the quantity and agreed price.",
+          "P2": "While the order stays a draft, you can edit it freely. Once sent, you'll use the receiving screen to record what arrives."
+        },
+        "SECTION_GENERAL": "General information",
+        "FOURNISSEUR": "Supplier",
+        "DATE_LIVRAISON_ATTENDUE": "Expected delivery date",
+        "NOTES": "Notes",
+        "LIGNES_TITLE": "Order lines",
+        "COL_PRODUIT": "Product",
+        "COL_QUANTITE": "Quantity",
+        "COL_PRIX_CONVENU": "Agreed purchase price",
+        "COL_TOTAL": "Total",
+        "TOTAL_COMMANDE": "Order total",
+        "ADD_LIGNE": "Add a line",
+        "REMOVE_LIGNE": "Remove",
+        "CANCEL": "Cancel",
+        "SAVE": "Save"
+      },
+      "DETAIL": {
+        "AIDE": {
+          "TITRE": "Order detail",
+          "P1": "This screen sums up an order: what was ordered, what has already been received, and what's still due (the remainder).",
+          "P2": "Depending on the order's status, you can send it, receive it, cancel it, or close it if the remainder will never be delivered."
+        },
+        "SECTION_LIGNES": "Order lines",
+        "COL_PRODUIT": "Product",
+        "COL_QUANTITE_COMMANDEE": "Ordered",
+        "COL_QUANTITE_RECUE": "Received",
+        "COL_RELIQUAT": "Remaining",
+        "COL_PRIX": "Agreed price",
+        "ACTION_MODIFIER": "Edit",
+        "ACTION_ENVOYER": "Send order",
+        "ACTION_ANNULER": "Cancel order",
+        "ACTION_CLORE": "Close (write off remainder)",
+        "ACTION_RECEPTIONNER": "Receive delivery",
+        "CONFIRM_ANNULER": "Cancel this order? This cannot be undone.",
+        "CONFIRM_CLORE": "Close this order? The undelivered remainder will be written off."
+      }
+    },
+    "RECEPTION": {
+      "TITLE": "Receive delivery",
+      "AIDE": {
+        "TITRE": "Receiving a delivery",
+        "P1": "This screen records the physical arrival of an order: for each product, enter the batch(es) received (batch number, expiry date, quantity, location).",
+        "P2": "A single line can arrive as several batches with different expiry dates: add one batch per expiry date. The product's reference cost (weighted average) is recalculated automatically.",
+        "P3": "You can also import the supplier's delivery note directly (Excel file): lines are automatically matched to the order's products, and you can correct a match before confirming."
+      },
+      "COL_PRODUIT": "Product",
+      "COL_RELIQUAT": "Still due",
+      "ADD_LOT": "Add a batch",
+      "NUMERO_LOT": "Batch number",
+      "DATE_PEREMPTION": "Expiry date",
+      "PRIX_ACHAT_REEL": "Actual purchase price",
+      "EMPLACEMENT": "Location",
+      "SUBMIT": "Confirm receipt",
+      "RESULT_TITLE": "Batches created",
+      "WARNING_PEREMPTION": "Expiry approaching",
+      "WARNING_MARGE_NEGATIVE": "Negative margin: purchase price exceeds sale price",
+      "ERREUR_RECEPTION": "Could not save the receipt",
+      "ERREUR_AUCUN_LOT": "Add at least one batch before confirming",
+      "TERMINER": "Done",
+      "IMPORT": {
+        "TITRE": "Import a delivery note",
+        "ERREUR_LECTURE": "Could not read this file — check that it's really an Excel file (.xlsx/.xls)",
+        "CORRECTION_TITRE": "Imported lines to confirm",
+        "COL_PRODUIT_FICHIER": "Product (file)",
+        "COL_STATUT": "Status",
+        "COL_ASSOCIER": "Match to…",
+        "STATUT_RAPPROCHEE": "Matched",
+        "STATUT_AMBIGUE": "Ambiguous",
+        "STATUT_NON_TROUVEE": "Not found",
+        "STATUT_IGNOREE": "Ignored",
+        "IGNORER": "Ignore this line",
+        "VALIDER": "Confirm import"
       }
     }
   }

@@ -67,8 +67,8 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     icon: 'approvisionnement',
     nameKey: 'DASHBOARD.MODULES.APPROVISIONNEMENT.NAME',
     descKey: 'DASHBOARD.MODULES.APPROVISIONNEMENT.DESC',
-    lotLabel: 'Lot 2',
-    routerLink: null,
+    lotLabel: null,
+    routerLink: ['/approvisionnement/commandes'],
   },
   {
     module: ModuleName.STOCK_LOTS,

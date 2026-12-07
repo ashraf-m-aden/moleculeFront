@@ -44,6 +44,16 @@
   gap: $spacing-4;
 }
 
+// Regroupe la flèche de retour (shared/retour) et le <h1> — sans ce wrapper,
+// le `justify-content: space-between` de .page-header traiterait la flèche
+// et le titre comme deux éléments séparés à écarter, au lieu de les garder
+// collés à gauche.
+.page-header__title-group {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+}
+
 .btn-primary {
   @include button-primary;
 }
@@ -90,6 +100,46 @@
   @include table-base;
 }
 
+// Tableau à largeur de colonnes prévisible (ex. lignes de commande) : la
+// seule colonne sans classe de largeur (généralement le produit/libellé)
+// prend tout l'espace restant, les colonnes de saisie numérique n'en
+// réclament pas plus qu'un champ n'en a besoin.
+.data-table--colonnes-fixes {
+  table-layout: fixed;
+
+  // `table-base` force `white-space: nowrap` sur tout `th` (corrige un autre
+  // bug, voir le commentaire sur ce mixin) — sans contrepartie ici, un
+  // libellé de colonne plus long que sa largeur fixe déborde sur la colonne
+  // voisine au lieu de passer à la ligne. Sûr à rouvrir seulement pour cette
+  // variante : les colonnes ont déjà une largeur connue à l'avance.
+  th {
+    white-space: normal;
+  }
+}
+
+.data-table__col-qte {
+  width: 100px;
+}
+
+.data-table__col-prix {
+  width: 130px;
+}
+
+.data-table__col-total {
+  width: 130px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table__col-actions {
+  width: 84px;
+}
+
+.data-table tfoot td {
+  font-weight: $font-semibold;
+  border-top: 2px solid $color-border-dark;
+}
+
 .data-table__actions {
   display: flex;
   gap: $spacing-3;
@@ -130,6 +180,20 @@
 
 .badge--muted {
   @include badge($color-gray-100, $color-text-muted);
+}
+
+// Ajoutés pour les statuts de commande fournisseur (approvisionnement) — plus
+// de nuances que success/muted ne peuvent en porter à eux deux (6 statuts).
+.badge--info {
+  @include badge(rgba($color-info, 0.12), $color-info);
+}
+
+.badge--warning {
+  @include badge(rgba($color-warning, 0.15), $color-warning-dark);
+}
+
+.badge--danger {
+  @include badge(rgba($color-danger, 0.12), $color-danger-dark);
 }
 
 // ---------- Import CSV (chrome du composant générique shared/csv-import) ----------
@@ -209,6 +273,14 @@
   max-width: 760px;
   padding: $spacing-8;
   gap: $spacing-6;
+}
+
+// Variante pour une section qui contient un tableau de saisie (ex. lignes de
+// commande) — 760px est une largeur de lecture confortable pour des champs
+// empilés, mais étrangle un tableau à 4-5 colonnes. Même plafond que
+// .data-table-wrap (1100px) pour que les deux restent cohérents côte à côte.
+.form-card--wide {
+  max-width: 1100px;
 }
 
 .form-section {

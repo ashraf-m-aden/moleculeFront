@@ -1,0 +1,135 @@
+<div class="page">
+  <div class="page-header">
+    <div class="page-header__title-group">
+      <app-retour-bouton [vers]="retourVers()" />
+      <h1>
+        {{ (idEdition ? 'APPROVISIONNEMENT.COMMANDES.FORM.TITLE_EDIT' : 'APPROVISIONNEMENT.COMMANDES.FORM.TITLE_NEW') | translate }}
+        <app-aide-bouton
+          [titre]="'APPROVISIONNEMENT.COMMANDES.FORM.AIDE.TITRE' | translate"
+          [paragraphes]="['APPROVISIONNEMENT.COMMANDES.FORM.AIDE.P1' | translate, 'APPROVISIONNEMENT.COMMANDES.FORM.AIDE.P2' | translate]"
+        />
+      </h1>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else {
+    <form (ngSubmit)="submit()" #form="ngForm">
+      <div class="form-card">
+        <fieldset class="form-section">
+          <legend>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.SECTION_GENERAL' | translate }}</legend>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="fournisseur">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.FOURNISSEUR' | translate }}</label>
+              <select id="fournisseur" name="fournisseur" [(ngModel)]="modele.fournisseur" required>
+                <option value="" disabled>—</option>
+                @for (fournisseur of fournisseurs(); track fournisseur._id) {
+                  <option [value]="fournisseur._id">{{ fournisseur.raisonSociale }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="dateLivraisonAttendue">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.DATE_LIVRAISON_ATTENDUE' | translate }}</label>
+              <input
+                id="dateLivraisonAttendue"
+                type="date"
+                name="dateLivraisonAttendue"
+                [(ngModel)]="modele.dateLivraisonAttendue"
+              />
+            </div>
+            <div class="form-field">
+              <label for="notes">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.NOTES' | translate }}</label>
+              <input id="notes" type="text" name="notes" [(ngModel)]="modele.notes" />
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="form-card form-card--wide">
+        <fieldset class="form-section">
+          <legend>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.LIGNES_TITLE' | translate }}</legend>
+          <div class="data-table-wrap">
+            <table class="data-table data-table--colonnes-fixes">
+              <thead>
+                <tr>
+                  <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_PRODUIT' | translate }}</th>
+                  <th class="data-table__col-qte">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_QUANTITE' | translate }}</th>
+                  <th class="data-table__col-prix">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_PRIX_CONVENU' | translate }}</th>
+                  <th class="data-table__col-total">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_TOTAL' | translate }}</th>
+                  <th class="data-table__col-actions"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ligne of modele.lignes; track $index) {
+                  <tr>
+                    <td>
+                      <select
+                        [name]="'produit' + $index"
+                        [ngModel]="ligne.produit"
+                        (ngModelChange)="onProduitSelectionne(ligne, $event)"
+                        required
+                      >
+                        <option value="" disabled>—</option>
+                        @for (produit of produits(); track produit._id) {
+                          <option [value]="produit._id">{{ produit.nom }} ({{ produit.codeInterne }})</option>
+                        }
+                      </select>
+                    </td>
+                    <td class="data-table__col-qte">
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        [name]="'quantiteCommandee' + $index"
+                        [(ngModel)]="ligne.quantiteCommandee"
+                        required
+                      />
+                    </td>
+                    <td class="data-table__col-prix">
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        [name]="'prixAchatConvenu' + $index"
+                        [(ngModel)]="ligne.prixAchatConvenu"
+                        required
+                      />
+                    </td>
+                    <td class="data-table__col-total">{{ totalLigne(ligne) | number }}</td>
+                    <td class="data-table__col-actions data-table__actions">
+                      <button type="button" (click)="supprimerLigne($index)" [disabled]="modele.lignes.length <= 1">
+                        {{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.TOTAL_COMMANDE' | translate }}</td>
+                  <td class="data-table__col-total">{{ totalCommande() | number }}</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <button class="btn-secondary" type="button" (click)="ajouterLigne()">
+            {{ 'APPROVISIONNEMENT.COMMANDES.FORM.ADD_LIGNE' | translate }}
+          </button>
+        </fieldset>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn-secondary" routerLink="/approvisionnement/commandes">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.CANCEL' | translate }}</a>
+        <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
+          {{ 'APPROVISIONNEMENT.COMMANDES.FORM.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

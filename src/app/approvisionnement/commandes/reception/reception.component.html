@@ -1,0 +1,246 @@
+<div class="page">
+  <div class="page-header">
+    <div class="page-header__title-group">
+      <app-retour-bouton [vers]="['/approvisionnement/commandes', id]" />
+      <h1>
+        {{ 'APPROVISIONNEMENT.RECEPTION.TITLE' | translate }}
+        <app-aide-bouton
+          [titre]="'APPROVISIONNEMENT.RECEPTION.AIDE.TITRE' | translate"
+          [paragraphes]="[
+            'APPROVISIONNEMENT.RECEPTION.AIDE.P1' | translate,
+            'APPROVISIONNEMENT.RECEPTION.AIDE.P2' | translate,
+            'APPROVISIONNEMENT.RECEPTION.AIDE.P3' | translate
+          ]"
+        />
+      </h1>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (resultat()) {
+    @let r = resultat()!;
+    <div class="form-card">
+      <fieldset class="form-section">
+        <legend>{{ 'APPROVISIONNEMENT.RECEPTION.RESULT_TITLE' | translate }}</legend>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ 'APPROVISIONNEMENT.RECEPTION.COL_PRODUIT' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.RECEPTION.NUMERO_LOT' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.RECEPTION.DATE_PEREMPTION' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.RECEPTION.PRIX_ACHAT_REEL' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_QUANTITE' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.RECEPTION.EMPLACEMENT' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lot of r.lotsCrees; track lot._id) {
+                <tr>
+                  <td>{{ nomProduit(lot.produit) }}</td>
+                  <td>{{ lot.numeroLot }}</td>
+                  <td>{{ lot.datePeremption ? (lot.datePeremption | date: 'dd/MM/yyyy') : '—' }}</td>
+                  <td>{{ lot.prixAchatReel }}</td>
+                  <td>{{ lot.quantite }}</td>
+                  <td>{{ emplacementLabels[lot.emplacement] }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </fieldset>
+
+      @if (r.avertissements.peremptionProche.length > 0) {
+        <p class="state-message state-message--error">
+          @for (a of r.avertissements.peremptionProche; track $index) {
+            <span>{{ 'APPROVISIONNEMENT.RECEPTION.WARNING_PEREMPTION' | translate }} — {{ nomProduit(a.produit) }} ({{ a.numeroLot }}, J-{{ a.joursRestants }})</span
+            ><br />
+          }
+        </p>
+      }
+
+      @if (r.avertissements.margeNegative.length > 0) {
+        <p class="state-message state-message--error">
+          @for (a of r.avertissements.margeNegative; track $index) {
+            <span>{{ 'APPROVISIONNEMENT.RECEPTION.WARNING_MARGE_NEGATIVE' | translate }} — {{ nomProduit(a.produit) }} (PMP {{ a.pmpApres }} &gt; {{ a.prixVenteTTC }})</span
+            ><br />
+          }
+        </p>
+      }
+
+      <div class="form-actions">
+        <a class="btn-primary" [routerLink]="['/approvisionnement/commandes', r.commande._id]">
+          {{ 'APPROVISIONNEMENT.RECEPTION.TERMINER' | translate }}
+        </a>
+      </div>
+    </div>
+  } @else {
+    <div class="form-card">
+      <fieldset class="form-section">
+        <legend>{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.TITRE' | translate }}</legend>
+        <app-import-fichier
+          [colonnesAttendues]="colonnesModeleLivraison"
+          (lignesImportees)="surFichierImporte($event)"
+          (erreurLecture)="erreurImport.set(true)"
+        />
+        @if (erreurImport()) {
+          <p class="state-message state-message--error">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.ERREUR_LECTURE' | translate }}</p>
+        }
+      </fieldset>
+
+      @if (lignesImportees().length > 0) {
+        <fieldset class="form-section">
+          <legend>{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.CORRECTION_TITRE' | translate }}</legend>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.COL_PRODUIT_FICHIER' | translate }}</th>
+                  <th>{{ 'APPROVISIONNEMENT.RECEPTION.NUMERO_LOT' | translate }}</th>
+                  <th>{{ 'APPROVISIONNEMENT.RECEPTION.DATE_PEREMPTION' | translate }}</th>
+                  <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_QUANTITE' | translate }}</th>
+                  <th>{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.COL_STATUT' | translate }}</th>
+                  <th>{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.COL_ASSOCIER' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (li of lignesImportees(); track $index) {
+                  <tr>
+                    <td>{{ li.produitTexte || '—' }}</td>
+                    <td>{{ li.numeroLot || '—' }}</td>
+                    <td>{{ li.datePeremption ? (li.datePeremption | date: 'dd/MM/yyyy') : '—' }}</td>
+                    <td>{{ li.quantite ?? '—' }}</td>
+                    <td>
+                      @switch (li.statut) {
+                        @case ('rapprochee') {
+                          <span class="badge badge--success">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.STATUT_RAPPROCHEE' | translate }}</span>
+                        }
+                        @case ('ambigue') {
+                          <span class="badge badge--warning">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.STATUT_AMBIGUE' | translate }}</span>
+                        }
+                        @case ('non_trouvee') {
+                          <span class="badge badge--danger">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.STATUT_NON_TROUVEE' | translate }}</span>
+                        }
+                        @case ('ignoree') {
+                          <span class="badge badge--muted">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.STATUT_IGNOREE' | translate }}</span>
+                        }
+                      }
+                    </td>
+                    <td>
+                      <select
+                        [name]="'associer' + $index"
+                        [ngModel]="li.ligneIndex"
+                        (ngModelChange)="associerLigneImportee(li, $event)"
+                        [ngModelOptions]="{ standalone: true }"
+                      >
+                        <option [ngValue]="null">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.IGNORER' | translate }}</option>
+                        @for (ligne of lignes; track ligne.produit._id; let i = $index) {
+                          <option [ngValue]="i">{{ ligne.produit.nom }}</option>
+                        }
+                      </select>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" type="button" (click)="validerImport()">
+              {{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.VALIDER' | translate }}
+            </button>
+          </div>
+        </fieldset>
+      }
+    </div>
+
+    <form class="form-card" (ngSubmit)="submit()" #form="ngForm">
+      @for (ligne of lignes; track ligne.produit._id; let ligneIndex = $index) {
+        <fieldset class="form-section">
+          <legend
+            >{{ ligne.produit.nom }} — {{ 'APPROVISIONNEMENT.RECEPTION.COL_RELIQUAT' | translate }} : {{ ligne.reliquat }}</legend
+          >
+          @if (ligne.lots.length > 0) {
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>{{ 'APPROVISIONNEMENT.RECEPTION.NUMERO_LOT' | translate }}</th>
+                    <th>{{ 'APPROVISIONNEMENT.RECEPTION.DATE_PEREMPTION' | translate }}{{ peremptionRequise(ligne.produit) ? ' *' : '' }}</th>
+                    <th>{{ 'APPROVISIONNEMENT.RECEPTION.PRIX_ACHAT_REEL' | translate }}</th>
+                    <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_QUANTITE' | translate }}</th>
+                    <th>{{ 'APPROVISIONNEMENT.RECEPTION.EMPLACEMENT' | translate }}</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (lot of ligne.lots; track $index; let lotIndex = $index) {
+                    <tr>
+                      <td>
+                        <input type="text" [name]="'numeroLot' + ligneIndex + '-' + lotIndex" [(ngModel)]="lot.numeroLot" required />
+                      </td>
+                      <td>
+                        <input
+                          type="date"
+                          [name]="'datePeremption' + ligneIndex + '-' + lotIndex"
+                          [(ngModel)]="lot.datePeremption"
+                          [required]="peremptionRequise(ligne.produit)"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          [name]="'prixAchatReel' + ligneIndex + '-' + lotIndex"
+                          [(ngModel)]="lot.prixAchatReel"
+                          required
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          [name]="'quantite' + ligneIndex + '-' + lotIndex"
+                          [(ngModel)]="lot.quantite"
+                          required
+                        />
+                      </td>
+                      <td>
+                        <select [name]="'emplacement' + ligneIndex + '-' + lotIndex" [(ngModel)]="lot.emplacement">
+                          @for (option of emplacementOptions; track option.value) {
+                            <option [value]="option.value">{{ option.label }}</option>
+                          }
+                        </select>
+                      </td>
+                      <td class="data-table__actions">
+                        <button type="button" (click)="supprimerLot(ligne, lotIndex)">
+                          {{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          <button class="btn-secondary" type="button" (click)="ajouterLot(ligne)">
+            {{ 'APPROVISIONNEMENT.RECEPTION.ADD_LOT' | translate }}
+          </button>
+        </fieldset>
+      }
+
+      <div class="form-actions">
+        <a class="btn-secondary" [routerLink]="['/approvisionnement/commandes', id]">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.CANCEL' | translate }}</a>
+        <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
+          {{ 'APPROVISIONNEMENT.RECEPTION.SUBMIT' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

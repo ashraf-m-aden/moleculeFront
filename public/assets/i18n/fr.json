@@ -10,6 +10,12 @@
     "DEV_QUICK_LOGIN": "Connexion rapide (développement)"
   },
   "DASHBOARD": {
+    "HOME_LINK": "Accueil",
+    "AIDE": {
+      "TITRE": "Le tableau de bord",
+      "P1": "Cet écran est la page d'accueil : il regroupe tous les modules auxquels vous avez accès, selon votre rôle.",
+      "P2": "Cliquez sur une carte pour ouvrir le module correspondant. Les cartes grisées avec une étiquette « Lot X » arrivent plus tard."
+    },
     "WELCOME": "Connecté avec succès",
     "HELLO": "Bonjour",
     "MODULES_TITLE": "Modules",
@@ -63,6 +69,16 @@
   "REFERENTIEL": {
     "PRODUITS": {
       "TITLE": "Produits",
+      "AIDE_LISTE": {
+        "TITRE": "Le catalogue produits",
+        "P1": "Cette liste regroupe tous les produits vendus à l'officine : médicaments, parapharmacie, matériel médical…",
+        "P2": "Utilisez la recherche pour retrouver un produit par son nom, sa DCI ou son code. Cliquez sur « Modifier » pour consulter ou changer sa fiche."
+      },
+      "AIDE_FORM": {
+        "TITRE": "Fiche produit",
+        "P1": "Cet écran décrit un produit du catalogue : son nom, son prix, son rayon, et ses règles de vente (ordonnance obligatoire, liste réglementaire…).",
+        "P2": "Les quantités en stock ne sont pas ici : un même produit peut avoir plusieurs lots avec des dates de péremption différentes, c'est le module Stock & lots qui les suit."
+      },
       "NEW_BUTTON": "Nouveau produit",
       "SEARCH_PLACEHOLDER": "Nom, DCI, code-barres, code interne…",
       "SEARCH_BUTTON": "Rechercher",
@@ -125,6 +141,16 @@
     },
     "FOURNISSEURS": {
       "TITLE": "Fournisseurs",
+      "AIDE_LISTE": {
+        "TITRE": "Les fournisseurs",
+        "P1": "Cette liste regroupe les grossistes et laboratoires auprès desquels l'officine commande.",
+        "P2": "Chaque fiche conserve le contact et le délai de livraison habituel, utile pour préparer une commande."
+      },
+      "AIDE_FORM": {
+        "TITRE": "Fiche fournisseur",
+        "P1": "Renseignez ici les informations d'un fournisseur : contact, délai de livraison, conditions de paiement.",
+        "P2": "Ces informations serviront ensuite à préparer et suivre les commandes dans le module Approvisionnement."
+      },
       "NEW_BUTTON": "Nouveau fournisseur",
       "SEARCH_PLACEHOLDER": "Raison sociale, email…",
       "SEARCH_BUTTON": "Rechercher",
@@ -161,17 +187,35 @@
     }
   },
   "SHARED": {
+    "AIDE": {
+      "FERMER": "Fermer"
+    },
     "CSV_IMPORT": {
       "BUTTON": "Importer CSV",
       "EN_COURS": "Import en cours…",
       "MODELE": "Télécharger le modèle",
       "RESUME": "{{total}} ligne(s) lue(s) — {{crees}} créée(s), {{misAJour}} mise(s) à jour, {{erreurs}} erreur(s)",
       "LIGNE": "Ligne {{ligne}}"
+    },
+    "IMPORT_FICHIER": {
+      "BUTTON": "Importer un fichier Excel",
+      "EN_COURS": "Lecture en cours…",
+      "MODELE": "Télécharger le modèle"
     }
   },
   "ADMIN": {
     "COMPTES": {
       "TITLE": "Comptes",
+      "AIDE_LISTE": {
+        "TITRE": "Les comptes utilisateurs",
+        "P1": "Cette liste regroupe les comptes de l'équipe : pharmaciens, préparateurs, caissiers…",
+        "P2": "Seuls le titulaire et l'administrateur voient cet écran. Désactiver un compte empêche immédiatement la personne de se reconnecter."
+      },
+      "AIDE_FORM": {
+        "TITRE": "Fiche compte",
+        "P1": "Créez ou modifiez ici le compte d'un membre de l'équipe : son identifiant, son nom, et surtout ses rôles.",
+        "P2": "Les rôles déterminent ce que la personne peut voir et faire dans le logiciel — cochez tous les rôles qui s'appliquent."
+      },
       "NEW_BUTTON": "Nouveau compte",
       "EMPTY": "Aucun compte",
       "ERREUR_CHARGEMENT": "Impossible de charger les comptes",
@@ -197,6 +241,108 @@
         "ROLES": "Rôles",
         "CANCEL": "Annuler",
         "SAVE": "Enregistrer"
+      }
+    }
+  },
+  "APPROVISIONNEMENT": {
+    "COMMANDES": {
+      "TITLE": "Commandes fournisseur",
+      "AIDE_LISTE": {
+        "TITRE": "Les commandes fournisseur",
+        "P1": "Cette liste regroupe les commandes passées aux fournisseurs : ce qui a été commandé, et ce qui a déjà été livré.",
+        "P2": "Le statut indique où en est chaque commande : brouillon (pas encore envoyée), envoyée, partiellement livrée, livrée, soldée ou annulée."
+      },
+      "NEW_BUTTON": "Nouvelle commande",
+      "SEARCH_BUTTON": "Filtrer",
+      "FILTER_STATUT_TOUS": "Tous les statuts",
+      "EMPTY": "Aucune commande",
+      "ERREUR_CHARGEMENT": "Impossible de charger la commande",
+      "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer la commande",
+      "COL_FOURNISSEUR": "Fournisseur",
+      "COL_DATE": "Date",
+      "COL_LIGNES": "Lignes",
+      "COL_STATUT": "Statut",
+      "COL_ACTIONS": "Actions",
+      "VOIR": "Voir",
+      "FORM": {
+        "TITLE_NEW": "Nouvelle commande",
+        "TITLE_EDIT": "Modifier la commande",
+        "AIDE": {
+          "TITRE": "Préparer une commande",
+          "P1": "Choisissez le fournisseur, puis ajoutez une ligne par produit à commander avec la quantité et le prix convenu.",
+          "P2": "Tant que la commande reste en brouillon, vous pouvez la modifier librement. Une fois envoyée, il faudra passer par l'écran de réception pour enregistrer ce qui arrive."
+        },
+        "SECTION_GENERAL": "Informations générales",
+        "FOURNISSEUR": "Fournisseur",
+        "DATE_LIVRAISON_ATTENDUE": "Date de livraison attendue",
+        "NOTES": "Notes",
+        "LIGNES_TITLE": "Lignes de commande",
+        "COL_PRODUIT": "Produit",
+        "COL_QUANTITE": "Quantité",
+        "COL_PRIX_CONVENU": "Prix d'achat convenu",
+        "COL_TOTAL": "Total",
+        "TOTAL_COMMANDE": "Total de la commande",
+        "ADD_LIGNE": "Ajouter une ligne",
+        "REMOVE_LIGNE": "Retirer",
+        "CANCEL": "Annuler",
+        "SAVE": "Enregistrer"
+      },
+      "DETAIL": {
+        "AIDE": {
+          "TITRE": "Détail de la commande",
+          "P1": "Cet écran récapitule une commande : ce qui a été commandé, ce qui a déjà été reçu, et ce qu'il reste à recevoir (le reliquat).",
+          "P2": "Selon le statut de la commande, vous pouvez l'envoyer, la réceptionner, l'annuler, ou la clôturer si le reliquat ne sera jamais livré."
+        },
+        "SECTION_LIGNES": "Lignes de commande",
+        "COL_PRODUIT": "Produit",
+        "COL_QUANTITE_COMMANDEE": "Commandée",
+        "COL_QUANTITE_RECUE": "Reçue",
+        "COL_RELIQUAT": "Reliquat",
+        "COL_PRIX": "Prix convenu",
+        "ACTION_MODIFIER": "Modifier",
+        "ACTION_ENVOYER": "Envoyer la commande",
+        "ACTION_ANNULER": "Annuler la commande",
+        "ACTION_CLORE": "Clôturer (solder le reliquat)",
+        "ACTION_RECEPTIONNER": "Réceptionner",
+        "CONFIRM_ANNULER": "Annuler cette commande ? Cette action est définitive.",
+        "CONFIRM_CLORE": "Clôturer cette commande ? Le reliquat non livré sera abandonné."
+      }
+    },
+    "RECEPTION": {
+      "TITLE": "Réception de livraison",
+      "AIDE": {
+        "TITRE": "Réceptionner une livraison",
+        "P1": "Cet écran sert à enregistrer l'arrivée physique d'une commande : pour chaque produit, indiquez le ou les lots reçus (numéro de lot, date de péremption, quantité, emplacement).",
+        "P2": "Une même ligne peut arriver en plusieurs lots avec des péremptions différentes : ajoutez un lot par date de péremption. Le prix de référence du produit (PMP) sera recalculé automatiquement.",
+        "P3": "Vous pouvez aussi importer directement le bon de livraison du fournisseur (fichier Excel) : les lignes sont rapprochées automatiquement avec les produits de la commande, et vous pouvez corriger un rapprochement avant de valider."
+      },
+      "COL_PRODUIT": "Produit",
+      "COL_RELIQUAT": "Reste à recevoir",
+      "ADD_LOT": "Ajouter un lot",
+      "NUMERO_LOT": "N° de lot",
+      "DATE_PEREMPTION": "Date de péremption",
+      "PRIX_ACHAT_REEL": "Prix d'achat réel",
+      "EMPLACEMENT": "Emplacement",
+      "SUBMIT": "Valider la réception",
+      "RESULT_TITLE": "Lots créés",
+      "WARNING_PEREMPTION": "Péremption proche",
+      "WARNING_MARGE_NEGATIVE": "Marge négative : le prix d'achat dépasse le prix de vente",
+      "ERREUR_RECEPTION": "Impossible d'enregistrer la réception",
+      "ERREUR_AUCUN_LOT": "Ajoutez au moins un lot avant de valider",
+      "TERMINER": "Terminer",
+      "IMPORT": {
+        "TITRE": "Importer un bon de livraison",
+        "ERREUR_LECTURE": "Impossible de lire ce fichier — vérifiez qu'il s'agit bien d'un fichier Excel (.xlsx/.xls)",
+        "CORRECTION_TITRE": "Lignes importées à valider",
+        "COL_PRODUIT_FICHIER": "Produit (fichier)",
+        "COL_STATUT": "Statut",
+        "COL_ASSOCIER": "Associer à…",
+        "STATUT_RAPPROCHEE": "Rapprochée",
+        "STATUT_AMBIGUE": "Ambiguë",
+        "STATUT_NON_TROUVEE": "Non trouvée",
+        "STATUT_IGNOREE": "Ignorée",
+        "IGNORER": "Ignorer cette ligne",
+        "VALIDER": "Valider l'import"
       }
     }
   }

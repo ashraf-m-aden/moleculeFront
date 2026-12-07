@@ -49,3 +49,15 @@ export function getRoleLabel(role: Role | string | undefined | null): string {
   if (!role) return '';
   return ROLE_LABELS[role as Role] ?? String(role);
 }
+
+/**
+ * Contrôle plus fin qu'un module entier — ex. "commandes fournisseur"
+ * (Titulaire/Gestionnaire) à l'intérieur du module approvisionnement, dont
+ * MODULE_ACCESS ne connaît qu'un seul niveau "ecriture" (union de deux
+ * grains réels de la matrice §4). Même esprit que requireRoles() côté
+ * backend : à n'utiliser que pour un contrôle qui ne correspond à aucune
+ * entrée de MODULE_ACCESS, jamais à la place de hasModuleAccess().
+ */
+export function hasAnyRole(userRoles: readonly string[], ...roles: Role[]): boolean {
+  return userRoles.some((role) => roles.includes(role as Role));
+}

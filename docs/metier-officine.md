@@ -609,7 +609,7 @@ avoir du stock sans réception.
 |---|---|---|
 | **0** | Authentification, rôles techniques | ✅ fait |
 | **1** | Référentiel produits + fournisseurs | 🚧 en cours — CRUD posé, voir [`reuse-totalis.md`](reuse-totalis.md#referentiel--produits--fournisseurs) |
-| **2** | Réception / entrée en stock **avec lots et péremption**, journal des mouvements | à faire |
+| **2** | Réception / entrée en stock **avec lots et péremption**, journal des mouvements | 🚧 en cours — commandes fournisseur + réception posées, voir [`reuse-totalis.md`](reuse-totalis.md#approvisionnement--commandes--réception) |
 | **3** | **Vente au comptoir + caisse** — le cœur POS | à faire |
 | **4** | Alertes seuils et péremption | à faire |
 | **5** | Inventaire (tournant et général), transferts réserve/rayon | à faire |
@@ -654,3 +654,35 @@ proposées ici sont des positions de départ raisonnables, pas des décisions.
     inacceptable — mais la synchronisation d'un stock multi-poste hors ligne est un chantier lourd.
     À trancher tôt, car c'est une décision d'architecture, pas une fonctionnalité.
 15. Langue : français seul, ou français + arabe dans l'interface ?
+
+**Standards et conformité** — remontés en comparant ce document aux référentiels internationaux
+(FIP/WHO Good Pharmacy Practice, cahier des charges LGO français, GS1). Les trois premiers viennent de
+pratiques françaises qui n'ont pas d'équivalent confirmé à Djibouti ; à garder comme options tant
+qu'un pharmacien titulaire local ne les a pas validées ou écartées.
+16. **Alerte PGR (Plan de Gestion des Risques)** — manque à la table d'alertes §11. Le cahier des
+    charges LGO impose une alerte dédiée pour les médicaments sous suivi renforcé post-AMM, distincte
+    d'une simple alerte de stock. À ajouter comme alerte #16 si un référentiel équivalent existe à
+    Djibouti. Source : [Référentiel LGO Vague 2 / DSR-PHA-LGO](https://esante.gouv.fr/sites/default/files/media_entity/documents/dsr-pha-lgo-va1.pdf),
+    [actualité Ordre des pharmaciens sur les alertes PGR en LAD](https://www.ordre.pharmacien.fr/les-communications/focus-sur/les-actualites/l-authentification-des-medicaments-integree-dans-les-bonnes-pratiques-de-dispensation-a-l-officine).
+17. **Refus de substitution : pharmacien vs patient, deux faits distincts.** §9.2 trace « qui,
+    pourquoi » pour la substitution mais ne distingue pas *la décision du pharmacien de ne pas
+    substituer* du *refus du patient d'accepter la substitution proposée* — ce second cas a des
+    conséquences de remboursement différentes et doit être son propre champ, pas fusionné avec le
+    premier. Source : [Bonnes Pratiques de Dispensation des médicaments (Ordre des pharmaciens)](https://www.ordre.pharmacien.fr/mediatheque/fichiers/documents-pages/bonnes-pratiques-de-dispensation-des-medicaments),
+    [Arrêté du 28 novembre 2016 (Légifrance)](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000033507641).
+18. **Code pivot produit : GS1 GTIN + DataMatrix plutôt qu'un code interne isolé.** §3 part du principe
+    qu'aucun code national type CIP n'est exploitable à Djibouti, donc le code interne Molecule+ est la
+    clé pivot. Le standard mondial pour ce problème exact est le code-barres 2D **GS1 DataMatrix**, qui
+    encode produit + lot + péremption + n° de série en un seul scan — déployé dans 75+ pays, dont
+    l'Éthiopie et l'Égypte dans la région. Pas urgent pour le MVP (saisie manuelle du lot reste
+    acceptable au lot 2), mais à évaluer avant de figer `Produit.codeBarre` sur un simple EAN si la
+    douchette cible doit un jour lire le lot/péremption directement. Source :
+    [GS1 Healthcare Reference Book 2022-2023](https://www.gs1.org/v2/system/files/reference_book_2022-2023_fullbook_0.pdf),
+    [GS1 DataMatrix — rôle dans l'identification produit en santé](https://www.gs1.org/resources/articles/key-role-gs1-datamatrix-barcodes-product-identification-healthcare).
+19. **Authentification anti-contrefaçon à la dispensation.** Absent du document actuel. Les bonnes
+    pratiques françaises imposent de vérifier et désactiver le numéro de série du produit au moment de
+    la délivrance (lutte anti-contrefaçon, via le LGO). Djibouti important la quasi-totalité de ses
+    médicaments (§5.1), le risque de contrefaçon n'est pas théorique — à évaluer avec le titulaire,
+    même si l'infrastructure de sérialisation sous-jacente (répertoire national des numéros de série)
+    n'existe probablement pas encore localement. Source :
+    [L'authentification des médicaments intégrée dans les bonnes pratiques de dispensation (Ordre des pharmaciens)](https://www.ordre.pharmacien.fr/les-communications/focus-sur/les-actualites/l-authentification-des-medicaments-integree-dans-les-bonnes-pratiques-de-dispensation-a-l-officine).

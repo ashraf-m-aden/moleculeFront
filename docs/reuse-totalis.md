@@ -117,6 +117,16 @@ dans Molecule+ reproduirait la pire erreur de modélisation que le doc métier m
 
 ## approvisionnement — commandes & réception
 
+> **🚧 Statut : en cours.** Commandes + réception posées des deux côtés
+> (`molecule-plus-back/app/{models,routes}/commande-fournisseur.js` + `models/{lot,mouvementStock}.js` ;
+> `molecule-plus-front/src/app/approvisionnement/`). La state machine `brouillon→envoyée→
+> partiellement_livree/livree→soldee` (+ `annulee`) prédite ci-dessous comme « rien à récupérer » a bien
+> été construite de zéro, ainsi que le modèle `produit × lot × emplacement` complet (lot 2 du découpage,
+> voir `metier-officine.md` §16). Pas encore fait : litige fournisseur/avoir formel à la réception (une
+> ligne non reçue reste simplement en reliquat), écran de navigation dédié pour `stock-lots` (FEFO,
+> péremption, inventaire — les lots créés ne sont visibles que via l'écran de réception qui vient de les
+> créer).
+
 **Dans Totalis.**
 - `totalis-backend/app/models/pharmacie/medicamentsLivraison.js` — un document de livraison avec un
   `list[]` de lignes (`nom, lot, datePeremption, quantiteTotal, fournisseur, unite`) et un `type`
@@ -143,6 +153,15 @@ de §5.3 n'a **rien à récupérer** : c'est entièrement à construire.
 ---
 
 ## stock-lots — lots, péremption, mouvements, FEFO
+
+> **🚧 Statut : partiellement en cours.** Le cœur de données prédit ci-dessous comme « entièrement à
+> construire » existe désormais : `Lot` (identité seule, sans quantité) et `MouvementStock` (journal
+> append-only, signé, avec `emplacement`) sont posés et alimentés par le module `approvisionnement` à
+> chaque réception. Toujours à construire : les requêtes FEFO elles-mêmes (rien ne trie encore par
+> péremption pour choisir un lot à consommer — pas de besoin avant la vente, lot 3), les transferts
+> réserve/rayon, l'inventaire, et tout écran de navigation dédié à ce module (`GET /api/lots`/
+> `/api/mouvements-stock` existent en lecture seule, mais ne sont pour l'instant affichés que depuis
+> l'écran de réception qui vient de créer les lots).
 
 **Dans Totalis.** Pas de journal de mouvements de stock dédié.
 `totalis-backend/app/models/pharmacie/medicamentSuppresionExpire.js` enregistre le stock

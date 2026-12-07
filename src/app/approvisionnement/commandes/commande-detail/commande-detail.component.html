@@ -1,0 +1,93 @@
+<div class="page">
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (commande()) {
+    @let c = commande()!;
+    <div class="page-header">
+      <div class="page-header__title-group">
+        <app-retour-bouton vers="/approvisionnement/commandes" />
+        <h1>
+          {{ nomFournisseur(c) }}
+          <app-aide-bouton
+            [titre]="'APPROVISIONNEMENT.COMMANDES.DETAIL.AIDE.TITRE' | translate"
+            [paragraphes]="[
+              'APPROVISIONNEMENT.COMMANDES.DETAIL.AIDE.P1' | translate,
+              'APPROVISIONNEMENT.COMMANDES.DETAIL.AIDE.P2' | translate
+            ]"
+          />
+        </h1>
+      </div>
+      <div class="page-header__actions">
+        <span class="badge" [ngClass]="statutBadge[c.statut]">{{ statutLabels[c.statut] }}</span>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <fieldset class="form-section">
+        <legend>{{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.SECTION_LIGNES' | translate }}</legend>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.COL_PRODUIT' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.COL_QUANTITE_COMMANDEE' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.COL_QUANTITE_RECUE' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.COL_RELIQUAT' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.COL_PRIX' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ligne of c.lignes; track $index) {
+                <tr>
+                  <td>{{ nomProduit(ligne) }}</td>
+                  <td>{{ ligne.quantiteCommandee }}</td>
+                  <td>{{ ligne.quantiteRecue }}</td>
+                  <td>{{ reliquat(ligne) }}</td>
+                  <td>{{ ligne.prixAchatConvenu }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </fieldset>
+
+      @if (c.notes) {
+        <p class="state-message">{{ c.notes }}</p>
+      }
+
+      <div class="form-actions">
+        @if (peutReceptionner()) {
+          <a class="btn-primary" [routerLink]="['/approvisionnement/commandes', c._id, 'reception']">
+            {{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.ACTION_RECEPTIONNER' | translate }}
+          </a>
+        }
+        @if (peutGererCommandes()) {
+          @if (peutModifier()) {
+            <a class="btn-secondary" [routerLink]="['/approvisionnement/commandes', c._id, 'modifier']">
+              {{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.ACTION_MODIFIER' | translate }}
+            </a>
+          }
+          @if (peutEnvoyer()) {
+            <button class="btn-primary" type="button" [disabled]="working()" (click)="envoyer()">
+              {{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.ACTION_ENVOYER' | translate }}
+            </button>
+          }
+          @if (peutAnnuler()) {
+            <button class="btn-secondary" type="button" [disabled]="working()" (click)="annuler()">
+              {{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.ACTION_ANNULER' | translate }}
+            </button>
+          }
+          @if (peutClore()) {
+            <button class="btn-secondary" type="button" [disabled]="working()" (click)="clore()">
+              {{ 'APPROVISIONNEMENT.COMMANDES.DETAIL.ACTION_CLORE' | translate }}
+            </button>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>
