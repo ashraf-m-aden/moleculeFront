@@ -1,0 +1,18 @@
+<div class="csv-import">
+  <div class="csv-import__controls">
+    <input
+      #entreeFichier
+      class="csv-import__input-fichier"
+      type="file"
+      accept=".xlsx,.xls"
+      [disabled]="enCours"
+      (change)="onFichier($event)"
+    />
+    <button type="button" class="btn-secondary" [disabled]="enCours" (click)="entreeFichier.click()">
+      {{ (enCours ? 'SHARED.IMPORT_FICHIER.EN_COURS' : 'SHARED.IMPORT_FICHIER.BUTTON') | translate }}
+    </button>
+    <button type="button" class="csv-import__modele" (click)="telechargerModele()">
+      {{ 'SHARED.IMPORT_FICHIER.MODELE' | translate }}
+    </button>
+  </div>
+</div>
