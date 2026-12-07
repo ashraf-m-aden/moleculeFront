@@ -42,6 +42,8 @@ Modules métier posés : `referentiel` (produits + fournisseurs, lot 1), `admin`
 transversal) et `approvisionnement` (commandes fournisseur + réception avec lots/péremption/mouvements
 de stock, lot 2 — voir `docs/metier-officine.md` §16 et §4). Pas de NgRx store branché, pas des modules
 suivants (vente/ordonnances) — ces fondations seront posées au fur et à mesure, pas par anticipation.
+Seule exception : l'**écran de vente (lot 3) est maquetté sans être codé** (voir la § dédiée plus bas
+et `docs/maquettes-vente.md`) — du design, pas du code anticipé.
 
 **Quand un store devient nécessaire** : reprendre tel quel le découpage de Totalis plutôt que d'en
 inventer un autre — un dossier `src/store/<feature>/` à la racine (cohérent avec le `baseUrl` ci-dessous),
@@ -429,6 +431,37 @@ voir ce qui existait en base sans passer par l'API directement.
   fonctionnel vers la commande d'origine, rôle `CAISSIER` (absent de `MODULE_ACCESS.stock-lots`)
   redirigé vers `/dashboard` et sans entrée dans la sidebar.
 
+### Écran de vente (lot 3) — maquetté avant d'être codé
+
+**Aucun code dans `src/` pour ce module** : pas de composant, pas de route, pas de type
+`Vente`/`SessionCaisse`/`Paiement`, pas d'affectation FEFO côté `molecule-plus-back`. Ce qui existe
+est une **étape de design** qui n'avait pas eu lieu pour les modules précédents (conçus directement
+en code à partir du métier) : §8 de `metier-officine.md` dit que tout le reste du produit existe
+pour que cet écran soit « rapide et juste », donc la disposition a été tranchée en maquette avant
+d'écrire un modèle de données qu'elle aurait contredit.
+
+- **Deux maquettes HTML autonomes, versionnées dans le dépôt** : `docs/maquettes/vente-3-pistes.html`
+  (les 3 pistes proposées + tableau comparatif) et `docs/maquettes/vente-piste-b-etats.html` (la
+  piste retenue, 7 états). Ce sont les sources de deux Artifacts publiés ; elles s'ouvrent aussi
+  directement dans un navigateur depuis le dépôt. Décisions, états et liens dans
+  **`docs/maquettes-vente.md`** — à lire avant d'attaquer ce module.
+- **Contrainte tenue : aucune couleur nouvelle.** Les maquettes n'utilisent que les tokens de
+  `_tokens.scss` (dont l'ambre `$color-warning`, déjà la couleur de la catégorie `caisse` dans
+  `dashboard-modules.ts`, et `$gradient-sidebar` pour la barre de scan). Elles redéclarent ces
+  valeurs en variables CSS parce qu'elles vivent hors du build Angular — **si un token change,
+  ces deux fichiers deviennent faux et doivent être mis à jour avec lui.**
+- **Piste retenue : « scan d'abord »** — un seul champ de saisie, énorme, qui garde le focus ;
+  ticket en grandes lignes au centre ; encaissement en panneau sur `F12`. Coût assumé : les
+  raccourcis `F2`→`F12` s'apprennent. Emprunt à une piste écartée : les lignes de paiement
+  empilées, où la part assurance est une **ligne de paiement** et non une remise sur le ticket.
+- **Trois questions métier remontées par le maquettage**, ajoutées en §17 de `metier-officine.md`
+  (entrées 20 à 22). La première bloque le schéma, pas l'interface : si la vente en attente réserve
+  le stock (§8.4 le propose avec une expiration à 2 h, non tranché), le stock gagne un **troisième
+  état** entre disponible et vendu que `MouvementStock` doit porter. À décider avant d'écrire les
+  modèles de vente, pas après.
+- **Non vérifié** : rien n'a été testé dans un navigateur sur le poste réel du comptoir, en
+  particulier la tenue à 1280 px avec le rail de raccourcis à 272 px.
+
 ### Châssis applicatif : sidebar + shell
 
 L'espace authentifié a maintenant un châssis persistant, directement inspiré de la sidebar réelle de
@@ -586,7 +619,11 @@ copie intégrale des tokens Totalis — seulement ce que les écrans réels de c
   Totalis (`E:\git\totalis\totalis` et `totalis-backend`, repos voisins) et vaut la peine d'être
   adapté, ce qui est un anti-pattern à éviter, et ce qui est un vrai vide à construire de zéro. À
   consulter avant d'attaquer un nouveau lot, jamais après.
+- `docs/maquettes-vente.md` — **décisions de design de l'écran de vente** (lot 3), prises avant tout
+  code : les 3 pistes proposées, pourquoi « scan d'abord » est retenue, les 7 états déroulés, et les
+  questions métier que le maquettage a fait remonter. Les maquettes elles-mêmes sont dans
+  `docs/maquettes/*.html`. À lire avant de coder le module `vente`.
 
-Mets ces quatre docs à jour en même temps que le code, pas après coup. En particulier : toute règle de
+Mets ces cinq docs à jour en même temps que le code, pas après coup. En particulier : toute règle de
 gestion décidée (ou invalidée par un pharmacien) se note dans `metier-officine.md` avant d'être codée,
 et toute décision de récupération/adaptation de code Totalis se note dans `reuse-totalis.md`.

@@ -382,6 +382,12 @@ Totalis a un modèle de retrait proche (`medicamentSuppresionExpire.js`) mais **
 
 Le cœur du produit. Tout le reste existe pour que cet écran soit rapide et juste.
 
+**Cet écran est maquetté avant d'être codé** — trois pistes proposées, la piste « scan d'abord »
+retenue et déroulée en 7 états (repos, contrôle bloquant, levée, encaissement espèces, paiement
+mixte non soldé, ventes en attente, clôture). Voir [`maquettes-vente.md`](maquettes-vente.md) : les
+décisions d'interface y sont tranchées, et les questions métier qu'elles ont fait remonter sont en
+§17 (entrées 20 à 22). Rien de ce module n'existe encore dans le code.
+
 ### 8.1 La session de caisse
 
 Une vente appartient toujours à une **session** : un poste de caisse, un opérateur, une ouverture, une
@@ -686,3 +692,17 @@ qu'un pharmacien titulaire local ne les a pas validées ou écartées.
     même si l'infrastructure de sérialisation sous-jacente (répertoire national des numéros de série)
     n'existe probablement pas encore localement. Source :
     [L'authentification des médicaments intégrée dans les bonnes pratiques de dispensation (Ordre des pharmaciens)](https://www.ordre.pharmacien.fr/les-communications/focus-sur/les-actualites/l-authentification-des-medicaments-integree-dans-les-bonnes-pratiques-de-dispensation-a-l-officine).
+
+**Écran de vente** — remontés en maquettant l'écran §8 avant de le coder (voir
+[`maquettes-vente.md`](maquettes-vente.md), piste B retenue). Les deux premiers bloquent le schéma
+de données, pas seulement l'interface.
+20. **La vente en attente réserve-t-elle le stock ?** §8.4 le *propose* (expiration automatique à
+    2 h), ce n'est pas tranché. Si oui, le stock a un **troisième état** entre disponible et vendu,
+    et `MouvementStock` doit le porter — à décider avant d'écrire les modèles de vente.
+21. **Les deux listes fermées de motifs** : motifs de levée d'un blocage ordonnance, et motifs
+    d'écart de caisse à la clôture. Celles des maquettes sont des propositions. Choix dans une
+    liste et jamais en texte libre, pour qu'un motif se relise six mois plus tard — la tolérance
+    d'écart en DJF manque aussi (entrée 10).
+22. **Qui peut lever un blocage ordonnance** : un adjoint seul, ou le titulaire pour certaines
+    classes de produits ? Les stupéfiants sortent du mécanisme — §9.3 impose un blocage dur, non
+    levable.

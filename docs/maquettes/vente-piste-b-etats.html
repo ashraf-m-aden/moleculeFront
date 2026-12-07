@@ -1,0 +1,1125 @@
+<title>Comptoir scan d'abord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+/* ============================================================
+   Piste B, tous les etats. Palette = tokens de _tokens.scss,
+   rien d'ajoute. Page mono-theme clair, comme l'app reelle :
+   tous les fonds sont peints explicitement.
+   ============================================================ */
+:root{
+  --primary:#0066cc; --primary-dark:#004d99; --primary-light:#3385d6; --primary-tint:#e6f2ff;
+  --success:#00c853; --success-dark:#00a045;
+  --warning:#ff9800; --warning-dark:#f57c00;
+  --danger:#f44336;  --danger-dark:#d32f2f;
+  --info:#00bcd4;
+  --g50:#f9fafb; --g100:#f3f4f6; --g200:#e5e7eb; --g300:#d1d5db; --g400:#9ca3af;
+  --g500:#6b7280; --g600:#4b5563; --g700:#374151; --g800:#1f2937; --g900:#111827;
+  --bg:#f0f4f8; --surface:#ffffff;
+  --sidebar:linear-gradient(165deg,#0c3a66 0%,#082747 55%,#04141f 100%);
+  --grad-primary:linear-gradient(135deg,#0066cc 0%,#004d99 100%);
+  --grad-success:linear-gradient(135deg,#00c853 0%,#00a045 100%);
+  --grad-warning:linear-gradient(135deg,#ff9800 0%,#f57c00 100%);
+  --sh-sm:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03);
+  --sh-md:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);
+  --sh-xl:0 20px 25px -5px rgba(0,0,0,.1),0 10px 10px -5px rgba(0,0,0,.04);
+  --ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --display:'Archivo','Inter',sans-serif;
+  --mono:'IBM Plex Mono','SF Mono',Monaco,'Courier New',monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--g900); font-family:var(--ui);
+  font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased}
+code{font-family:var(--mono); font-size:.9em; color:var(--g700)}
+:focus-visible{outline:3px solid rgba(0,102,204,.35); outline-offset:2px; border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+/* ---------- document ---------- */
+.wrap{max-width:1180px; margin:0 auto; padding:0 24px}
+.doc-head{background:var(--surface); border-bottom:1px solid var(--g200);
+  padding:56px 0 40px; margin-bottom:44px}
+.eyebrow{font-size:.75rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--primary); margin:0 0 14px}
+h1{font-family:var(--display); font-weight:700; font-size:clamp(2.1rem,5vw,3.1rem);
+  line-height:1.05; letter-spacing:-.025em; margin:0 0 16px; text-wrap:balance}
+.lede{font-size:1.0625rem; color:var(--g600); max-width:64ch; margin:0 0 24px}
+.lede strong{color:var(--g800); font-weight:600}
+h2{font-family:var(--display); font-weight:700; font-size:1.625rem; letter-spacing:-.02em;
+  margin:0 0 8px; text-wrap:balance}
+p{margin:0 0 14px}
+
+/* legende des raccourcis, en tete de page */
+.legend{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.legend span{display:inline-flex; align-items:center; gap:7px; padding:6px 12px 6px 8px;
+  background:var(--g50); border:1px solid var(--g200); border-radius:9999px;
+  font-size:.75rem; color:var(--g600)}
+
+/* ---------- etat ---------- */
+.etat{margin-bottom:68px}
+.etat__head{display:flex; gap:18px; align-items:flex-start; margin-bottom:20px}
+.etat__key{flex:0 0 auto; min-width:52px; height:52px; padding:0 12px; border-radius:14px;
+  background:var(--sidebar); color:#fff; font-family:var(--mono); font-weight:600;
+  font-size:.9375rem; display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--sh-md); letter-spacing:.02em}
+.etat__key--idle{background:var(--g400)}
+.etat__key--pay{background:var(--grad-success); box-shadow:0 4px 12px rgba(0,200,83,.25)}
+.etat__key--warn{background:var(--grad-warning); box-shadow:0 4px 12px rgba(255,152,0,.25)}
+.etat__key--block{background:linear-gradient(135deg,#f44336,#d32f2f); box-shadow:0 4px 12px rgba(244,67,54,.25)}
+.etat__head h2{font-size:1.375rem; margin-bottom:6px}
+.etat__head p{color:var(--g600); max-width:68ch; margin:0; font-size:.9375rem}
+.etat__after{margin-top:18px; display:grid; gap:14px;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.note{background:var(--surface); border:1px solid var(--g200); border-radius:12px; padding:15px 17px}
+.note h4{margin:0 0 6px; font-size:.6875rem; font-weight:600; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--g500)}
+.note p{margin:0; font-size:.875rem; color:var(--g700); line-height:1.5}
+.note--open{border-color:rgba(255,152,0,.4); background:#fffaf2}
+.note--open h4{color:var(--warning-dark)}
+
+/* ---------- chassis ---------- */
+.scroller{overflow-x:auto; padding-bottom:6px}
+.frame{min-width:1060px; display:flex; background:var(--bg); border:1px solid var(--g300);
+  border-radius:14px; overflow:hidden; box-shadow:var(--sh-xl); font-size:14px; position:relative}
+.rail{flex:0 0 48px; background:var(--sidebar); padding:12px 0; display:flex;
+  flex-direction:column; align-items:center; gap:12px}
+.rail__logo{width:28px; height:28px; border-radius:9px; background:rgba(255,255,255,.14);
+  color:#fff; font-family:var(--display); font-weight:700; font-size:.6875rem;
+  display:flex; align-items:center; justify-content:center}
+.rail__i{width:26px; height:26px; border-radius:8px; background:rgba(255,255,255,.07)}
+.rail__sp{flex:1}
+.body{flex:1; min-width:0; display:flex; flex-direction:column; background:var(--bg)}
+
+.sess{display:flex; align-items:center; gap:14px; padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--g200)}
+.sess__dot{width:8px; height:8px; border-radius:9999px; background:var(--success);
+  box-shadow:0 0 0 3px rgba(0,200,83,.18)}
+.sess__id{font-weight:600; font-size:.8125rem}
+.sess__meta{font-size:.75rem; color:var(--g500)}
+.sess__meta b{font-family:var(--mono); color:var(--g700); font-weight:500}
+.sess__sp{flex:1}
+.mini-btn{font-family:inherit; font-size:.75rem; font-weight:600; color:var(--g700);
+  background:var(--surface); border:2px solid var(--g200); border-radius:8px; padding:5px 10px;
+  cursor:pointer}
+.mini-btn:hover{background:var(--g50); border-color:var(--g300)}
+
+/* barre de scan */
+.scan{background:var(--sidebar); padding:18px 20px; display:flex; align-items:center; gap:16px}
+.scan__field{flex:1; background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.18);
+  border-radius:12px; padding:14px 18px; display:flex; align-items:center; gap:4px;
+  font-family:var(--mono); font-size:1.0625rem; color:#fff}
+.scan__field--idle{border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.1)}
+.scan__field--dim{opacity:.45}
+.scan__ph{color:rgba(255,255,255,.5); margin-left:14px}
+.caret{width:2px; height:20px; background:#fff; animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.scan__hint{font-size:.75rem; color:rgba(255,255,255,.65); text-align:right; line-height:1.6}
+.scan__hint b{color:#fff; font-weight:600}
+
+/* ticket + cote */
+.grid{flex:1; display:grid; grid-template-columns:1fr 272px}
+.ticket{background:var(--surface); border-right:1px solid var(--g200); display:flex;
+  flex-direction:column}
+.thead{display:grid; grid-template-columns:1fr 70px 110px 110px; gap:12px; padding:9px 20px;
+  font-size:.625rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--g500); background:var(--g50); border-bottom:1px solid var(--g200)}
+.thead span:nth-child(n+2){text-align:right}
+.ln{display:grid; grid-template-columns:1fr 70px 110px 110px; gap:12px; align-items:center;
+  padding:15px 20px; border-bottom:1px solid var(--g100)}
+.ln--new{background:var(--primary-tint); box-shadow:inset 3px 0 0 var(--primary)}
+.ln--block{background:#fff8f7; box-shadow:inset 3px 0 0 var(--danger)}
+.ln--lifted{background:rgba(0,200,83,.05); box-shadow:inset 3px 0 0 var(--success)}
+.ln__n{font-weight:600; font-size:.9375rem}
+.ln__m{font-size:.75rem; color:var(--g500); margin-top:4px; display:flex; gap:10px;
+  flex-wrap:wrap; align-items:center}
+.ln__m .lot{font-family:var(--mono)}
+.ln .num,.ln .q{text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums;
+  font-size:.9375rem}
+.ln .q{font-weight:600}
+.empty{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:10px; padding:56px 20px; text-align:center; color:var(--g500)}
+.empty strong{font-family:var(--display); font-size:1.125rem; color:var(--g700); font-weight:600}
+.empty p{margin:0; font-size:.8125rem; max-width:44ch}
+.empty .barcode{display:flex; gap:3px; align-items:flex-end; height:34px; opacity:.5}
+.empty .barcode i{display:block; width:3px; background:var(--g400); border-radius:1px}
+.status{display:flex; align-items:center; gap:10px; padding:11px 20px; background:var(--g50);
+  border-top:1px solid var(--g200); font-size:.75rem; color:var(--g600)}
+.status .sp{flex:1}
+
+.side{background:var(--surface); display:flex; flex-direction:column}
+.side__tot{padding:20px; border-bottom:1px solid var(--g200)}
+.side__tot span{font-size:.6875rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--g500)}
+.side__tot strong{display:block; font-family:var(--mono); font-size:2.25rem; font-weight:600;
+  letter-spacing:-.03em; margin-top:6px; line-height:1}
+.side__tot strong.zero{color:var(--g300)}
+.side__tot small{display:block; font-size:.75rem; color:var(--g500); margin-top:8px}
+.keys{flex:1; padding:12px; display:flex; flex-direction:column; gap:1px}
+.key{display:flex; align-items:center; gap:10px; padding:10px; border-radius:8px;
+  font-size:.8125rem; color:var(--g700); font-weight:500}
+.key--off{color:var(--g300)}
+.key--hot{background:var(--primary-tint); color:var(--primary-dark); font-weight:600}
+.key--pay{background:var(--grad-success); color:#fff; font-weight:700; margin-top:8px;
+  padding:14px 10px}
+.key--paydim{background:var(--g100); color:var(--g400); font-weight:700; margin-top:8px;
+  padding:14px 10px}
+.kbd{font-family:var(--mono); font-size:.625rem; padding:2px 6px; border-radius:5px;
+  background:var(--g100); color:var(--g600); border:1px solid var(--g200); font-weight:500}
+.key .kbd{flex:0 0 42px; text-align:center}
+.key--pay .kbd,.key--hot .kbd{background:rgba(255,255,255,.22); color:#fff; border-color:transparent}
+.key--hot .kbd{background:#fff; color:var(--primary-dark)}
+.chip{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:9999px;
+  font-size:.6875rem; font-weight:600}
+.chip--ok{background:rgba(0,200,83,.12); color:var(--success-dark)}
+.chip--warn{background:rgba(255,152,0,.14); color:var(--warning-dark)}
+.chip--bad{background:rgba(244,67,54,.12); color:var(--danger-dark)}
+.chip--info{background:var(--primary-tint); color:var(--primary-dark)}
+.chip--mute{background:var(--g100); color:var(--g600)}
+.money{font-family:var(--mono); font-variant-numeric:tabular-nums; font-weight:500}
+
+/* ---------- panneaux superposes ---------- */
+.frame--modal .body{position:relative}
+.scrim{position:absolute; inset:0; background:rgba(4,20,31,.55); z-index:2}
+.panel{position:absolute; z-index:3; background:var(--g900); color:#fff; border-radius:14px;
+  box-shadow:0 24px 48px rgba(4,20,31,.45); padding:20px 22px 22px}
+.panel--pay{right:18px; bottom:18px; width:520px}
+.panel--wait{left:50%; top:50%; transform:translate(-50%,-50%); width:620px}
+.panel--block{left:50%; top:50%; transform:translate(-50%,-50%); width:560px;
+  background:var(--surface); color:var(--g900); border-top:4px solid var(--danger)}
+.panel h5{margin:0 0 14px; font-size:.6875rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--g400); font-weight:600; display:flex; align-items:center; gap:10px}
+.panel--block h5{color:var(--danger-dark)}
+.panel h5 .sp{flex:1}
+.panel h5 .kbd{background:rgba(255,255,255,.12); color:rgba(255,255,255,.8); border-color:transparent}
+.panel--block h5 .kbd{background:var(--g100); color:var(--g600); border-color:var(--g200)}
+
+.prow{display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.06);
+  border-radius:9px; padding:10px 12px; font-size:.8125rem; margin-bottom:8px}
+.prow .sp{flex:1}
+.prow .dot{width:7px; height:7px; border-radius:9999px}
+.prow--add{background:rgba(255,255,255,.03); color:var(--g400); border:1px dashed rgba(255,255,255,.18)}
+.prow--auto{background:rgba(0,102,204,.18)}
+.pgrid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px}
+.pfld label{display:block; font-size:.625rem; font-weight:600; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--g400); margin-bottom:5px}
+.pfld .val{background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.2);
+  border-radius:9px; padding:10px 12px; font-family:var(--mono); font-size:1.0625rem;
+  font-weight:600; text-align:right}
+.pfld .val--focus{border-color:#fff}
+.pfld .val--ok{border-color:rgba(0,200,83,.6); color:#6ee7a0; background:rgba(0,200,83,.12)}
+.rest{display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+  padding:13px 16px; border-radius:10px; margin-top:4px}
+.rest span{font-size:.75rem; color:rgba(255,255,255,.75)}
+.rest strong{font-family:var(--mono); font-size:1.5rem; font-weight:600}
+.rest--ok{background:rgba(0,200,83,.14); border:1px solid rgba(0,200,83,.35)}
+.rest--ok strong{color:#6ee7a0}
+.rest--due{background:rgba(255,152,0,.16); border:1px solid rgba(255,152,0,.45)}
+.rest--due strong{color:#ffc166}
+.pfoot{display:flex; align-items:center; gap:10px; margin-top:16px}
+.pfoot .sp{flex:1}
+.pfoot small{font-size:.75rem; color:var(--g400)}
+.pbtn{border:none; border-radius:10px; font-family:inherit; font-weight:700; font-size:.875rem;
+  padding:12px 18px; cursor:pointer; display:inline-flex; align-items:center; gap:10px}
+.pbtn--go{background:var(--grad-success); color:#fff; box-shadow:0 4px 12px rgba(0,200,83,.3)}
+.pbtn--go:hover{filter:brightness(1.05)}
+.pbtn--off{background:rgba(255,255,255,.08); color:var(--g400); cursor:not-allowed}
+.pbtn--ghost{background:rgba(255,255,255,.08); color:#fff}
+.pbtn--danger{background:linear-gradient(135deg,#f44336,#d32f2f); color:#fff;
+  box-shadow:0 4px 12px rgba(244,67,54,.3)}
+.pbtn--grey{background:var(--surface); color:var(--g700); border:2px solid var(--g200)}
+
+/* panneau blocage, sur fond clair */
+.panel--block p{font-size:.875rem; color:var(--g600); margin:0 0 14px}
+.panel--block p b{color:var(--g900)}
+.bfld{margin-bottom:12px}
+.bfld label{display:block; font-size:.625rem; font-weight:600; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--g500); margin-bottom:5px}
+.bfld .sel{border:2px solid var(--g200); border-radius:9px; padding:10px 12px; font-size:.875rem;
+  background:var(--surface); display:flex; align-items:center; justify-content:space-between;
+  gap:10px; color:var(--g900)}
+.bfld .sel--focus{border-color:var(--primary)}
+.bfld .sel i{font-style:normal; color:var(--g400)}
+.bfld .hint{font-size:.75rem; color:var(--g500); margin-top:5px}
+.who{display:flex; align-items:center; gap:10px; background:var(--g50); border:1px solid var(--g200);
+  border-radius:9px; padding:10px 12px; font-size:.8125rem; color:var(--g700)}
+.who b{color:var(--g900)}
+.av{width:28px; height:28px; border-radius:9999px; background:var(--grad-primary); color:#fff;
+  font-size:.6875rem; font-weight:700; display:flex; align-items:center; justify-content:center}
+
+/* panneau ventes en attente */
+.wrow{display:grid; grid-template-columns:1fr auto auto; gap:12px; align-items:center;
+  background:rgba(255,255,255,.06); border-radius:9px; padding:12px 14px; margin-bottom:8px}
+.wrow--on{background:rgba(0,102,204,.2); box-shadow:inset 3px 0 0 var(--primary-light)}
+.wrow__n{font-size:.875rem; font-weight:600}
+.wrow__m{font-size:.75rem; color:var(--g400); margin-top:3px; display:flex; gap:10px; flex-wrap:wrap}
+.wrow__m .money{color:rgba(255,255,255,.8)}
+.wtime{font-family:var(--mono); font-size:.75rem; color:#ffc166; text-align:right}
+.wtime small{display:block; color:var(--g400); font-size:.6875rem}
+
+/* ---------- cloture de session ---------- */
+.clot{flex:1; padding:18px 20px; display:grid; grid-template-columns:1fr 300px; gap:18px;
+  align-items:start; background:var(--bg)}
+.card{background:var(--surface); border:1px solid var(--g200); border-radius:12px; overflow:hidden}
+.card__h{padding:12px 16px; border-bottom:1px solid var(--g200); display:flex; align-items:center; gap:10px}
+.card__h h5{margin:0; font-size:.75rem; font-weight:600; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--g500)}
+.card__h .sp{flex:1}
+.ctab{width:100%; border-collapse:collapse; font-size:.875rem}
+.ctab th,.ctab td{padding:11px 16px; border-bottom:1px solid var(--g100); text-align:right}
+.ctab th:first-child,.ctab td:first-child{text-align:left}
+.ctab thead th{font-size:.625rem; letter-spacing:.09em; text-transform:uppercase; color:var(--g500);
+  background:var(--g50); border-bottom:1px solid var(--g200)}
+.ctab td{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.ctab td:first-child{font-family:var(--ui); font-weight:600; color:var(--g800)}
+.ctab .cnt{color:var(--g900)}
+.ctab .ecart-ok{color:var(--success-dark); font-weight:600}
+.ctab .ecart-bad{color:var(--danger-dark); font-weight:600}
+.ctab tr.tp td{color:var(--g400)}
+.ctab tfoot td{background:var(--g50); font-weight:700; border-bottom:none}
+.ctab tfoot td:first-child{font-family:var(--ui)}
+.just{padding:14px 16px; border-top:1px solid var(--g200); background:#fff8f7}
+.just h6{margin:0 0 8px; font-size:.75rem; font-weight:700; color:var(--danger-dark)}
+.just .sel{border:2px solid rgba(244,67,54,.4); border-radius:9px; padding:10px 12px;
+  font-size:.875rem; background:var(--surface); display:flex; align-items:center;
+  justify-content:space-between; gap:10px}
+.just .sel i{font-style:normal; color:var(--g400)}
+.just p{margin:8px 0 0; font-size:.75rem; color:var(--g600)}
+.rec{display:flex; flex-direction:column; gap:12px}
+.rec__box{background:var(--surface); border:1px solid var(--g200); border-radius:12px; padding:16px}
+.rec__box dl{margin:0; display:grid; grid-template-columns:1fr auto; gap:7px 10px; font-size:.8125rem}
+.rec__box dt{color:var(--g500)}
+.rec__box dd{margin:0; text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums;
+  color:var(--g900)}
+.rec__box h6{margin:0 0 10px; font-size:.6875rem; font-weight:600; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--g500)}
+.btn-close{border:none; border-radius:10px; background:var(--grad-primary); color:#fff;
+  font-family:inherit; font-weight:700; font-size:.9375rem; padding:14px; cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,102,204,.2)}
+.btn-close:hover{filter:brightness(1.05)}
+
+/* ---------- recap final ---------- */
+.todo{background:var(--surface); border:1px solid var(--g200); border-left:4px solid var(--warning);
+  border-radius:14px; padding:26px 28px; box-shadow:var(--sh-sm); margin-bottom:64px}
+.todo h2{font-size:1.25rem; margin-bottom:10px}
+.todo ol{margin:0; padding-left:22px; color:var(--g600); font-size:.9375rem}
+.todo li{margin-bottom:10px}
+.todo li:last-child{margin-bottom:0}
+.todo b{color:var(--g900); font-weight:600}
+
+@media (max-width:640px){
+  .doc-head{padding:36px 0 28px}
+  .etat__head{flex-direction:column; gap:12px}
+  .todo{padding:20px}
+}
+</style>
+
+<header class="doc-head">
+  <div class="wrap">
+    <p class="eyebrow">Molecule+ &middot; lot 3 &middot; piste B retenue</p>
+    <h1>Comptoir scan d'abord</h1>
+    <p class="lede">
+      La piste B, déroulée état par état : du comptoir vide à la clôture de session. Même palette,
+      même châssis — ce qui s'ajoute ici, ce sont les <strong>moments que la première maquette ne
+      montrait pas</strong> : la levée d'un blocage ordonnance, le rendu espèces, un reste à payer
+      qui n'est pas encore à zéro, les paniers mis de côté, et le comptage de fin de journée.
+      Rien n'est encore codé dans <code>src/</code>.
+    </p>
+    <div class="legend">
+      <span><span class="kbd">&crarr;</span> ajoute la ligne scannée</span>
+      <span><span class="kbd">F2</span> client</span>
+      <span><span class="kbd">F4</span> remise</span>
+      <span><span class="kbd">F7</span> ordonnance</span>
+      <span><span class="kbd">F8</span> attente</span>
+      <span><span class="kbd">F9</span> lever un blocage</span>
+      <span><span class="kbd">F12</span> encaisser</span>
+      <span><span class="kbd">Échap</span> abandonner</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ 1. REPOS ============ -->
+  <section class="etat">
+    <div class="etat__head">
+      <div class="etat__key etat__key--idle">1</div>
+      <div>
+        <h2>Comptoir au repos</h2>
+        <p>
+          Entre deux clients. Le champ de scan a le focus et le garde : c'est l'état par défaut de
+          l'écran, pas un état vide à remplir. Le total est à zéro en gris clair plutôt qu'absent,
+          pour que la place qu'il occupe ne bouge pas quand la première ligne arrive.
+        </p>
+      </div>
+    </div>
+    <div class="scroller">
+      <div class="frame">
+        <div class="rail">
+          <div class="rail__logo">M+</div><div class="rail__sp"></div><div class="rail__i"></div>
+        </div>
+        <div class="body">
+          <div class="sess">
+            <span class="sess__dot"></span>
+            <span class="sess__id">Session 14 &middot; Caisse 2</span>
+            <span class="sess__meta">Fatouma A. &middot; ouverte <b>08:02</b> &middot; fond <b>20 000 DJF</b></span>
+            <span class="sess__sp"></span>
+            <span class="chip chip--mute">3 ventes en attente</span>
+            <button class="mini-btn" type="button">Clôturer</button>
+          </div>
+          <div class="scan">
+            <div class="scan__field scan__field--idle">
+              <span class="caret"></span>
+              <span class="scan__ph">Scannez un produit, ou tapez un nom / une DCI</span>
+            </div>
+            <div class="scan__hint">
+              Prochain ticket <b>00412</b><br>
+              <b>F8</b> reprendre une vente en attente
+            </div>
+          </div>
+          <div class="grid">
+            <section class="ticket">
+              <div class="empty">
+                <span class="barcode">
+                  <i style="height:26px"></i><i style="height:34px"></i><i style="height:18px"></i>
+                  <i style="height:34px"></i><i style="height:22px"></i><i style="height:34px"></i>
+                  <i style="height:14px"></i><i style="height:30px"></i><i style="height:34px"></i>
+                </span>
+                <strong>Aucune ligne</strong>
+                <p>Le premier scan ouvre le ticket 00412. Le lot est choisi automatiquement en
+                  FEFO, rien à sélectionner.</p>
+              </div>
+              <div class="status">
+                <span class="chip chip--ok">Session ouverte</span>
+                Dernière vente il y a 4 min &middot; ticket 00411 &middot; <span class="money">1 150 DJF</span>
+                <span class="sp"></span>
+                <span class="chip chip--warn">2 lots à J-30 en rayon</span>
+              </div>
+            </section>
+            <aside class="side">
+              <div class="side__tot">
+                <span>À payer</span>
+                <strong class="zero">0</strong>
+                <small>DJF &middot; ticket vide</small>
+              </div>
+              <div class="keys">
+                <div class="key key--off"><span class="kbd">F2</span> Identifier le client</div>
+                <div class="key key--off"><span class="kbd">F4</span> Remise</div>
+                <div class="key key--off"><span class="kbd">F7</span> Ordonnance</div>
+                <div class="key key--hot"><span class="kbd">F8</span> Ventes en attente · 3</div>
+                <div class="key key--off"><span class="kbd">F9</span> Lever un blocage</div>
+                <div class="key key--off"><span class="kbd">Échap</span> Abandonner</div>
+                <div class="key key--paydim"><span class="kbd">F12</span> Encaisser</div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="etat__after">
+      <div class="note">
+        <h4>Décision de design</h4>
+        <p>Les touches sans objet sont grisées, pas masquées : la liste de raccourcis garde la même
+          hauteur et la même ordre d'un état à l'autre, donc la mémoire musculaire tient.</p>
+      </div>
+      <div class="note">
+        <h4>Ce que la barre d'état apporte</h4>
+        <p>Deux informations que l'opérateur n'a nulle part ailleurs : la dernière vente (pour
+          répondre à « vous m'avez rendu combien ? ») et les lots qui approchent la péremption.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. VENTE EN COURS ============ -->
+  <section class="etat">
+    <div class="etat__head">
+      <div class="etat__key">2</div>
+      <div>
+        <h2>Vente en cours, un contrôle bloquant</h2>
+        <p>
+          Trois lignes scannées. L'amoxicilline est à ordonnance obligatoire et aucune ordonnance
+          n'est saisie : la ligne est barrée de rouge, le total la compte quand même, mais
+          <span class="kbd">F12</span> est éteint. Tant que le contrôle n'est pas levé ou
+          l'ordonnance saisie, on ne peut pas encaisser.
+        </p>
+      </div>
+    </div>
+    <div class="scroller">
+      <div class="frame">
+        <div class="rail">
+          <div class="rail__logo">M+</div><div class="rail__sp"></div><div class="rail__i"></div>
+        </div>
+        <div class="body">
+          <div class="sess">
+            <span class="sess__dot"></span>
+            <span class="sess__id">Session 14 &middot; Caisse 2</span>
+            <span class="sess__meta">Fatouma A. &middot; <b>12:18</b></span>
+            <span class="sess__sp"></span>
+            <span class="sess__meta">Client <b>Comptant</b> &middot; ticket <b>00412</b></span>
+          </div>
+          <div class="scan">
+            <div class="scan__field">
+              <span>3401579</span><span class="caret"></span>
+              <span class="scan__ph">code-barres, nom commercial ou DCI</span>
+            </div>
+            <div class="scan__hint">
+              <b>&crarr;</b> ajoute au ticket<br>
+              <b>F9</b> lever le blocage &middot; <b>F7</b> saisir l'ordonnance
+            </div>
+          </div>
+          <div class="grid">
+            <section class="ticket">
+              <div class="thead">
+                <span>Produit &middot; lot affecté en FEFO</span><span>Qté</span><span>P.U.</span><span>Total</span>
+              </div>
+              <div class="ln ln--new">
+                <div>
+                  <div class="ln__n">Doliprane 500 mg &middot; cp B/16</div>
+                  <div class="ln__m">
+                    <span class="lot">LOT A2413 &middot; exp. 08/2026</span><span>Rayon A3</span>
+                    <span class="chip chip--ok">42 restants</span>
+                  </div>
+                </div>
+                <span class="q">2</span><span class="num">450</span><span class="num">900</span>
+              </div>
+              <div class="ln ln--block">
+                <div>
+                  <div class="ln__n">Amoxicilline 500 mg &middot; gél B/12</div>
+                  <div class="ln__m">
+                    <span class="lot">LOT C1902 &middot; exp. 02/2027</span>
+                    <span class="chip chip--bad">Ordonnance obligatoire &middot; F9 pour lever</span>
+                  </div>
+                </div>
+                <span class="q">1</span><span class="num">1 250</span><span class="num">1 250</span>
+              </div>
+              <div class="ln">
+                <div>
+                  <div class="ln__n">Sérum physiologique &middot; 5 ml &times;20</div>
+                  <div class="ln__m"><span class="lot">LOT B0771 &middot; exp. 11/2027</span><span>Rayon C1</span></div>
+                </div>
+                <span class="q">1</span><span class="num">700</span><span class="num">700</span>
+              </div>
+              <div class="status">
+                <span class="chip chip--info">FEFO</span>
+                Lot A2413 affecté automatiquement — le plus proche de la péremption.
+                <span class="sp"></span>
+                <span class="chip chip--bad">1 contrôle bloquant</span>
+              </div>
+            </section>
+            <aside class="side">
+              <div class="side__tot">
+                <span>À payer</span><strong>2 850</strong>
+                <small>DJF &middot; 3 lignes &middot; 4 articles</small>
+              </div>
+              <div class="keys">
+                <div class="key"><span class="kbd">F2</span> Identifier le client</div>
+                <div class="key"><span class="kbd">F4</span> Remise</div>
+                <div class="key"><span class="kbd">F7</span> Ordonnance</div>
+                <div class="key"><span class="kbd">F8</span> Mettre en attente</div>
+                <div class="key key--hot"><span class="kbd">F9</span> Lever un blocage</div>
+                <div class="key"><span class="kbd">Échap</span> Abandonner</div>
+                <div class="key key--paydim"><span class="kbd">F12</span> Encaisser — bloqué</div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="etat__after">
+      <div class="note">
+        <h4>Décision de design</h4>
+        <p>Le blocage n'enlève pas la ligne du ticket et ne vide pas le total : l'opérateur doit
+          pouvoir annoncer le montant au client pendant qu'il appelle le pharmacien.</p>
+      </div>
+      <div class="note">
+        <h4>Pourquoi F12 éteint plutôt qu'absent</h4>
+        <p>Un bouton qui disparaît fait croire à un bug. Grisé et libellé « bloqué », il dit à la
+          fois que le geste existe et pourquoi il ne marche pas maintenant.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. F9 LEVEE DE BLOCAGE ============ -->
+  <section class="etat">
+    <div class="etat__head">
+      <div class="etat__key etat__key--block">F9</div>
+      <div>
+        <h2>Lever le blocage ordonnance</h2>
+        <p>
+          Seul un pharmacien peut lever, et le motif est tracé (§8.2). Le motif se
+          <strong>choisit dans une liste</strong>, jamais en texte libre — même principe que la
+          correction d'import de réception : du texte libre ne se relit pas six mois plus tard
+          quand l'inspection demande pourquoi cette boîte est sortie sans ordonnance.
+        </p>
+      </div>
+    </div>
+    <div class="scroller">
+      <div class="frame frame--modal">
+        <div class="rail">
+          <div class="rail__logo">M+</div><div class="rail__sp"></div><div class="rail__i"></div>
+        </div>
+        <div class="body">
+          <div class="sess">
+            <span class="sess__dot"></span>
+            <span class="sess__id">Session 14 &middot; Caisse 2</span>
+            <span class="sess__meta">Fatouma A. &middot; <b>12:19</b></span>
+            <span class="sess__sp"></span>
+            <span class="sess__meta">ticket <b>00412</b></span>
+          </div>
+          <div class="scan">
+            <div class="scan__field scan__field--dim">
+              <span class="scan__ph" style="margin-left:0">saisie suspendue</span>
+            </div>
+            <div class="scan__hint" style="opacity:.5">le scan reprend après la décision</div>
+          </div>
+          <div class="grid">
+            <section class="ticket">
+              <div class="thead">
+                <span>Produit &middot; lot affecté en FEFO</span><span>Qté</span><span>P.U.</span><span>Total</span>
+              </div>
+              <div class="ln ln--block">
+                <div>
+                  <div class="ln__n">Amoxicilline 500 mg &middot; gél B/12</div>
+                  <div class="ln__m"><span class="lot">LOT C1902 &middot; exp. 02/2027</span></div>
+                </div>
+                <span class="q">1</span><span class="num">1 250</span><span class="num">1 250</span>
+              </div>
+              <div class="ln">
+                <div>
+                  <div class="ln__n">Doliprane 500 mg &middot; cp B/16</div>
+                  <div class="ln__m"><span class="lot">LOT A2413 &middot; exp. 08/2026</span></div>
+                </div>
+                <span class="q">2</span><span class="num">450</span><span class="num">900</span>
+              </div>
+            </section>
+            <aside class="side">
+              <div class="side__tot"><span>À payer</span><strong>2 850</strong><small>DJF</small></div>
+            </aside>
+          </div>
+          <div class="scrim"></div>
+          <div class="panel panel--block">
+            <h5>Levée de contrôle &middot; ordonnance<span class="sp"></span><span class="kbd">Échap</span></h5>
+            <p>
+              <b>Amoxicilline 500 mg &middot; gél B/12</b> est à ordonnance obligatoire et aucune
+              ordonnance n'est rattachée au ticket 00412.
+            </p>
+            <div class="bfld">
+              <label>Pharmacien qui lève</label>
+              <div class="who">
+                <span class="av">HA</span>
+                <span>Hassan A. — <b>Pharmacien adjoint</b></span>
+                <span style="flex:1"></span>
+                <span class="chip chip--ok">connecté</span>
+              </div>
+              <p class="hint">Un caissier seul ne voit pas ce panneau : F9 lui demande d'abord
+                l'identification d'un pharmacien.</p>
+            </div>
+            <div class="bfld">
+              <label>Motif tracé</label>
+              <div class="sel sel--focus">
+                <span>Renouvellement d'un traitement chronique connu</span><i>&#9662;</i>
+              </div>
+              <p class="hint">Liste fermée : renouvellement chronique connu &middot; ordonnance
+                présentée mais non saisie &middot; urgence &middot; accord prescripteur par
+                téléphone. <em>Liste à valider avec un pharmacien.</em></p>
+            </div>
+            <div class="bfld">
+              <label>Précision (facultatif)</label>
+              <div class="sel" style="color:var(--g400)">Patient suivi depuis 2024, même posologie</div>
+            </div>
+            <div class="pfoot">
+              <small style="color:var(--g500)">Journalisé dans <code>AuditLog</code> : qui, quand,
+                quel produit, quel motif.</small>
+              <span class="sp"></span>
+              <button class="pbtn pbtn--grey" type="button">Annuler</button>
+              <button class="pbtn pbtn--danger" type="button">Lever et continuer <span class="kbd" style="background:rgba(255,255,255,.22);color:#fff;border-color:transparent">&crarr;</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="etat__after">
+      <div class="note">
+        <h4>Après la levée</h4>
+        <p>La ligne passe du rouge au vert avec un badge « levé par Hassan A. » visible jusqu'à
+          l'encaissement, et F12 se rallume.</p>
+      </div>
+      <div class="note note--open">
+        <h4>À confirmer avec le métier</h4>
+        <p>La liste exacte des motifs, et si un adjoint peut lever seul ou s'il faut le titulaire
+          pour certaines classes (les stupéfiants, eux, ne se lèvent pas — blocage dur, §9.3).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. F12 ESPECES ============ -->
+  <section class="etat">
+    <div class="etat__head">
+      <div class="etat__key etat__key--pay">F12</div>
+      <div>
+        <h2>Encaissement espèces, avec le rendu</h2>
+        <p>
+          Le cas le plus fréquent doit être le plus court : le panneau s'ouvre sur
+          <strong>Espèces</strong> déjà sélectionné, le curseur dans « Reçu », et le rendu se
+          calcule en direct. Un montant tapé puis <span class="kbd">&crarr;</span>, c'est tout —
+          deux frappes pour la vente moyenne.
+        </p>
+      </div>
+    </div>
+    <div class="scroller">
+      <div class="frame frame--modal">
+        <div class="rail">
+          <div class="rail__logo">M+</div><div class="rail__sp"></div><div class="rail__i"></div>
+        </div>
+        <div class="body">
+          <div class="sess">
+            <span class="sess__dot"></span>
+            <span class="sess__id">Session 14 &middot; Caisse 2</span>
+            <span class="sess__meta">Fatouma A. &middot; <b>12:21</b></span>
+            <span class="sess__sp"></span>
+            <span class="sess__meta">ticket <b>00412</b></span>
+          </div>
+          <div class="scan">
+            <div class="scan__field scan__field--dim">
+              <span class="scan__ph" style="margin-left:0">saisie suspendue</span>
+            </div>
+            <div class="scan__hint" style="opacity:.5">encaissement en cours</div>
+          </div>
+          <div class="grid">
+            <section class="ticket">
+              <div class="thead">
+                <span>Produit &middot; lot</span><span>Qté</span><span>P.U.</span><span>Total</span>
+              </div>
+              <div class="ln ln--lifted">
+                <div>
+                  <div class="ln__n">Amoxicilline 500 mg &middot; gél B/12</div>
+                  <div class="ln__m">
+                    <span class="lot">LOT C1902</span>
+                    <span class="chip chip--ok">contrôle levé par Hassan A.</span>
+                  </div>
+                </div>
+                <span class="q">1</span><span class="num">1 250</span><span class="num">1 250</span>
+              </div>
+              <div class="ln">
+                <div>
+                  <div class="ln__n">Doliprane 500 mg &middot; cp B/16</div>
+                  <div class="ln__m"><span class="lot">LOT A2413</span></div>
+                </div>
+                <span class="q">2</span><span class="num">450</span><span class="num">900</span>
+              </div>
+              <div class="ln">
+                <div>
+                  <div class="ln__n">Sérum physiologique &middot; 5 ml &times;20</div>
+                  <div class="ln__m"><span class="lot">LOT B0771</span></div>
+                </div>
+                <span class="q">1</span><span class="num">700</span><span class="num">700</span>
+              </div>
+            </section>
+            <aside class="side">
+              <div class="side__tot"><span>À payer</span><strong>2 850</strong><small>DJF</small></div>
+            </aside>
+          </div>
+          <div class="scrim"></div>
+          <div class="panel panel--pay">
+            <h5>Encaissement &middot; ticket 00412<span class="sp"></span><span class="kbd">Échap</span> annuler</h5>
+            <div class="prow">
+              <span class="dot" style="background:#00c853"></span>
+              <b style="font-weight:600">Espèces</b>
+              <span style="color:var(--g400); font-size:.75rem">1 &rarr; 6 pour changer de moyen</span>
+              <span class="sp"></span><span class="money">2 850 DJF</span>
+            </div>
+            <div class="pgrid">
+              <div class="pfld"><label>Reçu du client</label><div class="val val--focus">3 000</div></div>
+              <div class="pfld"><label>À rendre</label><div class="val val--ok">150</div></div>
+            </div>
+            <div class="rest rest--ok" style="margin-top:14px">
+              <span>Reste à payer</span><strong>0 DJF</strong>
+            </div>
+            <div class="pfoot">
+              <small>Le ticket s'imprime à la validation &middot; n° séquentiel inaltérable.</small>
+              <span class="sp"></span>
+              <button class="pbtn pbtn--go" type="button">
+                Valider <span class="kbd" style="background:rgba(255,255,255,.22);color:#fff;border-color:transparent">&crarr;</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="etat__after">
+      <div class="note">
+        <h4>Décision de design</h4>
+        <p>Le ticket reste lisible derrière le panneau, assombri : si le client change d'avis sur
+          une ligne, l'opérateur voit encore laquelle sans fermer l'encaissement.</p>
+      </div>
+      <div class="note">
+        <h4>Rendu bien visible</h4>
+        <p>Le rendu est le seul champ en vert de l'écran. C'est le chiffre qu'on annonce à voix
+          haute et le seul qu'on risque de se tromper en sortant la monnaie.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. F12 MIXTE ============ -->
+  <section class="etat">
+    <div class="etat__head">
+      <div class="etat__key etat__key--warn">F12</div>
+      <div>
+        <h2>Paiement mixte, reste à payer non soldé</h2>
+        <p>
+          Même panneau, cliente assurée : la part assurance arrive <strong>calculée et non
+          modifiable</strong>, le reste se répartit ligne par ligne. Ici 400 DJF en espèces ont été
+          saisis sur les 980 dus par la cliente — le reste passe en ambre et la validation est
+          éteinte. C'est l'état
+          qu'il faut montrer, pas le total tombé pile.
+        </p>
+      </div>
+    </div>
+    <div class="scroller">
+      <div class="frame frame--modal">
+        <div class="rail">
+          <div class="rail__logo">M+</div><div class="rail__sp"></div><div class="rail__i"></div>
+        </div>
+        <div class="body">
+          <div class="sess">
+            <span class="sess__dot"></span>
+            <span class="sess__id">Session 14 &middot; Caisse 2</span>
+            <span class="sess__meta">Fatouma A. &middot; <b>12:34</b></span>
+            <span class="sess__sp"></span>
+            <span class="sess__meta">Client <b>Hodan M.</b> &middot; ticket <b>00413</b></span>
+          </div>
+          <div class="scan">
+            <div class="scan__field scan__field--dim">
+              <span class="scan__ph" style="margin-left:0">saisie suspendue</span>
+            </div>
+            <div class="scan__hint" style="opacity:.5">encaissement en cours</div>
+          </div>
+          <div class="grid">
+            <section class="ticket">
+              <div class="thead">
+                <span>Produit &middot; lot</span><span>Qté</span><span>P.U.</span><span>Total</span>
+              </div>
+              <div class="ln">
+                <div>
+                  <div class="ln__n">Metformine 850 mg &middot; cp B/30</div>
+                  <div class="ln__m">
+                    <span class="lot">LOT D3310</span>
+                    <span class="chip chip--info">ordonnance 2026-1187 rattachée</span>
+                  </div>
+                </div>
+                <span class="q">2</span><span class="num">1 100</span><span class="num">2 200</span>
+              </div>
+              <div class="ln">
+                <div>
+                  <div class="ln__n">Vitamine C 500 mg &middot; cp eff. B/20</div>
+                  <div class="ln__m"><span class="lot">LOT E0045</span></div>
+                </div>
+                <span class="q">1</span><span class="num">540</span><span class="num">540</span>
+              </div>
+              <div class="status">
+                <span class="chip chip--info">Tiers payant</span>
+                Assurance &middot; part 80 % sur les lignes remboursables.
+                <span class="sp"></span>
+                <span class="chip chip--mute">Vitamine C non remboursable</span>
+              </div>
+            </section>
+            <aside class="side">
+              <div class="side__tot"><span>À payer</span><strong>2 740</strong>
+                <small>DJF &middot; dont 2 200 remboursables</small></div>
+            </aside>
+          </div>
+          <div class="scrim"></div>
+          <div class="panel panel--pay">
+            <h5>Encaissement &middot; ticket 00413<span class="sp"></span>3 moyens possibles</h5>
+            <div class="prow prow--auto">
+              <span class="dot" style="background:#0066cc"></span>
+              <b style="font-weight:600">Assurance</b>
+              <span style="color:rgba(255,255,255,.6); font-size:.75rem">80 % de 2 200 &middot; calculé</span>
+              <span class="sp"></span><span class="money">1 760 DJF</span>
+            </div>
+            <div class="prow">
+              <span class="dot" style="background:#00c853"></span>Espèces
+              <span class="sp"></span><span class="money">400 DJF</span>
+              <span class="kbd" style="background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);border-color:transparent">suppr.</span>
+            </div>
+            <div class="prow prow--add">+ Ajouter un moyen &middot; mobile money, carte, crédit client, chèque</div>
+            <div class="rest rest--due">
+              <span>Reste à payer</span><strong>580 DJF</strong>
+            </div>
+            <div class="pfoot">
+              <small>La validation reste éteinte tant que le reste n'est pas à zéro.</small>
+              <span class="sp"></span>
+              <button class="pbtn pbtn--off" type="button" aria-disabled="true">Valider</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="etat__after">
+      <div class="note">
+        <h4>Décision de design</h4>
+        <p>La part assurance est une <b>ligne de paiement</b>, pas une remise sur le ticket : le
+          client doit voir ce que son assurance a payé, et la facturation au tiers doit retrouver
+          ce montant tel quel.</p>
+      </div>
+      <div class="note">
+        <h4>Le reste à payer est l'indicateur</h4>
+        <p>Un seul chiffre pilote le panneau. Il est ambre quand il reste dû, vert à zéro, et il
+          deviendrait rouge s'il passait négatif (trop-perçu) — ce qui ne doit pas arriver.</p>
+      </div>
+      <div class="note note--open">
+        <h4>À confirmer</h4>
+        <p>Les services de mobile money à intégrer réellement (§8.3), et si le reliquat client
+          peut partir en crédit compte sans accord du titulaire.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. F8 VENTES EN ATTENTE ============ -->
+  <section class="etat">
+    <div class="etat__head">
+      <div class="etat__key">F8</div>
+      <div>
+        <h2>Ventes mises de côté</h2>
+        <p>
+          Le client part chercher de l'argent, le panier attend (§8.4). Chaque panier affiche le
+          temps qu'il lui reste : la proposition du document est une réservation de stock avec
+          expiration à 2 h, et le compte à rebours la rend <strong>visible plutôt que
+          silencieuse</strong> — un panier oublié immobilise du stock, autant qu'on le voie.
+        </p>
+      </div>
+    </div>
+    <div class="scroller">
+      <div class="frame frame--modal">
+        <div class="rail">
+          <div class="rail__logo">M+</div><div class="rail__sp"></div><div class="rail__i"></div>
+        </div>
+        <div class="body">
+          <div class="sess">
+            <span class="sess__dot"></span>
+            <span class="sess__id">Session 14 &middot; Caisse 2</span>
+            <span class="sess__meta">Fatouma A. &middot; <b>12:40</b></span>
+            <span class="sess__sp"></span>
+            <span class="chip chip--mute">3 ventes en attente</span>
+          </div>
+          <div class="scan">
+            <div class="scan__field scan__field--dim">
+              <span class="scan__ph" style="margin-left:0">saisie suspendue</span>
+            </div>
+            <div class="scan__hint" style="opacity:.5">reprise d'une vente</div>
+          </div>
+          <div class="grid">
+            <section class="ticket">
+              <div class="empty">
+                <strong>Ticket vide</strong>
+                <p>Reprendre un panier le charge ici et libère sa réservation de stock.</p>
+              </div>
+            </section>
+            <aside class="side">
+              <div class="side__tot"><span>À payer</span><strong class="zero">0</strong><small>DJF</small></div>
+            </aside>
+          </div>
+          <div class="scrim"></div>
+          <div class="panel panel--wait">
+            <h5>Ventes en attente<span class="sp"></span><span class="kbd">&uarr;&darr;</span> choisir &middot; <span class="kbd">&crarr;</span> reprendre</h5>
+            <div class="wrow wrow--on">
+              <div>
+                <div class="wrow__n">Hodan M. <span class="chip chip--info">assurance</span></div>
+                <div class="wrow__m">
+                  <span class="money">1 600 DJF</span><span>3 articles</span>
+                  <span>mis de côté à 11:42 par Fatouma A.</span>
+                </div>
+              </div>
+              <div class="wtime">1 h 02<small>avant libération</small></div>
+              <button class="pbtn pbtn--ghost" type="button">Reprendre</button>
+            </div>
+            <div class="wrow">
+              <div>
+                <div class="wrow__n">Comptant</div>
+                <div class="wrow__m">
+                  <span class="money">450 DJF</span><span>1 article</span>
+                  <span>mis de côté à 12:05 par Idriss B.</span>
+                </div>
+              </div>
+              <div class="wtime">1 h 25<small>avant libération</small></div>
+              <button class="pbtn pbtn--ghost" type="button">Reprendre</button>
+            </div>
+            <div class="wrow">
+              <div>
+                <div class="wrow__n">Saïd O. <span class="chip chip--warn">expire bientôt</span></div>
+                <div class="wrow__m">
+                  <span class="money">4 200 DJF</span><span>6 articles &middot; dont 1 lot à J-30</span>
+                  <span>mis de côté à 10:55 par Fatouma A.</span>
+                </div>
+              </div>
+              <div class="wtime">0 h 15<small>avant libération</small></div>
+              <button class="pbtn pbtn--ghost" type="button">Reprendre</button>
+            </div>
+            <div class="pfoot">
+              <small>À l'expiration, le stock est relâché et le panier passe en « abandonné »,
+                tracé — il n'est jamais supprimé en silence.</small>
+              <span class="sp"></span>
+              <button class="pbtn pbtn--ghost" type="button">Libérer maintenant</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="etat__after">
+      <div class="note">
+        <h4>Décision de design</h4>
+        <p>Le compte à rebours est affiché en heures et minutes, pas en heure d'expiration : « 15
+          min » se décide plus vite que « expire à 12:55 ».</p>
+      </div>
+      <div class="note note--open">
+        <h4>À confirmer — bloquant pour le modèle</h4>
+        <p>La réservation de stock n'est qu'une <b>proposition</b> de §8.4. Si elle est retenue,
+          elle crée un troisième état de stock entre disponible et vendu, et le journal de
+          mouvements doit le porter. À trancher avant d'écrire le schéma, pas après.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. CLOTURE ============ -->
+  <section class="etat">
+    <div class="etat__head">
+      <div class="etat__key etat__key--idle">7</div>
+      <div>
+        <h2>Clôture de session</h2>
+        <p>
+          Fin de journée : comptage physique <strong>par moyen de paiement</strong>, comparaison au
+          théorique, écart imputé à un opérateur précis (§8.1). L'écart espèces dépasse la
+          tolérance, donc la justification devient obligatoire et la clôture attend.
+        </p>
+      </div>
+    </div>
+    <div class="scroller">
+      <div class="frame">
+        <div class="rail">
+          <div class="rail__logo">M+</div><div class="rail__sp"></div><div class="rail__i"></div>
+        </div>
+        <div class="body">
+          <div class="sess">
+            <span class="sess__dot" style="background:var(--warning); box-shadow:0 0 0 3px rgba(255,152,0,.2)"></span>
+            <span class="sess__id">Clôture &middot; session 14 &middot; Caisse 2</span>
+            <span class="sess__meta">Fatouma A. &middot; ouverte <b>08:02</b> &middot; 47 ventes</span>
+            <span class="sess__sp"></span>
+            <button class="mini-btn" type="button">Reprendre la vente</button>
+          </div>
+          <div class="clot">
+            <div class="card">
+              <div class="card__h">
+                <h5>Comptage par moyen de paiement</h5><span class="sp"></span>
+                <span class="chip chip--warn">1 écart à justifier</span>
+              </div>
+              <table class="ctab">
+                <thead>
+                  <tr><th>Moyen</th><th>Théorique</th><th>Compté</th><th>Écart</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Espèces <span class="chip chip--mute">fond 20 000 inclus</span></td>
+                    <td>48 350</td><td class="cnt">47 450</td><td class="ecart-bad">&minus; 900</td>
+                  </tr>
+                  <tr><td>Mobile money</td><td>12 400</td><td class="cnt">12 400</td><td class="ecart-ok">0</td></tr>
+                  <tr><td>Carte bancaire</td><td>6 700</td><td class="cnt">6 700</td><td class="ecart-ok">0</td></tr>
+                  <tr><td>Chèque</td><td>0</td><td class="cnt">0</td><td class="ecart-ok">0</td></tr>
+                  <tr class="tp">
+                    <td>Tiers payant <span class="chip chip--mute">à facturer, non encaissé</span></td>
+                    <td>9 800</td><td>—</td><td>—</td>
+                  </tr>
+                  <tr class="tp">
+                    <td>Crédit client <span class="chip chip--mute">à recouvrer</span></td>
+                    <td>3 150</td><td>—</td><td>—</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr><td>Encaissé réel</td><td>67 450</td><td>66 550</td><td class="ecart-bad">&minus; 900</td></tr>
+                </tfoot>
+              </table>
+              <div class="just">
+                <h6>Écart espèces de 900 DJF — au-delà de la tolérance de 200 DJF</h6>
+                <div class="sel">
+                  <span style="color:var(--g400)">Choisir un motif d'écart…</span><i>&#9662;</i>
+                </div>
+                <p>
+                  Liste fermée : erreur de rendu &middot; vente non enregistrée &middot; prélèvement
+                  non saisi &middot; faux billet refusé &middot; autre, avec précision.
+                  <em>Tolérance et liste à confirmer avec le titulaire.</em>
+                </p>
+              </div>
+            </div>
+            <div class="rec">
+              <div class="rec__box">
+                <h6>Mouvements de la session</h6>
+                <dl>
+                  <dt>Fond de caisse déclaré</dt><dd>20 000</dd>
+                  <dt>Ventes espèces</dt><dd>28 350</dd>
+                  <dt>Apports motivés</dt><dd>0</dd>
+                  <dt>Prélèvements motivés</dt><dd>&minus; 0</dd>
+                  <dt>Avoirs remboursés</dt><dd>&minus; 0</dd>
+                </dl>
+              </div>
+              <div class="rec__box">
+                <h6>Ce qui reste ouvert</h6>
+                <dl>
+                  <dt>Ventes en attente</dt><dd>3</dd>
+                  <dt>Ordonnances à scanner</dt><dd>2</dd>
+                  <dt>Blocages levés aujourd'hui</dt><dd>1</dd>
+                </dl>
+                <p style="margin:12px 0 0; font-size:.75rem; color:var(--g500)">
+                  Les 3 paniers en attente doivent être repris ou libérés avant la clôture :
+                  une session ouverte en fin de journée est une alerte (§8.1).
+                </p>
+              </div>
+              <button class="btn-close" type="button">Clôturer la session</button>
+              <p style="margin:0; font-size:.75rem; color:var(--g500); text-align:center">
+                Clôture impossible tant que le motif d'écart n'est pas renseigné.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="etat__after">
+      <div class="note">
+        <h4>Décision de design</h4>
+        <p>Tiers payant et crédit client apparaissent en gris sans colonne « compté » : ce sont des
+          créances, pas de l'argent en caisse. Les mélanger au comptage fabrique un faux écart.</p>
+      </div>
+      <div class="note">
+        <h4>Écran dédié, pas un panneau</h4>
+        <p>C'est le seul moment de la journée où l'on quitte vraiment l'écran de vente : comptage,
+          justification et relecture demandent de la place et de l'attention.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="todo">
+    <h2>Avant de coder cet écran</h2>
+    <ol>
+      <li>
+        <b>Trancher la réservation de stock en attente</b> (§8.4, état 6). C'est la seule question
+        qui change le schéma : avec réservation, le journal de mouvements porte un troisième état
+        entre disponible et vendu.
+      </li>
+      <li>
+        <b>Valider les deux listes fermées</b> avec un pharmacien : motifs de levée de blocage
+        (état 3) et motifs d'écart de caisse (état 7), plus la tolérance en DJF.
+      </li>
+      <li>
+        <b>Confirmer qui peut lever quoi</b> : adjoint seul ou titulaire, et l'exclusion des
+        stupéfiants du mécanisme de levée (§9.3, blocage dur).
+      </li>
+      <li>
+        <b>Nommer les services de mobile money</b> réellement intégrés (§8.3) — le modèle porte
+        n paiements, mais les libellés du panneau sont encore génériques.
+      </li>
+      <li>
+        <b>Vérifier la tenue à 1280 px</b> sur le poste réel du comptoir avant de figer la largeur
+        du rail de raccourcis à 272 px.
+      </li>
+    </ol>
+  </section>
+
+</div>
