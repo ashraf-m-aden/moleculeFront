@@ -76,8 +76,8 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     icon: 'stock-lots',
     nameKey: 'DASHBOARD.MODULES.STOCK_LOTS.NAME',
     descKey: 'DASHBOARD.MODULES.STOCK_LOTS.DESC',
-    lotLabel: 'Lot 2 / 5',
-    routerLink: null,
+    lotLabel: null,
+    routerLink: ['/stock-lots/lots'],
   },
   {
     module: ModuleName.VENTE_CAISSE,

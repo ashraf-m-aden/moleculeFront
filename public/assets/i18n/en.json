@@ -345,5 +345,46 @@
         "VALIDER": "Confirm import"
       }
     }
+  },
+  "STOCK_LOTS": {
+    "LOTS": {
+      "TITLE": "Stock & batches",
+      "SEARCH_PLACEHOLDER": "Product name or internal code…",
+      "SEARCH_BUTTON": "Search",
+      "FILTER_STATUT_TOUS": "All statuses",
+      "EMPTY": "No batches",
+      "ERREUR_CHARGEMENT": "Could not load batches",
+      "COL_PRODUIT": "Product",
+      "COL_NUMERO_LOT": "Batch number",
+      "COL_PEREMPTION": "Expiry",
+      "COL_QUANTITE": "Quantity",
+      "COL_FOURNISSEUR": "Supplier",
+      "COL_STATUT": "Status",
+      "COL_ACTIONS": "Actions",
+      "VOIR": "View",
+      "AIDE": {
+        "TITRE": "Stock & batches",
+        "P1": "This list gathers every batch currently in stock or already processed: a batch is one specific manufacturing run of a product, with its own expiry date.",
+        "P2": "The quantity shown is always computed from the movement log (receipts, sales, adjustments…), never a fixed value — click \"View\" to see a batch's full history."
+      },
+      "DETAIL": {
+        "SECTION_IDENTITE": "Batch identity",
+        "PRIX_ACHAT_REEL": "Actual purchase price",
+        "DATE_RECEPTION": "Receipt date",
+        "SECTION_MOUVEMENTS": "Stock movements",
+        "AUCUN_MOUVEMENT": "No movements recorded",
+        "COL_DATE": "Date",
+        "COL_TYPE": "Type",
+        "COL_QUANTITE_MOUVEMENT": "Quantity",
+        "COL_UTILISATEUR": "User",
+        "COL_DOCUMENT": "Document",
+        "VOIR_COMMANDE": "View order",
+        "AIDE": {
+          "TITRE": "Batch detail",
+          "P1": "This screen shows a batch's full identity (expiry, actual purchase price, supplier) and the history of every movement that affected it.",
+          "P2": "This is what lets you answer a recall quickly: what's left of this batch, and what movements it went through."
+        }
+      }
+    }
   }
 }

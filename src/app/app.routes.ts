@@ -32,6 +32,11 @@ export const routes: Routes = [
         loadChildren: () => import('./approvisionnement/approvisionnement.routes').then((m) => m.approvisionnementRoutes),
       },
       {
+        path: 'stock-lots',
+        canActivate: [moduleAccessGuard(ModuleName.STOCK_LOTS)],
+        loadChildren: () => import('./stock-lots/stock-lots.routes').then((m) => m.stockLotsRoutes),
+      },
+      {
         path: 'admin',
         canActivate: [moduleAccessGuard(ModuleName.ADMIN)],
         loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes),

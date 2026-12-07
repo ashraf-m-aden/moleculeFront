@@ -69,11 +69,14 @@ src/
 │   ├── approvisionnement/          # module commandes fournisseur + réception (lot 2)
 │   │   ├── commandes/commande-list, commande-form, commande-detail, reception
 │   │   └── approvisionnement.routes.ts
+│   ├── stock-lots/                 # écran de consultation des lots/mouvements (voir § dédiée)
+│   │   ├── lots/lot-list, lot-detail
+│   │   └── stock-lots.routes.ts
 │   ├── layout/                     # châssis persistant de l'espace authentifié
 │   │   ├── shell/shell.component.ts   # sidebar + <router-outlet>, collapse/mobile
 │   │   └── sidebar/sidebar.component.ts # nav par rôle, "bleu de minuit" façon Totalis
 │   ├── app.config.ts            # providers (router, http, i18n)
-│   └── app.routes.ts            # '/connection' (hors châssis), puis châssis → dashboard/referentiel/admin/approvisionnement
+│   └── app.routes.ts            # '/connection' (hors châssis), puis châssis → dashboard/referentiel/admin/approvisionnement/stock-lots
 ├── core/
 │   ├── interceptor/auth.interceptor.ts
 │   ├── guard/
@@ -85,6 +88,7 @@ src/
 │   │   ├── dashboard-modules.ts               # catalogue des 9 modules — partagé dashboard + sidebar
 │   │   ├── produit-labels.ts, fournisseur-labels.ts
 │   │   ├── commande-fournisseur-labels.ts, emplacement-labels.ts
+│   │   ├── lot-labels.ts, mouvement-stock-labels.ts
 │   │   └── approvisionnement-roles.ts          # ROLES_GESTION_COMMANDES (Titulaire/Gestionnaire)
 │   └── types/
 │       ├── User.ts                            # UserLoad + UserCreateInput/UserUpdateInput (module admin)
@@ -390,6 +394,40 @@ données posé ici conditionne tous les modules suivants (vente, inventaire, stu
   wildcard). Un redémarrage complet du serveur de dev (pas un simple hot-reload) a suffi à le résoudre.
   À garder en tête : un **nouvel arbre de routes lazy-loadées entier** (pas juste un fichier édité) peut
   nécessiter un redémarrage du serveur Vite/`ng serve`, contrairement à l'édition d'un fichier existant.
+
+### Module `stock-lots` (écran de consultation)
+
+Contrairement aux modules précédents, `stock-lots` n'a **pas de « lot » dédié** dans le découpage de
+`metier-officine.md` §16 — §6/§7 (stock, lots, péremption) sont étalés sur plusieurs lots futurs (FEFO
+→ lot 3 vente, alertes de péremption → lot 4, destruction/transferts/inventaire → lot 5). Ce qui a été
+construit ici est volontairement plus modeste : un **écran de consultation en lecture seule** des
+`Lot`/`MouvementStock` déjà créés par le module approvisionnement — avant ça, rien ne permettait de
+voir ce qui existait en base sans passer par l'API directement.
+
+- **Routes** `/stock-lots/lots[/:id]`, lazy-loadées via `stock-lots.routes.ts`, gardées par
+  `moduleAccessGuard(ModuleName.STOCK_LOTS)` (niveau `'any'`) sur la route parente — aucune route
+  d'écriture, cohérent avec le périmètre « consultation » de ce lot.
+- **`lot-list`** : liste de tous les lots, recherche libre sur le produit (nom/code interne) +
+  filtre par statut. Chaque ligne affiche la quantité (calculée côté serveur, jamais stockée — voir
+  §6.2) et un badge de proximité de péremption **distinct** du badge de statut (J-30/J-90, paliers
+  §7.3) — purement informatif à l'affichage : rien ne fait automatiquement basculer `statut` vers
+  `perime` pour l'instant, aucune tâche planifiée n'existe (lot 4/5).
+- **`lot-detail`** : identité complète du lot + historique de ses mouvements (type, quantité signée,
+  emplacement, utilisateur, et un lien vers le document d'origine — seul `CommandeFournisseur` existe
+  comme type de document à ce jour). C'est directement la mécanique attendue par §14 pour répondre à un
+  rappel de lot : « qu'est-ce qu'il me reste, à qui l'ai-je vendu » (la deuxième question reste sans
+  réponse tant que la vente n'existe pas, lot 3).
+- **Backend** : `GET /api/lots` et `GET /api/lots/:id` recalculent `quantite` via une agrégation sur
+  `MouvementStock` groupée par lot (une seule requête, pas une par lot) — jamais une valeur stockée sur
+  le document `Lot`. `GET /api/lots` accepte désormais `q` (recherche libre, résout d'abord les produits
+  correspondants puis filtre les lots par leurs ids) en plus de `produit`/`statut`. `GET
+  /api/mouvements-stock` peuple maintenant `utilisateur` (nom) — simple ajout de populate, pas de
+  changement de contrat.
+- Vérifié en conditions réelles (navigateur, comptes `seed:dev-roles`) : liste affichant les 9 lots déjà
+  créés par les tests du module approvisionnement avec quantités correctes, recherche par nom de
+  produit filtrant bien, détail d'un lot affichant son historique avec nom d'utilisateur résolu et lien
+  fonctionnel vers la commande d'origine, rôle `CAISSIER` (absent de `MODULE_ACCESS.stock-lots`)
+  redirigé vers `/dashboard` et sans entrée dans la sidebar.
 
 ### Châssis applicatif : sidebar + shell
 

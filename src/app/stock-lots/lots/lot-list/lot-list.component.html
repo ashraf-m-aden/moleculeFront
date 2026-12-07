@@ -1,0 +1,80 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'STOCK_LOTS.LOTS.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'STOCK_LOTS.LOTS.AIDE.TITRE' | translate"
+        [paragraphes]="['STOCK_LOTS.LOTS.AIDE.P1' | translate, 'STOCK_LOTS.LOTS.AIDE.P2' | translate]"
+      />
+    </h1>
+  </div>
+
+  <form class="search-bar" (ngSubmit)="charger()">
+    <input
+      class="search-bar__input"
+      type="text"
+      name="recherche"
+      [(ngModel)]="recherche"
+      [placeholder]="'STOCK_LOTS.LOTS.SEARCH_PLACEHOLDER' | translate"
+    />
+    <select name="filtreStatut" [(ngModel)]="filtreStatut">
+      <option value="">{{ 'STOCK_LOTS.LOTS.FILTER_STATUT_TOUS' | translate }}</option>
+      @for (option of statutOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+    <button class="btn-secondary" type="submit">{{ 'STOCK_LOTS.LOTS.SEARCH_BUTTON' | translate }}</button>
+  </form>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (lots().length === 0) {
+    <p class="state-message">{{ 'STOCK_LOTS.LOTS.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'STOCK_LOTS.LOTS.COL_PRODUIT' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LOTS.COL_NUMERO_LOT' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LOTS.COL_PEREMPTION' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LOTS.COL_QUANTITE' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LOTS.COL_FOURNISSEUR' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LOTS.COL_STATUT' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LOTS.COL_ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (lot of lots(); track lot._id) {
+            <tr>
+              <td>{{ produitDe(lot).nom }} <span class="state-message">({{ produitDe(lot).codeInterne }})</span></td>
+              <td>{{ lot.numeroLot }}</td>
+              <td>
+                @if (lot.datePeremption) {
+                  {{ lot.datePeremption | date: 'dd/MM/yyyy' }}
+                  @if (classeBadgePeremption(joursAvantPeremption(lot)); as classe) {
+                    <span class="badge" [ngClass]="classe">J{{ joursAvantPeremption(lot)! >= 0 ? '-' : '+' }}{{ joursAvantPeremption(lot) }}</span>
+                  }
+                } @else {
+                  —
+                }
+              </td>
+              <td>{{ lot.quantite }}</td>
+              <td>{{ nomFournisseur(lot) }}</td>
+              <td>
+                <span class="badge" [ngClass]="statutBadge[lot.statut]">{{ statutLabels[lot.statut] }}</span>
+              </td>
+              <td class="data-table__actions">
+                <a [routerLink]="['/stock-lots/lots', lot._id]">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

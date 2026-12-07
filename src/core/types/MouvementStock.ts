@@ -22,7 +22,7 @@ export interface MouvementStock {
   type: TypeMouvement;
   quantite: number;
   emplacement: Emplacement;
-  utilisateur: string;
+  utilisateur: string | { _id: string; name: string };
   documentType?: string | null;
   documentId?: string | null;
   motif?: string | null;

@@ -1,0 +1,96 @@
+<div class="page">
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (lot()) {
+    @let l = lot()!;
+    <div class="page-header">
+      <div class="page-header__title-group">
+        <app-retour-bouton vers="/stock-lots/lots" />
+        <h1>
+          {{ produitDe(l).nom }} — {{ l.numeroLot }}
+          <app-aide-bouton
+            [titre]="'STOCK_LOTS.LOTS.DETAIL.AIDE.TITRE' | translate"
+            [paragraphes]="['STOCK_LOTS.LOTS.DETAIL.AIDE.P1' | translate, 'STOCK_LOTS.LOTS.DETAIL.AIDE.P2' | translate]"
+          />
+        </h1>
+      </div>
+      <div class="page-header__actions">
+        <span class="badge" [ngClass]="statutBadge[l.statut]">{{ statutLabels[l.statut] }}</span>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <fieldset class="form-section">
+        <legend>{{ 'STOCK_LOTS.LOTS.DETAIL.SECTION_IDENTITE' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>{{ 'STOCK_LOTS.LOTS.COL_PEREMPTION' | translate }}</label>
+            <span>{{ l.datePeremption ? (l.datePeremption | date: 'dd/MM/yyyy') : '—' }}</span>
+          </div>
+          <div class="form-field">
+            <label>{{ 'STOCK_LOTS.LOTS.COL_QUANTITE' | translate }}</label>
+            <span>{{ l.quantite }}</span>
+          </div>
+          <div class="form-field">
+            <label>{{ 'STOCK_LOTS.LOTS.DETAIL.PRIX_ACHAT_REEL' | translate }}</label>
+            <span>{{ l.prixAchatReel }}</span>
+          </div>
+          <div class="form-field">
+            <label>{{ 'STOCK_LOTS.LOTS.COL_FOURNISSEUR' | translate }}</label>
+            <span>{{ nomFournisseur(l) }}</span>
+          </div>
+          <div class="form-field">
+            <label>{{ 'STOCK_LOTS.LOTS.DETAIL.DATE_RECEPTION' | translate }}</label>
+            <span>{{ l.dateReception | date: 'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="form-card form-card--wide">
+      <fieldset class="form-section">
+        <legend>{{ 'STOCK_LOTS.LOTS.DETAIL.SECTION_MOUVEMENTS' | translate }}</legend>
+        @if (mouvements().length === 0) {
+          <p class="state-message">{{ 'STOCK_LOTS.LOTS.DETAIL.AUCUN_MOUVEMENT' | translate }}</p>
+        } @else {
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ 'STOCK_LOTS.LOTS.DETAIL.COL_DATE' | translate }}</th>
+                  <th>{{ 'STOCK_LOTS.LOTS.DETAIL.COL_TYPE' | translate }}</th>
+                  <th>{{ 'STOCK_LOTS.LOTS.DETAIL.COL_QUANTITE_MOUVEMENT' | translate }}</th>
+                  <th>{{ 'APPROVISIONNEMENT.RECEPTION.EMPLACEMENT' | translate }}</th>
+                  <th>{{ 'STOCK_LOTS.LOTS.DETAIL.COL_UTILISATEUR' | translate }}</th>
+                  <th>{{ 'STOCK_LOTS.LOTS.DETAIL.COL_DOCUMENT' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (mouvement of mouvements(); track mouvement._id) {
+                  <tr>
+                    <td>{{ mouvement.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ typeMouvementLabels[mouvement.type] }}</td>
+                    <td>{{ mouvement.quantite > 0 ? '+' : '' }}{{ mouvement.quantite }}</td>
+                    <td>{{ emplacementLabels[mouvement.emplacement] }}</td>
+                    <td>{{ nomUtilisateur(mouvement) }}</td>
+                    <td>
+                      @if (lienDocument(mouvement); as lien) {
+                        <a [routerLink]="lien">{{ 'STOCK_LOTS.LOTS.DETAIL.VOIR_COMMANDE' | translate }}</a>
+                      } @else {
+                        —
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </fieldset>
+    </div>
+  }
+</div>

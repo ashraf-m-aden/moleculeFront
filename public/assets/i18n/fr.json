@@ -345,5 +345,46 @@
         "VALIDER": "Valider l'import"
       }
     }
+  },
+  "STOCK_LOTS": {
+    "LOTS": {
+      "TITLE": "Stock & lots",
+      "SEARCH_PLACEHOLDER": "Nom ou code interne du produit…",
+      "SEARCH_BUTTON": "Rechercher",
+      "FILTER_STATUT_TOUS": "Tous les statuts",
+      "EMPTY": "Aucun lot",
+      "ERREUR_CHARGEMENT": "Impossible de charger les lots",
+      "COL_PRODUIT": "Produit",
+      "COL_NUMERO_LOT": "N° de lot",
+      "COL_PEREMPTION": "Péremption",
+      "COL_QUANTITE": "Quantité",
+      "COL_FOURNISSEUR": "Fournisseur",
+      "COL_STATUT": "Statut",
+      "COL_ACTIONS": "Actions",
+      "VOIR": "Voir",
+      "AIDE": {
+        "TITRE": "Stock & lots",
+        "P1": "Cette liste regroupe tous les lots actuellement en stock ou déjà traités : un lot correspond à une fabrication précise d'un produit, avec sa propre date de péremption.",
+        "P2": "La quantité affichée est toujours calculée à partir du journal des mouvements (réceptions, ventes, ajustements…), jamais une valeur fixe — cliquez sur « Voir » pour consulter l'historique complet d'un lot."
+      },
+      "DETAIL": {
+        "SECTION_IDENTITE": "Identité du lot",
+        "PRIX_ACHAT_REEL": "Prix d'achat réel",
+        "DATE_RECEPTION": "Date de réception",
+        "SECTION_MOUVEMENTS": "Mouvements de stock",
+        "AUCUN_MOUVEMENT": "Aucun mouvement enregistré",
+        "COL_DATE": "Date",
+        "COL_TYPE": "Type",
+        "COL_QUANTITE_MOUVEMENT": "Quantité",
+        "COL_UTILISATEUR": "Utilisateur",
+        "COL_DOCUMENT": "Document",
+        "VOIR_COMMANDE": "Voir la commande",
+        "AIDE": {
+          "TITRE": "Détail d'un lot",
+          "P1": "Cet écran montre l'identité complète d'un lot (péremption, prix d'achat réel, fournisseur) et l'historique de tous les mouvements qui l'ont affecté.",
+          "P2": "C'est ce qui permet de répondre vite à un rappel de lot : que reste-t-il de ce lot, et par quels mouvements est-il passé."
+        }
+      }
+    }
   }
 }

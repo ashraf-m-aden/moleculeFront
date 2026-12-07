@@ -157,11 +157,12 @@ de §5.3 n'a **rien à récupérer** : c'est entièrement à construire.
 > **🚧 Statut : partiellement en cours.** Le cœur de données prédit ci-dessous comme « entièrement à
 > construire » existe désormais : `Lot` (identité seule, sans quantité) et `MouvementStock` (journal
 > append-only, signé, avec `emplacement`) sont posés et alimentés par le module `approvisionnement` à
-> chaque réception. Toujours à construire : les requêtes FEFO elles-mêmes (rien ne trie encore par
-> péremption pour choisir un lot à consommer — pas de besoin avant la vente, lot 3), les transferts
-> réserve/rayon, l'inventaire, et tout écran de navigation dédié à ce module (`GET /api/lots`/
-> `/api/mouvements-stock` existent en lecture seule, mais ne sont pour l'instant affichés que depuis
-> l'écran de réception qui vient de créer les lots).
+> chaque réception. Un premier écran de **consultation** existe aussi (`/stock-lots/lots`,
+> `lot-list`/`lot-detail`) — volontairement indépendant du découpage en lots métier (§16 n'a pas de
+> « lot stock-lots » dédié) : il comble juste le trou d'usage où rien ne permettait de voir ce que la
+> réception avait déjà créé. Toujours à construire : les requêtes FEFO elles-mêmes (rien ne trie encore
+> par péremption pour choisir un lot à consommer — pas de besoin avant la vente, lot 3), les transferts
+> réserve/rayon, la destruction de périmés avec PV, et l'inventaire (lot 5).
 
 **Dans Totalis.** Pas de journal de mouvements de stock dédié.
 `totalis-backend/app/models/pharmacie/medicamentSuppresionExpire.js` enregistre le stock
