@@ -1,0 +1,59 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'STOCK_LOTS.INVENTAIRES.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'STOCK_LOTS.INVENTAIRES.AIDE.TITRE' | translate"
+        [paragraphes]="['STOCK_LOTS.INVENTAIRES.AIDE.P1' | translate, 'STOCK_LOTS.INVENTAIRES.AIDE.P2' | translate]"
+      />
+    </h1>
+    @if (peutCompter()) {
+      <div class="page-header__actions">
+        <a class="btn-primary" routerLink="/stock-lots/inventaires/nouveau">{{ 'STOCK_LOTS.INVENTAIRES.NOUVEAU' | translate }}</a>
+      </div>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (inventaires().length === 0) {
+    <p class="state-message">{{ 'STOCK_LOTS.INVENTAIRES.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_DATE' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_UTILISATEUR' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_NB_LIGNES' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_NB_ECARTS' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (inventaire of inventaires(); track inventaire._id) {
+            <tr>
+              <td>{{ inventaire.dateComptage | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ nomUtilisateur(inventaire) }}</td>
+              <td>{{ inventaire.nombreLignes }}</td>
+              <td>
+                @if (inventaire.nombreEcarts > 0) {
+                  <span class="badge badge--warning">{{ inventaire.nombreEcarts }}</span>
+                } @else {
+                  <span class="badge badge--success">0</span>
+                }
+              </td>
+              <td class="data-table__actions">
+                <a [routerLink]="['/stock-lots/inventaires', inventaire._id]">{{ 'STOCK_LOTS.LIVRAISONS.VOIR' | translate }}</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

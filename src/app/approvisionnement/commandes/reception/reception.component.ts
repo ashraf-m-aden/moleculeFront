@@ -267,19 +267,26 @@ export class ReceptionComponent {
    * modifiables, avant le clic final sur "Valider la rÃ©ception".
    */
   validerImport(): void {
+    const restantes: LigneImportee[] = [];
     for (const ligneImportee of this.lignesImportees()) {
-      if (ligneImportee.ligneIndex === null) continue;
-
-      const ligne = this.lignes[ligneImportee.ligneIndex];
-      ligne.lots.push({
-        numeroLot: ligneImportee.numeroLot,
-        datePeremption: ligneImportee.datePeremption,
-        prixAchatReel: ligneImportee.prixAchatReel ?? 0,
-        emplacement: ligneImportee.emplacement,
-        quantite: ligneImportee.quantite ?? (ligne.reliquat > 0 ? ligne.reliquat : 1),
-      });
+      if (ligneImportee.ligneIndex !== null) {
+        const ligne = this.lignes[ligneImportee.ligneIndex];
+        ligne.lots.push({
+          numeroLot: ligneImportee.numeroLot,
+          datePeremption: ligneImportee.datePeremption,
+          prixAchatReel: ligneImportee.prixAchatReel ?? 0,
+          emplacement: ligneImportee.emplacement,
+          quantite: ligneImportee.quantite ?? (ligne.reliquat > 0 ? ligne.reliquat : 1),
+        });
+      } else if (ligneImportee.statut !== 'ignoree') {
+        // Encore ambiguë/non trouvée : reste affichée pour correction au lieu
+        // de disparaître silencieusement (bug trouvé en relisant ce code —
+        // vider tout le tableau ici perdait les lignes non résolues sans
+        // aucun avertissement).
+        restantes.push(ligneImportee);
+      }
     }
-    this.lignesImportees.set([]);
+    this.lignesImportees.set(restantes);
   }
 
   submit(): void {

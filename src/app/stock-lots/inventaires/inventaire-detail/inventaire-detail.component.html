@@ -1,0 +1,71 @@
+<div class="page">
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (inventaire()) {
+    @let inv = inventaire()!;
+    <div class="page-header">
+      <div class="page-header__title-group">
+        <app-retour-bouton vers="/stock-lots/inventaires" />
+        <h1>
+          {{ 'STOCK_LOTS.INVENTAIRES.DETAIL.TITLE' | translate }} — {{ inv.dateComptage | date: 'dd/MM/yyyy HH:mm' }}
+          <app-aide-bouton
+            [titre]="'STOCK_LOTS.INVENTAIRES.DETAIL.AIDE.TITRE' | translate"
+            [paragraphes]="['STOCK_LOTS.INVENTAIRES.DETAIL.AIDE.P1' | translate, 'STOCK_LOTS.INVENTAIRES.DETAIL.AIDE.P2' | translate]"
+          />
+        </h1>
+      </div>
+    </div>
+
+    <p class="state-message">{{ 'STOCK_LOTS.LIVRAISONS.COL_UTILISATEUR' | translate }} : {{ nomUtilisateur(inv) }}</p>
+
+    <div class="form-card form-card--wide">
+      <fieldset class="form-section">
+        <legend>{{ 'STOCK_LOTS.INVENTAIRES.DETAIL.SECTION_LIGNES' | translate }}</legend>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ 'STOCK_LOTS.LOTS.COL_PRODUIT' | translate }}</th>
+                <th>{{ 'STOCK_LOTS.LOTS.COL_NUMERO_LOT' | translate }}</th>
+                <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_QUANTITE_COMPTEE' | translate }}</th>
+                <th>{{ 'STOCK_LOTS.INVENTAIRES.DETAIL.COL_QUANTITE_SYSTEME' | translate }}</th>
+                <th>{{ 'STOCK_LOTS.INVENTAIRES.DETAIL.COL_ECART' | translate }}</th>
+                <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_ACTIONS' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ligne of inv.lignes; track $index) {
+                <tr>
+                  <td>{{ nomProduit(ligne) }}</td>
+                  <td>{{ ligne.texteLot }}</td>
+                  <td>{{ ligne.quantiteComptee }}</td>
+                  <td>{{ ligne.quantiteSysteme }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="classeBadgeEcart(ligne)">
+                      @if (!ligne.lot) {
+                        {{ 'STOCK_LOTS.INVENTAIRES.DETAIL.LOT_INCONNU' | translate }}
+                      } @else {
+                        {{ ligne.ecart > 0 ? '+' : '' }}{{ ligne.ecart }}
+                      }
+                    </span>
+                  </td>
+                  <td class="data-table__actions">
+                    @if (lienLot(ligne); as lien) {
+                      <a [routerLink]="lien">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
+                    } @else {
+                      —
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </fieldset>
+    </div>
+  }
+</div>

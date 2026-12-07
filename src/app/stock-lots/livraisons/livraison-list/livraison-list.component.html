@@ -1,0 +1,58 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'STOCK_LOTS.LIVRAISONS.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'STOCK_LOTS.LIVRAISONS.AIDE.TITRE' | translate"
+        [paragraphes]="['STOCK_LOTS.LIVRAISONS.AIDE.P1' | translate, 'STOCK_LOTS.LIVRAISONS.AIDE.P2' | translate]"
+      />
+    </h1>
+  </div>
+
+  <form class="search-bar" (ngSubmit)="charger()">
+    <select name="filtreFournisseur" [(ngModel)]="filtreFournisseur">
+      <option value="">{{ 'STOCK_LOTS.LIVRAISONS.FILTER_FOURNISSEUR_TOUS' | translate }}</option>
+      @for (fournisseur of fournisseurs(); track fournisseur._id) {
+        <option [value]="fournisseur._id">{{ fournisseur.raisonSociale }}</option>
+      }
+    </select>
+    <button class="btn-secondary" type="submit">{{ 'STOCK_LOTS.LOTS.SEARCH_BUTTON' | translate }}</button>
+  </form>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (livraisons().length === 0) {
+    <p class="state-message">{{ 'STOCK_LOTS.LIVRAISONS.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_DATE' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_FOURNISSEUR' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_NB_LOTS' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_UTILISATEUR' | translate }}</th>
+            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (livraison of livraisons(); track livraison._id) {
+            <tr>
+              <td>{{ livraison.dateReception | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ nomFournisseur(livraison) }}</td>
+              <td>{{ livraison.lots.length }}</td>
+              <td>{{ nomUtilisateur(livraison) }}</td>
+              <td class="data-table__actions">
+                <a [routerLink]="['/stock-lots/livraisons', livraison._id]">{{ 'STOCK_LOTS.LIVRAISONS.VOIR' | translate }}</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

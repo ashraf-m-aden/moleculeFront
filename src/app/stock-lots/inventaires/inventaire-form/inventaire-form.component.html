@@ -1,0 +1,148 @@
+<div class="page">
+  <div class="page-header">
+    <div class="page-header__title-group">
+      <app-retour-bouton vers="/stock-lots/inventaires" />
+      <h1>
+        {{ 'STOCK_LOTS.INVENTAIRES.FORM.TITLE' | translate }}
+        <app-aide-bouton
+          [titre]="'STOCK_LOTS.INVENTAIRES.FORM.AIDE.TITRE' | translate"
+          [paragraphes]="['STOCK_LOTS.INVENTAIRES.FORM.AIDE.P1' | translate, 'STOCK_LOTS.INVENTAIRES.FORM.AIDE.P2' | translate]"
+        />
+      </h1>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  <div class="form-card">
+    <fieldset class="form-section">
+      <legend>{{ 'STOCK_LOTS.INVENTAIRES.FORM.IMPORT.TITRE' | translate }}</legend>
+      <app-import-fichier
+        [colonnesAttendues]="colonnesModeleInventaire"
+        (lignesImportees)="surFichierImporte($event)"
+        (erreurLecture)="erreurImport.set(true)"
+      />
+      @if (erreurImport()) {
+        <p class="state-message state-message--error">{{ 'STOCK_LOTS.INVENTAIRES.FORM.IMPORT.ERREUR_LECTURE' | translate }}</p>
+      }
+    </fieldset>
+
+    @if (lignesImportees().length > 0) {
+      <fieldset class="form-section">
+        <legend>{{ 'STOCK_LOTS.INVENTAIRES.FORM.IMPORT.CORRECTION_TITRE' | translate }}</legend>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ 'STOCK_LOTS.INVENTAIRES.FORM.IMPORT.COL_PRODUIT_FICHIER' | translate }}</th>
+                <th>{{ 'STOCK_LOTS.LOTS.COL_NUMERO_LOT' | translate }}</th>
+                <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_QUANTITE_COMPTEE' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.COL_STATUT' | translate }}</th>
+                <th>{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.COL_ASSOCIER' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (li of lignesImportees(); track $index) {
+                <tr>
+                  <td>{{ li.produitTexte || '—' }}</td>
+                  <td>{{ li.numeroLot || '—' }}</td>
+                  <td>{{ li.quantiteComptee ?? '—' }}</td>
+                  <td>
+                    @switch (li.statut) {
+                      @case ('rapprochee') {
+                        <span class="badge badge--success">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.STATUT_RAPPROCHEE' | translate }}</span>
+                      }
+                      @case ('ambigue') {
+                        <span class="badge badge--warning">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.STATUT_AMBIGUE' | translate }}</span>
+                      }
+                      @case ('non_trouvee') {
+                        <span class="badge badge--danger">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.STATUT_NON_TROUVEE' | translate }}</span>
+                      }
+                      @case ('ignoree') {
+                        <span class="badge badge--muted">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.STATUT_IGNOREE' | translate }}</span>
+                      }
+                    }
+                  </td>
+                  <td>
+                    <select
+                      [name]="'associer' + $index"
+                      [ngModel]="li.produitId"
+                      (ngModelChange)="associerLigneImportee(li, $event)"
+                      [ngModelOptions]="{ standalone: true }"
+                    >
+                      <option [ngValue]="null">{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.IGNORER' | translate }}</option>
+                      @for (produit of produits(); track produit._id) {
+                        <option [ngValue]="produit._id">{{ produit.nom }} ({{ produit.codeInterne }})</option>
+                      }
+                    </select>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="state-message">{{ 'STOCK_LOTS.INVENTAIRES.FORM.IMPORT.AIDE_RESTANTES' | translate }}</p>
+        <div class="form-actions">
+          <button class="btn-primary" type="button" (click)="validerImport()">
+            {{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.VALIDER' | translate }}
+          </button>
+        </div>
+      </fieldset>
+    }
+  </div>
+
+  <form class="form-card form-card--wide" (ngSubmit)="submit()" #form="ngForm">
+    <fieldset class="form-section">
+      <legend>{{ 'STOCK_LOTS.INVENTAIRES.FORM.SECTION_LIGNES' | translate }}</legend>
+      <div class="data-table-wrap">
+        <table class="data-table data-table--colonnes-fixes">
+          <thead>
+            <tr>
+              <th>{{ 'STOCK_LOTS.LOTS.COL_PRODUIT' | translate }}</th>
+              <th>{{ 'STOCK_LOTS.LOTS.COL_NUMERO_LOT' | translate }}</th>
+              <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_QUANTITE_COMPTEE' | translate }}</th>
+              <th class="data-table__col-actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ligne of lignes; track $index; let index = $index) {
+              <tr>
+                <td>
+                  <select [name]="'produit' + index" [(ngModel)]="ligne.produitId" required>
+                    <option value="" disabled>—</option>
+                    @for (produit of produits(); track produit._id) {
+                      <option [value]="produit._id">{{ produit.nom }} ({{ produit.codeInterne }})</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <input type="text" [name]="'numeroLot' + index" [(ngModel)]="ligne.numeroLot" required />
+                </td>
+                <td>
+                  <input type="number" min="0" step="1" [name]="'quantiteComptee' + index" [(ngModel)]="ligne.quantiteComptee" required />
+                </td>
+                <td class="data-table__col-actions data-table__actions">
+                  <button type="button" (click)="supprimerLigne(index)" [disabled]="lignes.length <= 1">
+                    {{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <button class="btn-secondary" type="button" (click)="ajouterLigne()">
+        {{ 'STOCK_LOTS.INVENTAIRES.FORM.ADD_LIGNE' | translate }}
+      </button>
+    </fieldset>
+
+    <div class="form-actions">
+      <a class="btn-secondary" routerLink="/stock-lots/inventaires">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.CANCEL' | translate }}</a>
+      <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
+        {{ 'STOCK_LOTS.INVENTAIRES.FORM.SUBMIT' | translate }}
+      </button>
+    </div>
+  </form>
+</div>
