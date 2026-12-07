@@ -325,6 +325,24 @@
         "CONFIRM_CLORE": "Clôturer cette commande ? Le reliquat non livré sera abandonné."
       }
     },
+    "REASSORT": {
+      "TITLE": "Liste de réassort",
+      "EMPTY": "Aucun produit sous le seuil de stock minimum pour l'instant.",
+      "ERREUR_CHARGEMENT": "Impossible de charger la liste de réassort",
+      "COL_STOCK_ACTUEL": "Stock actuel",
+      "COL_STOCK_MINIMUM": "Stock minimum",
+      "COL_QUANTITE_SUGGEREE": "Quantité suggérée",
+      "COL_FOURNISSEUR_PREFERE": "Fournisseur préféré",
+      "COL_CRITICITE": "Criticité",
+      "RUPTURE": "Rupture",
+      "INDISPENSABLE": "Indispensable",
+      "SOUS_SEUIL": "Sous le seuil",
+      "AIDE": {
+        "TITRE": "Liste de réassort",
+        "P1": "Cette liste regroupe les produits dont le stock actuel est tombé au niveau ou en dessous du stock minimum défini sur leur fiche — la détection « sur seuil » du besoin de commander.",
+        "P2": "La quantité suggérée vient de la quantité de réassort si elle est renseignée, sinon du stock maximum. Rien n'est automatique : c'est à vous de transformer ce signal en commande."
+      }
+    },
     "RECEPTION": {
       "TITLE": "Réception de livraison",
       "AIDE": {
@@ -340,9 +358,19 @@
       "DATE_PEREMPTION": "Date de péremption",
       "PRIX_ACHAT_REEL": "Prix d'achat réel",
       "EMPLACEMENT": "Emplacement",
+      "CHAINE_DU_FROID_RESPECTEE": "Chaîne du froid respectée",
+      "ETAT_CONFORME": "État du colis conforme (pas de casse, emballage intact)",
+      "PEREMPTION_COURTE_AVERTISSEMENT": "Péremption à moins de 6 mois — sera refusé sauf confirmation ci-dessous",
+      "ACCEPTER_PEREMPTION_COURTE": "J'accepte ce lot malgré une péremption inférieure à 6 mois",
       "SUBMIT": "Valider la réception",
       "RESULT_TITLE": "Lots créés",
+      "LIGNES_REFUSEES_TITLE": "Lignes refusées",
+      "LIGNES_REFUSEES_INTRO": "Ces lots n'ont pas été reçus — corrigez-les puis réceptionnez-les séparément si besoin.",
+      "MOTIF_CHAINE_DU_FROID_ROMPUE": "Chaîne du froid rompue",
+      "MOTIF_ETAT_NON_CONFORME": "État non conforme (casse/emballage)",
+      "MOTIF_PEREMPTION_TROP_COURTE": "Péremption trop courte",
       "WARNING_PEREMPTION": "Péremption proche",
+      "WARNING_PEREMPTION_CONTOURNEE": "Péremption courte acceptée malgré le refus par défaut (tracé)",
       "WARNING_MARGE_NEGATIVE": "Marge négative : le prix d'achat dépasse le prix de vente",
       "ERREUR_RECEPTION": "Impossible d'enregistrer la réception",
       "ERREUR_AUCUN_LOT": "Ajoutez au moins un lot avant de valider",

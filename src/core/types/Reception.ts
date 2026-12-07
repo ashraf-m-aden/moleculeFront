@@ -14,6 +14,11 @@ export interface LotReceptionInput {
   datePeremption?: string | null;
   prixAchatReel: number;
   emplacement: Emplacement;
+  /** Omis = conforme. Explicitement `false` seulement quand le pharmacien décoche la case. */
+  chaineDuFroidRespectee?: boolean;
+  etatConforme?: boolean;
+  /** Contournement explicite et tracé du refus de péremption trop courte (§5.4) — jamais vrai par défaut. */
+  accepterPeremptionCourte?: boolean;
 }
 
 export interface LigneReceptionInput {
@@ -40,6 +45,17 @@ export interface AvertissementPeremption {
   produit: string;
   numeroLot: string;
   joursRestants: number;
+  /** Présent et vrai si ce lot n'a été accepté que grâce à `accepterPeremptionCourte` — contournement tracé, pas une alerte ordinaire. */
+  refusContourne?: boolean;
+}
+
+export type MotifRefusLigne = 'chaineDuFroidRompue' | 'etatNonConforme' | 'peremptionTropCourte';
+
+export interface LigneRefusee {
+  produit: string;
+  numeroLot: string;
+  motif: MotifRefusLigne;
+  joursRestants?: number;
 }
 
 export interface AvertissementMargeNegative {
@@ -52,6 +68,7 @@ export interface AvertissementMargeNegative {
 export interface ReceptionResultat {
   commande: CommandeFournisseur;
   lotsCrees: LotCree[];
+  lignesRefusees: LigneRefusee[];
   avertissements: {
     peremptionProche: AvertissementPeremption[];
     margeNegative: AvertissementMargeNegative[];

@@ -7,10 +7,17 @@ import { CommandeFournisseurService } from 'services/approvisionnement/commande-
 import { EMPLACEMENT_OPTIONS, EMPLACEMENT_LABELS } from 'core/structure/emplacement-labels';
 import { CommandeFournisseur, LigneCommandeFournisseur, ProduitLigneCommande } from 'core/types/CommandeFournisseur';
 import { Emplacement } from 'core/types/MouvementStock';
-import { ReceptionInput, ReceptionResultat } from 'core/types/Reception';
+import { ReceptionInput, ReceptionResultat, MotifRefusLigne } from 'core/types/Reception';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 import { ImportFichierComponent, LigneFichier } from 'shared/import-fichier/import-fichier.component';
+
+// Seuils identiques à ceux appliqués côté serveur (commande-fournisseur.js) —
+// recalculés ici seulement pour afficher l'avertissement/la case de
+// confirmation avant soumission, jamais pour décider seuls : le serveur
+// refuse réellement la ligne si le seuil n'est pas respecté et pas
+// explicitement contourné.
+const SEUIL_REFUS_PEREMPTION_JOURS = 180;
 
 interface LotFormulaire {
   numeroLot: string;
@@ -18,6 +25,11 @@ interface LotFormulaire {
   prixAchatReel: number;
   emplacement: Emplacement;
   quantite: number;
+  /** Décochée seulement si le pharmacien constate un problème — défaut conforme. */
+  chaineDuFroidRespectee: boolean;
+  etatConforme: boolean;
+  /** Contournement explicite et tracé du refus de péremption trop courte — jamais vrai par défaut. */
+  accepterPeremptionCourte: boolean;
 }
 
 interface LigneReceptionFormulaire {
@@ -98,11 +110,37 @@ export class ReceptionComponent {
       prixAchatReel: 0,
       emplacement: 'rayon',
       quantite: ligne.reliquat > 0 ? ligne.reliquat : 1,
+      chaineDuFroidRespectee: true,
+      etatConforme: true,
+      accepterPeremptionCourte: false,
     });
+  }
+
+  /** Jours restants avant péremption pour ce lot, ou `null` si aucune date saisie. */
+  joursAvantPeremption(lot: LotFormulaire): number | null {
+    if (!lot.datePeremption) return null;
+    return Math.floor((new Date(lot.datePeremption).getTime() - Date.now()) / 86400000);
+  }
+
+  /** Vrai si ce lot sera refusé par le serveur à moins d'être explicitement accepté. */
+  peremptionTropCourte(produit: ProduitLigneCommande, lot: LotFormulaire): boolean {
+    if (produit.rayon !== 'medicament') return false;
+    const jours = this.joursAvantPeremption(lot);
+    return jours !== null && jours < SEUIL_REFUS_PEREMPTION_JOURS;
   }
 
   supprimerLot(ligne: LigneReceptionFormulaire, index: number): void {
     ligne.lots.splice(index, 1);
+  }
+
+  private static readonly CLES_MOTIF_REFUS: Record<MotifRefusLigne, string> = {
+    chaineDuFroidRompue: 'APPROVISIONNEMENT.RECEPTION.MOTIF_CHAINE_DU_FROID_ROMPUE',
+    etatNonConforme: 'APPROVISIONNEMENT.RECEPTION.MOTIF_ETAT_NON_CONFORME',
+    peremptionTropCourte: 'APPROVISIONNEMENT.RECEPTION.MOTIF_PEREMPTION_TROP_COURTE',
+  };
+
+  motifLabelKey(motif: MotifRefusLigne): string {
+    return ReceptionComponent.CLES_MOTIF_REFUS[motif];
   }
 
   nomProduit(produitId: string): string {
@@ -277,6 +315,9 @@ export class ReceptionComponent {
           prixAchatReel: ligneImportee.prixAchatReel ?? 0,
           emplacement: ligneImportee.emplacement,
           quantite: ligneImportee.quantite ?? (ligne.reliquat > 0 ? ligne.reliquat : 1),
+          chaineDuFroidRespectee: true,
+          etatConforme: true,
+          accepterPeremptionCourte: false,
         });
       } else if (ligneImportee.statut !== 'ignoree') {
         // Encore ambiguë/non trouvée : reste affichée pour correction au lieu
@@ -301,6 +342,9 @@ export class ReceptionComponent {
             datePeremption: lot.datePeremption || null,
             prixAchatReel: Number(lot.prixAchatReel),
             emplacement: lot.emplacement,
+            chaineDuFroidRespectee: lot.chaineDuFroidRespectee,
+            etatConforme: lot.etatConforme,
+            accepterPeremptionCourte: lot.accepterPeremptionCourte,
           })),
         })),
     };

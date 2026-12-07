@@ -122,10 +122,11 @@ dans Molecule+ reproduirait la pire erreur de modélisation que le doc métier m
 > `molecule-plus-front/src/app/approvisionnement/`). La state machine `brouillon→envoyée→
 > partiellement_livree/livree→soldee` (+ `annulee`) prédite ci-dessous comme « rien à récupérer » a bien
 > été construite de zéro, ainsi que le modèle `produit × lot × emplacement` complet (lot 2 du découpage,
-> voir `metier-officine.md` §16). Pas encore fait : litige fournisseur/avoir formel à la réception (une
-> ligne non reçue reste simplement en reliquat), écran de navigation dédié pour `stock-lots` (FEFO,
-> péremption, inventaire — les lots créés ne sont visibles que via l'écran de réception qui vient de les
-> créer).
+> voir `metier-officine.md` §16). Détection du besoin « sur seuil » (`/approvisionnement/reassort`) et
+> réception contrôlée (refus de lot par chaîne du froid/état/péremption trop courte, avec contournement
+> tracé) également construites depuis — voir `molecule-plus-front/CLAUDE.md`. Pas encore fait : litige
+> fournisseur/avoir formel à la réception (un lot refusé disparaît simplement du bon, pas de document
+> de litige), proposition calculée de réassort (bloquée tant que la vente n'existe pas, lot 3).
 
 **Dans Totalis.**
 - `totalis-backend/app/models/pharmacie/medicamentsLivraison.js` — un document de livraison avec un

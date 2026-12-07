@@ -1,0 +1,68 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'APPROVISIONNEMENT.REASSORT.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'APPROVISIONNEMENT.REASSORT.AIDE.TITRE' | translate"
+        [paragraphes]="['APPROVISIONNEMENT.REASSORT.AIDE.P1' | translate, 'APPROVISIONNEMENT.REASSORT.AIDE.P2' | translate]"
+      />
+    </h1>
+    <div class="page-header__actions">
+      <a class="btn-primary" routerLink="/approvisionnement/commandes/nouvelle">
+        {{ 'APPROVISIONNEMENT.COMMANDES.NEW_BUTTON' | translate }}
+      </a>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (lignes().length === 0) {
+    <p class="state-message">{{ 'APPROVISIONNEMENT.REASSORT.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'STOCK_LOTS.LOTS.COL_PRODUIT' | translate }}</th>
+            <th>{{ 'APPROVISIONNEMENT.REASSORT.COL_STOCK_ACTUEL' | translate }}</th>
+            <th>{{ 'APPROVISIONNEMENT.REASSORT.COL_STOCK_MINIMUM' | translate }}</th>
+            <th>{{ 'APPROVISIONNEMENT.REASSORT.COL_QUANTITE_SUGGEREE' | translate }}</th>
+            <th>{{ 'APPROVISIONNEMENT.REASSORT.COL_FOURNISSEUR_PREFERE' | translate }}</th>
+            <th>{{ 'APPROVISIONNEMENT.REASSORT.COL_CRITICITE' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ligne of lignes(); track ligne.produit._id) {
+            <tr>
+              <td>{{ ligne.produit.nom }} <span class="state-message">({{ ligne.produit.codeInterne }})</span></td>
+              <td>{{ ligne.stockActuel }}</td>
+              <td>{{ ligne.stockMinimum }}</td>
+              <td>{{ ligne.quantiteSuggeree ?? '—' }}</td>
+              <td>{{ nomFournisseur(ligne) }}</td>
+              <td>
+                @if (ligne.stockActuel === 0) {
+                  <span class="badge badge--danger">{{ 'APPROVISIONNEMENT.REASSORT.RUPTURE' | translate }}</span>
+                } @else if (ligne.produit.indispensable) {
+                  <span class="badge badge--warning">{{ 'APPROVISIONNEMENT.REASSORT.INDISPENSABLE' | translate }}</span>
+                } @else {
+                  <span class="badge badge--muted">{{ 'APPROVISIONNEMENT.REASSORT.SOUS_SEUIL' | translate }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [page]="page()"
+      [totalPages]="totalPages()"
+      [limite]="limite()"
+      (pageChange)="changerPage($event)"
+      (limiteChange)="changerLimite($event)"
+    />
+  }
+</div>

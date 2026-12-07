@@ -55,10 +55,47 @@
         </div>
       </fieldset>
 
+      @if (r.lignesRefusees.length > 0) {
+        <fieldset class="form-section">
+          <legend>{{ 'APPROVISIONNEMENT.RECEPTION.LIGNES_REFUSEES_TITLE' | translate }}</legend>
+          <p class="state-message">{{ 'APPROVISIONNEMENT.RECEPTION.LIGNES_REFUSEES_INTRO' | translate }}</p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ 'APPROVISIONNEMENT.RECEPTION.COL_PRODUIT' | translate }}</th>
+                  <th>{{ 'APPROVISIONNEMENT.RECEPTION.NUMERO_LOT' | translate }}</th>
+                  <th>{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.COL_STATUT' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (lr of r.lignesRefusees; track $index) {
+                  <tr>
+                    <td>{{ nomProduit(lr.produit) }}</td>
+                    <td>{{ lr.numeroLot }}</td>
+                    <td>
+                      <span class="badge badge--danger">
+                        {{ motifLabelKey(lr.motif) | translate }}
+                        @if (lr.joursRestants != null) {
+                          (J-{{ lr.joursRestants }})
+                        }
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </fieldset>
+      }
+
       @if (r.avertissements.peremptionProche.length > 0) {
         <p class="state-message state-message--error">
           @for (a of r.avertissements.peremptionProche; track $index) {
-            <span>{{ 'APPROVISIONNEMENT.RECEPTION.WARNING_PEREMPTION' | translate }} — {{ nomProduit(a.produit) }} ({{ a.numeroLot }}, J-{{ a.joursRestants }})</span
+            <span
+              >{{ (a.refusContourne ? 'APPROVISIONNEMENT.RECEPTION.WARNING_PEREMPTION_CONTOURNEE' : 'APPROVISIONNEMENT.RECEPTION.WARNING_PEREMPTION')
+                | translate }}
+              — {{ nomProduit(a.produit) }} ({{ a.numeroLot }}, J-{{ a.joursRestants }})</span
             ><br />
           }
         </p>
@@ -158,7 +195,7 @@
       }
     </div>
 
-    <form class="form-card" (ngSubmit)="submit()" #form="ngForm">
+    <form class="form-card form-card--wide" (ngSubmit)="submit()" #form="ngForm">
       @for (ligne of lignes; track ligne.produit._id; let ligneIndex = $index) {
         <fieldset class="form-section">
           <legend
@@ -174,6 +211,10 @@
                     <th>{{ 'APPROVISIONNEMENT.RECEPTION.PRIX_ACHAT_REEL' | translate }}</th>
                     <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_QUANTITE' | translate }}</th>
                     <th>{{ 'APPROVISIONNEMENT.RECEPTION.EMPLACEMENT' | translate }}</th>
+                    @if (ligne.produit.chaineDuFroid) {
+                      <th>{{ 'APPROVISIONNEMENT.RECEPTION.CHAINE_DU_FROID_RESPECTEE' | translate }}</th>
+                    }
+                    <th>{{ 'APPROVISIONNEMENT.RECEPTION.ETAT_CONFORME' | translate }}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -190,6 +231,19 @@
                           [(ngModel)]="lot.datePeremption"
                           [required]="peremptionRequise(ligne.produit)"
                         />
+                        @if (peremptionTropCourte(ligne.produit, lot)) {
+                          <p class="state-message state-message--error">
+                            {{ 'APPROVISIONNEMENT.RECEPTION.PEREMPTION_COURTE_AVERTISSEMENT' | translate }}
+                          </p>
+                          <label>
+                            <input
+                              type="checkbox"
+                              [name]="'accepterPeremptionCourte' + ligneIndex + '-' + lotIndex"
+                              [(ngModel)]="lot.accepterPeremptionCourte"
+                            />
+                            {{ 'APPROVISIONNEMENT.RECEPTION.ACCEPTER_PEREMPTION_COURTE' | translate }}
+                          </label>
+                        }
                       </td>
                       <td>
                         <input
@@ -217,6 +271,18 @@
                             <option [value]="option.value">{{ option.label }}</option>
                           }
                         </select>
+                      </td>
+                      @if (ligne.produit.chaineDuFroid) {
+                        <td>
+                          <input
+                            type="checkbox"
+                            [name]="'chaineDuFroidRespectee' + ligneIndex + '-' + lotIndex"
+                            [(ngModel)]="lot.chaineDuFroidRespectee"
+                          />
+                        </td>
+                      }
+                      <td>
+                        <input type="checkbox" [name]="'etatConforme' + ligneIndex + '-' + lotIndex" [(ngModel)]="lot.etatConforme" />
                       </td>
                       <td class="data-table__actions">
                         <button type="button" (click)="supprimerLot(ligne, lotIndex)">

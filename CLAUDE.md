@@ -395,6 +395,41 @@ données posé ici conditionne tous les modules suivants (vente, inventaire, stu
   À garder en tête : un **nouvel arbre de routes lazy-loadées entier** (pas juste un fichier édité) peut
   nécessiter un redémarrage du serveur Vite/`ng serve`, contrairement à l'édition d'un fichier existant.
 
+**Extension : détection du besoin et réception contrôlée.** Demandés après un état des lieux explicite
+("Need detection, purchase orders, controlled receiving qu'est-ce qui nous manque ?") face à la
+description du module dans le tableau de bord — deux des trois piliers promis n'étaient que
+partiellement construits :
+
+- **`/approvisionnement/reassort`** (`reassort-list`, nouveau) — détection du besoin « sur seuil »
+  (§5.2, chemin 2 des 3 prévus ; le 3e, proposition calculée sur ventes moyennes, reste hors de portée
+  tant que la vente n'existe pas, lot 3). Écran de lecture seule, paginé comme tous les autres (voir
+  §Pagination) : `ReassortService.listPagine()` → `GET /commandes-fournisseur/reassort` (backend, voir
+  `molecule-plus-back/CLAUDE.md`). Pas de sous-lien sidebar (les sous-liens de `dashboard-modules.ts`
+  n'ont pas de filtrage par rôle fin, seulement par module) — exposé à la place via un bouton « Liste de
+  réassort » sur `commande-list`, gardé par le même `peutGererCommandes()` déjà utilisé pour « Nouvelle
+  commande », cohérent avec la garde backend (`TITULAIRE`/`GESTIONNAIRE`). Route protégée en plus par
+  `rolesGuard(...ROLES_GESTION_COMMANDES)`. Vérifié en navigateur (produit forcé sous son
+  `stockMinimum` via l'API) et par rôle (`MAGASINIER`/`CAISSIER` → `403`).
+- **Réception contrôlée** (`reception.component.ts`/`.html`) — trois contrôles de conformité ajoutés
+  par lot, chacun pouvant refuser ce lot précis sans bloquer les autres lots du même bon de livraison
+  (§5.4 points 1/3/4) : case à cocher « Chaîne du froid respectée » (colonne affichée seulement si
+  `ligne.produit.chaineDuFroid`, d'où l'ajout de ce champ à la projection populate du détail de
+  commande, backend), case « État du colis conforme », et péremption : sous 180 jours (`medicament`
+  seulement), un avertissement rouge + une case « J'accepte ce lot malgré une péremption inférieure à
+  6 mois » apparaissent **avant soumission** (calcul client dupliqué du calcul serveur, `joursAvant
+  Peremption()`/`peremptionTropCourte()` — juste pour l'affichage, jamais pour décider seul : le
+  serveur refuse réellement si la case n'est pas cochée). Les trois champs sont optionnels dans
+  `ReceptionInput` (omis = conforme) — rétrocompatible avec tout appel déjà existant. Résultat affiché
+  en deux tableaux désormais : « Lots créés » (inchangé) et un nouveau « Lignes refusées » (produit,
+  n° de lot, motif traduit via `motifLabelKey()` — mapping explicite objet, pas une transformation de
+  chaîne sur le `motif` camelCase renvoyé par l'API). Vérifié en navigateur bout en bout : lot à
+  péremption courte (J-29) soumis sans cocher la confirmation → refusé, affiché dans « Lignes
+  refusées » avec le bon motif ; côté API, lot à chaîne du froid rompue + lot à péremption courte
+  refusé + lot à péremption courte accepté via contournement + lot normal dans la même requête →
+  statut de commande et `quantiteRecue` reflètent uniquement les deux lots acceptés, entrée `AuditLog`
+  du contournement confirmée en base ; réception entièrement refusée → commande et stock strictement
+  inchangés (vérifié directement, aucune `Livraison` créée).
+
 ### Module `stock-lots` (écran de consultation)
 
 Contrairement aux modules précédents, `stock-lots` n'a **pas de « lot » dédié** dans le découpage de

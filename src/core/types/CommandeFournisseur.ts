@@ -10,6 +10,7 @@ export interface ProduitLigneCommande {
   codeBarre?: string;
   rayon: string;
   prixVenteTTC?: number;
+  chaineDuFroid?: boolean;
 }
 
 export interface LigneCommandeFournisseur {

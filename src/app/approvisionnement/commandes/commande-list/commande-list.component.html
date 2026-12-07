@@ -9,6 +9,9 @@
     </h1>
     @if (peutGererCommandes()) {
       <div class="page-header__actions">
+        <a class="btn-secondary" routerLink="/approvisionnement/reassort">
+          {{ 'APPROVISIONNEMENT.REASSORT.TITLE' | translate }}
+        </a>
         <a class="btn-primary" routerLink="/approvisionnement/commandes/nouvelle">
           {{ 'APPROVISIONNEMENT.COMMANDES.NEW_BUTTON' | translate }}
         </a>

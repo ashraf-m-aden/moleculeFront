@@ -213,8 +213,9 @@ Trois chemins, à supporter tous les trois :
 
 1. **Manuel** — le pharmacien sait qu'il faut commander.
 2. **Sur seuil** — le stock passe sous le stock minimum, le produit entre dans une liste de réassort.
+   ✅ implémenté : `/approvisionnement/reassort`.
 3. **Proposition calculée** — à partir des ventes moyennes, du délai fournisseur et d'un stock de
-   sécurité :
+   sécurité. Bloqué tant que la vente n'existe pas (lot 3) :
 
    ```
    quantité proposée ≈ (vente moyenne/jour × (délai fournisseur + couverture souhaitée))
@@ -241,13 +242,15 @@ l'information entre dans le système ; une erreur ici se propage partout.
 **Contrôles à faire, dans cet ordre :**
 
 1. **Conformité du colis** — chaîne du froid respectée ? Si un produit réfrigéré est arrivé chaud,
-   il est refusé en bloc, pas rangé.
+   il est refusé en bloc, pas rangé. ✅ implémenté (refus du lot précis, pas de toute la réception).
 2. **Quantité** reçue vs commandée → l'écart devient un **reliquat** (attendu plus tard) ou une
    **annulation de ligne**.
-3. **État** — casse, emballage ouvert → refus de la ligne ou litige.
-4. **Péremption acceptable** — refuser un lot qui périme trop tôt pour être écoulé. Seuil à fixer
-   (proposition : refus si la péremption est à moins de 6 mois, alerte entre 6 et 12 mois)
-   *(à confirmer)*.
+3. **État** — casse, emballage ouvert → refus de la ligne ou litige. ✅ implémenté (refus de lot, pas
+   encore de litige/avoir formel — voir `docs/reuse-totalis.md`).
+4. **Péremption acceptable** — refuser un lot qui périme trop tôt pour être écoulé. ✅ tranché et
+   implémenté : refus si la péremption est à moins de 6 mois (180 jours), alerte entre 6 et 12 mois
+   (365 jours) — avec contournement explicite et tracé (AuditLog) si le pharmacien l'accepte quand
+   même, jamais un blocage sans recours (§4, « le contournement est tracé, pas interdit »).
 
 **Saisie obligatoire par ligne reçue :** produit, quantité, **n° de lot**, **date de péremption**,
 prix d'achat réel.

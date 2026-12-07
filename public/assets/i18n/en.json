@@ -325,6 +325,24 @@
         "CONFIRM_CLORE": "Close this order? The undelivered remainder will be written off."
       }
     },
+    "REASSORT": {
+      "TITLE": "Reorder list",
+      "EMPTY": "No product is below its minimum stock threshold right now.",
+      "ERREUR_CHARGEMENT": "Could not load the reorder list",
+      "COL_STOCK_ACTUEL": "Current stock",
+      "COL_STOCK_MINIMUM": "Minimum stock",
+      "COL_QUANTITE_SUGGEREE": "Suggested quantity",
+      "COL_FOURNISSEUR_PREFERE": "Preferred supplier",
+      "COL_CRITICITE": "Criticality",
+      "RUPTURE": "Out of stock",
+      "INDISPENSABLE": "Essential",
+      "SOUS_SEUIL": "Below threshold",
+      "AIDE": {
+        "TITRE": "Reorder list",
+        "P1": "This list gathers products whose current stock has fallen to or below the minimum stock set on their record — threshold-based need detection.",
+        "P2": "The suggested quantity comes from the reorder quantity if set, otherwise from the maximum stock. Nothing is automatic: turning this signal into an order is up to you."
+      }
+    },
     "RECEPTION": {
       "TITLE": "Receive delivery",
       "AIDE": {
@@ -340,9 +358,19 @@
       "DATE_PEREMPTION": "Expiry date",
       "PRIX_ACHAT_REEL": "Actual purchase price",
       "EMPLACEMENT": "Location",
+      "CHAINE_DU_FROID_RESPECTEE": "Cold chain respected",
+      "ETAT_CONFORME": "Package condition OK (no damage, packaging intact)",
+      "PEREMPTION_COURTE_AVERTISSEMENT": "Expiry under 6 months — will be refused unless confirmed below",
+      "ACCEPTER_PEREMPTION_COURTE": "I accept this batch despite an expiry under 6 months",
       "SUBMIT": "Confirm receipt",
       "RESULT_TITLE": "Batches created",
+      "LIGNES_REFUSEES_TITLE": "Refused lines",
+      "LIGNES_REFUSEES_INTRO": "These batches were not received — fix them and receive them separately if needed.",
+      "MOTIF_CHAINE_DU_FROID_ROMPUE": "Cold chain broken",
+      "MOTIF_ETAT_NON_CONFORME": "Non-conforming condition (damage/packaging)",
+      "MOTIF_PEREMPTION_TROP_COURTE": "Expiry too short",
       "WARNING_PEREMPTION": "Expiry approaching",
+      "WARNING_PEREMPTION_CONTOURNEE": "Short expiry accepted despite the default refusal (logged)",
       "WARNING_MARGE_NEGATIVE": "Negative margin: purchase price exceeds sale price",
       "ERREUR_RECEPTION": "Could not save the receipt",
       "ERREUR_AUCUN_LOT": "Add at least one batch before confirming",

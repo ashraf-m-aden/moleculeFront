@@ -10,6 +10,11 @@ import { ROLES_GESTION_COMMANDES } from 'core/structure/approvisionnement-roles'
 export const approvisionnementRoutes: Routes = [
   { path: '', redirectTo: 'commandes', pathMatch: 'full' },
   {
+    path: 'reassort',
+    canActivate: [rolesGuard(...ROLES_GESTION_COMMANDES)],
+    loadComponent: () => import('./reassort/reassort-list/reassort-list.component').then((m) => m.ReassortListComponent),
+  },
+  {
     path: 'commandes',
     loadComponent: () =>
       import('./commandes/commande-list/commande-list.component').then((m) => m.CommandeListComponent),
