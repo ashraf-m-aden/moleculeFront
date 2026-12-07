@@ -5,11 +5,12 @@ import { AuthService } from 'services/core/auth.service';
 import { getRoleLabel } from 'core/structure/role';
 import { accessibleDashboardModules } from 'core/structure/dashboard-modules';
 import { ModuleIconComponent } from 'shared/module-icon/module-icon.component';
+import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [TranslateModule, RouterLink, ModuleIconComponent],
+  imports: [TranslateModule, RouterLink, ModuleIconComponent, AideBoutonComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })

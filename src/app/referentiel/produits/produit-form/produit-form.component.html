@@ -1,8 +1,15 @@
 <div class="page">
   <div class="page-header">
-    <h1>
-      {{ (idEdition ? 'REFERENTIEL.PRODUITS.FORM.TITLE_EDIT' : 'REFERENTIEL.PRODUITS.FORM.TITLE_NEW') | translate }}
-    </h1>
+    <div class="page-header__title-group">
+      <app-retour-bouton vers="/referentiel/produits" />
+      <h1>
+        {{ (idEdition ? 'REFERENTIEL.PRODUITS.FORM.TITLE_EDIT' : 'REFERENTIEL.PRODUITS.FORM.TITLE_NEW') | translate }}
+        <app-aide-bouton
+          [titre]="'REFERENTIEL.PRODUITS.AIDE_FORM.TITRE' | translate"
+          [paragraphes]="['REFERENTIEL.PRODUITS.AIDE_FORM.P1' | translate, 'REFERENTIEL.PRODUITS.AIDE_FORM.P2' | translate]"
+        />
+      </h1>
+    </div>
   </div>
 
   @if (error()) {

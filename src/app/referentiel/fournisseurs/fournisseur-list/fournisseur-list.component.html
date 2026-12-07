@@ -1,6 +1,12 @@
 <div class="page">
   <div class="page-header">
-    <h1>{{ 'REFERENTIEL.FOURNISSEURS.TITLE' | translate }}</h1>
+    <h1>
+      {{ 'REFERENTIEL.FOURNISSEURS.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'REFERENTIEL.FOURNISSEURS.AIDE_LISTE.TITRE' | translate"
+        [paragraphes]="['REFERENTIEL.FOURNISSEURS.AIDE_LISTE.P1' | translate, 'REFERENTIEL.FOURNISSEURS.AIDE_LISTE.P2' | translate]"
+      />
+    </h1>
     @if (peutEcrire()) {
       <div class="page-header__actions">
         <app-csv-import
@@ -55,8 +61,14 @@
             <tr>
               <td>{{ fournisseur.raisonSociale }}</td>
               <td>{{ typeLabels[fournisseur.type] }}</td>
-              <td>{{ fournisseur.contactNom }} {{ fournisseur.contactEmail ? '· ' + fournisseur.contactEmail : '' }}</td>
-              <td>{{ fournisseur.delaiLivraisonMoyenJours ?? '—' }}</td>
+              <td>
+                @if (fournisseur.contactNom && fournisseur.contactEmail) {
+                  {{ fournisseur.contactNom }} · {{ fournisseur.contactEmail }}
+                } @else {
+                  {{ fournisseur.contactNom || fournisseur.contactEmail || '—' }}
+                }
+              </td>
+              <td>{{ fournisseur.delaiLivraisonMoyenJours != null ? fournisseur.delaiLivraisonMoyenJours + ' j' : '—' }}</td>
               <td>
                 @if (fournisseur.enabled) {
                   <span class="badge badge--success">{{ 'REFERENTIEL.FOURNISSEURS.ACTIVE' | translate }}</span>

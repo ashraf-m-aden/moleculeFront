@@ -1,6 +1,12 @@
 <div class="page">
   <div class="page-header">
-    <h1>{{ 'REFERENTIEL.PRODUITS.TITLE' | translate }}</h1>
+    <h1>
+      {{ 'REFERENTIEL.PRODUITS.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'REFERENTIEL.PRODUITS.AIDE_LISTE.TITRE' | translate"
+        [paragraphes]="['REFERENTIEL.PRODUITS.AIDE_LISTE.P1' | translate, 'REFERENTIEL.PRODUITS.AIDE_LISTE.P2' | translate]"
+      />
+    </h1>
     @if (peutEcrire()) {
       <div class="page-header__actions">
         <app-csv-import

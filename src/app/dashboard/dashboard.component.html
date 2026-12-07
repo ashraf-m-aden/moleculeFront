@@ -2,7 +2,13 @@
   <div class="dashboard__welcome">
     <p class="dashboard__eyebrow">{{ 'DASHBOARD.WELCOME' | translate }}</p>
     @if (user(); as u) {
-      <h1>{{ 'DASHBOARD.HELLO' | translate }}, {{ u.name }}</h1>
+      <h1>
+        {{ 'DASHBOARD.HELLO' | translate }}, {{ u.name }}
+        <app-aide-bouton
+          [titre]="'DASHBOARD.AIDE.TITRE' | translate"
+          [paragraphes]="['DASHBOARD.AIDE.P1' | translate, 'DASHBOARD.AIDE.P2' | translate]"
+        />
+      </h1>
     }
     @if (roleLabels().length) {
       <div class="dashboard__roles">

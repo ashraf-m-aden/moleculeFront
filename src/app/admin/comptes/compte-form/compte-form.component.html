@@ -1,6 +1,15 @@
 <div class="page">
   <div class="page-header">
-    <h1>{{ (idEdition ? 'ADMIN.COMPTES.FORM.TITLE_EDIT' : 'ADMIN.COMPTES.FORM.TITLE_NEW') | translate }}</h1>
+    <div class="page-header__title-group">
+      <app-retour-bouton vers="/admin/comptes" />
+      <h1>
+        {{ (idEdition ? 'ADMIN.COMPTES.FORM.TITLE_EDIT' : 'ADMIN.COMPTES.FORM.TITLE_NEW') | translate }}
+        <app-aide-bouton
+          [titre]="'ADMIN.COMPTES.AIDE_FORM.TITRE' | translate"
+          [paragraphes]="['ADMIN.COMPTES.AIDE_FORM.P1' | translate, 'ADMIN.COMPTES.AIDE_FORM.P2' | translate]"
+        />
+      </h1>
+    </div>
   </div>
 
   @if (error()) {

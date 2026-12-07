@@ -10,6 +10,7 @@ import { RAYON_LABELS } from 'core/structure/produit-labels';
 import { Produit } from 'core/types/Produit';
 import { RapportImport } from 'core/types/Import';
 import { CsvImportComponent } from 'shared/csv-import/csv-import.component';
+import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 
 // Mêmes noms de colonnes que CHAMPS_TEXTE_PRODUIT/CHAMPS_NUMERIQUES_PRODUIT/
 // CHAMPS_BOOLEENS_PRODUIT dans molecule-plus-back/app/routes/produit.js —
@@ -47,7 +48,7 @@ const COLONNES_MODELE_PRODUITS = [
 @Component({
   selector: 'app-produit-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent],
   templateUrl: './produit-list.component.html',
 })
 export class ProduitListComponent {

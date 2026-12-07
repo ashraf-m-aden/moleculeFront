@@ -1,0 +1,31 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+.aide-bouton {
+  @include flex-center;
+  // `flex-center` pose `display:flex` (bloc) — posé inline dans un <h1> à
+  // côté du titre (voir les écrans appelants), il faut `inline-flex` pour
+  // que `vertical-align` ait un effet et que le bouton suive le texte au
+  // lieu de passer à la ligne.
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: $spacing-2;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: $radius-full;
+  border: 1.5px solid $color-primary;
+  background: $color-white;
+  color: $color-primary;
+  font-size: $font-xs;
+  font-weight: $font-bold;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: $transition-base;
+
+  &:hover {
+    background: $color-primary;
+    color: $color-white;
+  }
+}

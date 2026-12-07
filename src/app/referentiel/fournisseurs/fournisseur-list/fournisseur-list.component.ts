@@ -10,6 +10,7 @@ import { TYPE_FOURNISSEUR_LABELS } from 'core/structure/fournisseur-labels';
 import { Fournisseur } from 'core/types/Fournisseur';
 import { RapportImport } from 'core/types/Import';
 import { CsvImportComponent } from 'shared/csv-import/csv-import.component';
+import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 
 // Mêmes noms de colonnes que CHAMPS_TEXTE_FOURNISSEUR dans
 // molecule-plus-back/app/routes/fournisseur.js.
@@ -28,7 +29,7 @@ const COLONNES_MODELE_FOURNISSEURS = [
 @Component({
   selector: 'app-fournisseur-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent],
   templateUrl: './fournisseur-list.component.html',
 })
 export class FournisseurListComponent {

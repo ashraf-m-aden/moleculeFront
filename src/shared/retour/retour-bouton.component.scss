@@ -1,0 +1,30 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+// Même traitement visuel que .shell__toggle (layout/shell/shell.component.scss)
+// — c'est délibéré, cette flèche reprend littéralement son ancienne icône.
+.retour-bouton {
+  @include flex-center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: $radius-lg;
+  color: $color-text-muted;
+  cursor: pointer;
+  transition: $transition-fast;
+  -webkit-tap-highlight-color: transparent;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    background: $color-gray-100;
+    color: $color-text-primary;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}

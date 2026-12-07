@@ -5,11 +5,12 @@ import { TranslateModule } from '@ngx-translate/core';
 import { CompteService } from 'services/admin/compte.service';
 import { getRoleLabel } from 'core/structure/role';
 import { UserLoad } from 'core/types/User';
+import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 
 @Component({
   selector: 'app-compte-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule],
+  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent],
   templateUrl: './compte-list.component.html',
 })
 export class CompteListComponent {

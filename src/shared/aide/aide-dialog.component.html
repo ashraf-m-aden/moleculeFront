@@ -1,0 +1,11 @@
+<div class="aide-dialog">
+  <h2 class="aide-dialog__titre">{{ data.titre }}</h2>
+  <div class="aide-dialog__corps">
+    @for (paragraphe of data.paragraphes; track $index) {
+      <p>{{ paragraphe }}</p>
+    }
+  </div>
+  <div class="aide-dialog__actions">
+    <button class="btn-primary" type="button" (click)="fermer()">{{ 'SHARED.AIDE.FERMER' | translate }}</button>
+  </div>
+</div>

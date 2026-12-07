@@ -6,6 +6,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { FournisseurService } from 'services/referentiel/fournisseur.service';
 import { FournisseurInput } from 'core/types/Fournisseur';
 import { TYPE_FOURNISSEUR_OPTIONS } from 'core/structure/fournisseur-labels';
+import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 
 function modeleVide(): FournisseurInput {
   return {
@@ -24,7 +26,7 @@ function modeleVide(): FournisseurInput {
 @Component({
   selector: 'app-fournisseur-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
   templateUrl: './fournisseur-form.component.html',
 })
 export class FournisseurFormComponent {

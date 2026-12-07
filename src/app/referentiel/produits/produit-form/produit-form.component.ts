@@ -8,6 +8,8 @@ import { FournisseurService } from 'services/referentiel/fournisseur.service';
 import { ProduitInput } from 'core/types/Produit';
 import { Fournisseur } from 'core/types/Fournisseur';
 import { RAYON_OPTIONS, LISTE_REGLEMENTAIRE_OPTIONS } from 'core/structure/produit-labels';
+import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 
 function modeleVide(): ProduitInput {
   return {
@@ -45,7 +47,7 @@ function modeleVide(): ProduitInput {
 @Component({
   selector: 'app-produit-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
   templateUrl: './produit-form.component.html',
 })
 export class ProduitFormComponent {
