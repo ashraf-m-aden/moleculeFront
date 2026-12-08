@@ -1,14 +1,17 @@
 # Maquettes de l'écran de vente (lot 3)
 
-> **État : maquettes seulement.** Rien de cet écran n'existe dans `src/` ni dans
-> `molecule-plus-back` au moment où ce document est écrit — ni composant, ni route, ni type
-> `Vente`/`SessionCaisse`/`Paiement`, ni affectation FEFO. Ce document fige les **décisions de
-> design prises avant de coder**, et surtout les questions métier qu'il a fait remonter.
+> **État au moment de l'écriture de ce document (décisions de design + questions métier ci-dessous,
+> toujours valables) : maquettes seulement**, rien dans `src/` ni dans `molecule-plus-back`. **Depuis**,
+> le module `vente-caisse` a en réalité été construit directement en code sans attendre la reprise de
+> cette maquette, puis le comptoir a été reskinné dessus après coup — voir la note en tête de
+> « Portée du travail restant » plus bas et `CLAUDE.md` pour l'état actuel.
 
 L'écran de vente est le cœur du produit ([`metier-officine.md` §8](metier-officine.md#8-la-vente-au-comptoir)
 — « tout le reste existe pour que cet écran soit rapide et juste »). Il a donc été maquetté
 **avant** d'écrire la moindre ligne de module, contrairement à `referentiel` ou
-`approvisionnement` qui ont été conçus directement en code à partir du métier.
+`approvisionnement` qui ont été conçus directement en code à partir du métier — bien que, dans la
+pratique, le code soit finalement arrivé avant que cette maquette ne soit réconciliée avec lui (voir
+plus bas).
 
 ## Fichiers
 
@@ -130,17 +133,33 @@ Reportées dans [`metier-officine.md` §17](metier-officine.md#17-points-à-conf
 
 ## Portée du travail restant
 
-Ce qui n'existe pas encore et que l'écran suppose — à poser dans l'ordre, pas en parallèle :
+> **Mise à jour** : ce document a été écrit avant que le module `vente-caisse` existe dans le code —
+> la section ci-dessous décrivait donc, à l'origine, tout ce qui restait à construire. Le module
+> entier (backend et front : `SessionCaisse`/`Vente`/`Paiement`, FEFO, `MouvementStock`,
+> numérotation, et le comptoir lui-même) a depuis été construit **directement en code**, sans
+> attendre que cette maquette soit reprise — voir `CLAUDE.md` § « Module `vente-caisse` ». Ce n'est
+> qu'après coup que `vente-comptoir` a été reskinné sur la piste « scan d'abord » décrite ici (voir
+> `CLAUDE.md` § « Écran de vente — rebâti sur la piste scan d'abord »). Ce qui suit distingue donc ce
+> qui est fait de ce qui manque encore, plutôt que de décrire un écran entièrement à construire.
 
-- **Backend** (`molecule-plus-back`) : modèles `SessionCaisse` / `Vente` / `Paiement`, affectation
-  FEFO à la vente, écriture des `MouvementStock` de sortie, numérotation séquentielle inaltérable
-  du ticket, contrôles bloquants + traçabilité des levées dans `AuditLog`, clôture avec écart.
-  §8.1 note un **vide confirmé côté Totalis** : son module « caisse » est de l'encaissement de
-  factures et du reporting, il n'y a aucun modèle de poste de caisse à récupérer (voir
-  [`reuse-totalis.md`](reuse-totalis.md)).
-- **Front** : module `src/app/vente/`, routes gardées (`ModuleName.VENTE_CAISSE` existe déjà dans
-  `MODULE_ACCESS`), types `core/types/`, services `services/vente/`, et la gestion clavier globale
-  que les 7 états supposent.
-- **Les écrans d'aide** (`shared/aide`) et la flèche de retour (`shared/retour`) suivent les règles
-  déjà posées dans `CLAUDE.md` — l'écran de vente est un point d'entrée de module, donc aide oui,
-  flèche de retour non.
+Fait :
+
+- Comptoir reskinné (`vente-comptoir.component.*`) : champ de scan, ticket, panneau d'encaissement
+  `F12`, levée de blocage ordonnance `F9` (liste fermée de motifs), mise en attente `F8`, `Échap`.
+
+Pas fait, par choix documenté (voir `CLAUDE.md` pour le détail de chaque écart) :
+
+- **Réservation de stock pour une vente en attente** — toujours la question ouverte §17 entrée 20,
+  non tranchée. Tant qu'elle ne l'est pas, `F8` reste une mise de côté côté navigateur uniquement,
+  sans effet sur le stock.
+- **Les deux listes fermées, non validées par un pharmacien** — motifs de levée de blocage
+  (`core/structure/vente-caisse-motifs.ts`, repris des 4 propositions ci-dessus) et motifs d'écart de
+  caisse (jamais écrits, voir le point suivant).
+- **L'état 7 (clôture)** — `session-detail` garde son rapprochement théorique/compté déjà existant,
+  sans le reskin visuel ni la justification d'écart par liste fermée.
+- **`F2` (client) et `F4` (remise)** — aucun modèle `Client` ni champ de remise n'existe ; visibles
+  dans le panneau de raccourcis mais désactivés en permanence, libellés « pas encore disponible ».
+- **La double identification pharmacien pour lever un blocage** (état 3 de la maquette) — le backend
+  vérifie déjà le rôle de l'opérateur connecté (`ROLES_DISPENSATION`), pas celui d'une deuxième
+  personne qui s'authentifierait à la volée sans fermer la session en cours ; cette fonctionnalité
+  n'existe pas et n'a pas été construite ici.

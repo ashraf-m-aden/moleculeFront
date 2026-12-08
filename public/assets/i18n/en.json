@@ -525,14 +525,38 @@
     },
     "COMPTOIR": {
       "TITLE": "Counter",
-      "SECTION_RECHERCHE": "Add a product",
-      "SEARCH_PLACEHOLDER": "Name, INN, barcode, internal code…",
+      "SESSION": "Session",
+      "OUVERTE_A": "opened at",
+      "CLOTURER": "Close",
+      "SCAN_PLACEHOLDER": "Scan a product, or type a name / an INN…",
+      "DERNIERE_VENTE": "Last sale",
       "AJOUTER": "Add",
-      "SECTION_PANIER": "Cart",
-      "PANIER_VIDE": "The cart is empty — search for a product above.",
+      "PANIER_VIDE_TITRE": "No line yet",
+      "PANIER_VIDE": "Scan or search for a product to start the ticket.",
       "COL_PRIX_UNITAIRE": "Unit price",
       "TOTAL_VENTE": "Total",
-      "MOTIF_ORDONNANCE_PLACEHOLDER": "Reason (prescription not captured) — required",
+      "A_PAYER": "Due",
+      "ANNULER": "Cancel",
+      "CONFIRM_ABANDON": "Abandon this ticket? The current cart will be cleared.",
+      "KEYS": {
+        "BIENTOT": "Not available yet",
+        "CLIENT": "Identify the customer",
+        "REMISE": "Discount",
+        "LEVER_ORDONNANCE": "Clear a prescription check",
+        "METTRE_ATTENTE": "Put on hold",
+        "VOIR_ATTENTE": "Sales on hold · {{n}}",
+        "ABANDONNER": "Abandon",
+        "ENCAISSER": "Check out"
+      },
+      "ORDONNANCE": {
+        "BLOQUEE": "Prescription required · F9 to choose a reason",
+        "NON_HABILITE": "Prescription required · role not authorised",
+        "TITRE_PANEL": "Clear check · prescription",
+        "TEXTE": "\"{{produit}}\" requires a prescription. Choose the reason justifying the sale, kept for inspection.",
+        "MOTIF": "Logged reason",
+        "PRECISION": "Note (optional)",
+        "CONFIRMER": "Confirm and continue"
+      },
       "SECTION_PAIEMENT": "Payment",
       "COL_MOYEN": "Method",
       "COL_MONTANT": "Amount",
@@ -542,10 +566,25 @@
       "TOTAL_PAIEMENTS": "Total payments",
       "SUBMIT": "Confirm sale",
       "ERREUR_VENTE": "Could not save the sale",
+      "PAIEMENT": {
+        "TITRE_PANEL": "Checkout",
+        "RESTE": "Still due"
+      },
+      "ATTENTE": {
+        "BADGE": "{{n}} on hold",
+        "REPRENDRE_HINT": "resume a sale on hold",
+        "TITRE_PANEL": "Sales on hold",
+        "ARTICLES": "items",
+        "MIS_DE_COTE_PAR": "put on hold at {{heure}} by {{nom}}",
+        "REPRENDRE": "Resume",
+        "ABANDONNER": "Abandon this cart",
+        "SUCCES_MISE_DE_COTE": "Sale put on hold."
+      },
       "AIDE": {
         "TITRE": "The counter",
-        "P1": "Search for a product, add it to the cart, then check out — possibly with several payment methods (mixed payment).",
-        "P2": "The batch delivered is chosen automatically by the system (FEFO: the batch expiring soonest first) — you don't need to pick one yourself."
+        "P1": "Scan or search for a product, adjust the quantity, then press F12 to check out — possibly with several payment methods (mixed payment).",
+        "P2": "The batch delivered is chosen automatically by the system (FEFO: the batch expiring soonest first) — you don't need to pick one yourself.",
+        "P3": "A product requiring a prescription blocks checkout (F12) until a reason is chosen with F9 — only some roles can do this. F8 puts the current ticket on hold to serve another customer; nothing is reserved in stock while it waits."
       }
     },
     "VENTES": {

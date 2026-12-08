@@ -1,10 +1,14 @@
-<div class="page">
+<div class="page comptoir">
   <div class="page-header">
     <h1>
       {{ 'VENTE_CAISSE.COMPTOIR.TITLE' | translate }}
       <app-aide-bouton
         [titre]="'VENTE_CAISSE.COMPTOIR.AIDE.TITRE' | translate"
-        [paragraphes]="['VENTE_CAISSE.COMPTOIR.AIDE.P1' | translate, 'VENTE_CAISSE.COMPTOIR.AIDE.P2' | translate]"
+        [paragraphes]="[
+          'VENTE_CAISSE.COMPTOIR.AIDE.P1' | translate,
+          'VENTE_CAISSE.COMPTOIR.AIDE.P2' | translate,
+          'VENTE_CAISSE.COMPTOIR.AIDE.P3' | translate,
+        ]"
       />
     </h1>
   </div>
@@ -13,155 +17,258 @@
     <p class="state-message state-message--error">{{ error() | translate }}</p>
   }
 
-  <div class="form-card form-card--wide">
-    <fieldset class="form-section">
-      <legend>{{ 'VENTE_CAISSE.COMPTOIR.SECTION_RECHERCHE' | translate }}</legend>
-      <form class="search-bar" (ngSubmit)="rechercher()">
-        <input
-          class="search-bar__input"
-          type="text"
-          name="recherche"
-          [(ngModel)]="recherche"
-          (ngModelChange)="rechercher()"
-          [placeholder]="'VENTE_CAISSE.COMPTOIR.SEARCH_PLACEHOLDER' | translate"
-        />
-      </form>
-      @if (resultatsRecherche().length > 0) {
-        <div class="data-table-wrap">
-          <table class="data-table">
-            <tbody>
-              @for (produit of resultatsRecherche(); track produit._id) {
-                <tr>
-                  <td>{{ produit.nom }} <span class="state-message">({{ produit.codeInterne }})</span></td>
-                  <td>{{ produit.prixVenteTTC ?? '—' }}</td>
-                  <td class="data-table__actions">
-                    <button type="button" class="btn-secondary" (click)="ajouterProduit(produit)">
-                      {{ 'VENTE_CAISSE.COMPTOIR.AJOUTER' | translate }}
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+  @if (session()) {
+    <div class="comptoir__sess">
+      <span class="comptoir__dot"></span>
+      <span class="comptoir__sess-id">{{ 'VENTE_CAISSE.COMPTOIR.SESSION' | translate }} · {{ session()!.poste }}</span>
+      <span class="comptoir__sess-meta">
+        {{ nomOperateur(session()) }} · {{ 'VENTE_CAISSE.COMPTOIR.OUVERTE_A' | translate }}
+        {{ session()!.dateOuverture | date: 'HH:mm' }}
+      </span>
+      <span class="comptoir__sp"></span>
+      @if (attente.tickets().length > 0) {
+        <span class="badge badge--muted">
+          {{ 'VENTE_CAISSE.COMPTOIR.ATTENTE.BADGE' | translate: { n: attente.tickets().length } }}
+        </span>
       }
-    </fieldset>
+      <a class="btn-secondary" [routerLink]="['/vente-caisse/sessions', session()!._id]">
+        {{ 'VENTE_CAISSE.COMPTOIR.CLOTURER' | translate }}
+      </a>
+    </div>
+  }
 
-    <fieldset class="form-section">
-      <legend>{{ 'VENTE_CAISSE.COMPTOIR.SECTION_PANIER' | translate }}</legend>
-      @if (lignes.length === 0) {
-        <p class="state-message">{{ 'VENTE_CAISSE.COMPTOIR.PANIER_VIDE' | translate }}</p>
-      } @else {
-        <div class="data-table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>{{ 'STOCK_LOTS.LOTS.COL_PRODUIT' | translate }}</th>
-                <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_QUANTITE' | translate }}</th>
-                <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_PRIX_UNITAIRE' | translate }}</th>
-                <th>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_TOTAL' | translate }}</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (ligne of lignes; track ligne.produit._id; let index = $index) {
-                <tr>
-                  <td>
-                    {{ ligne.produit.nom }}
-                    @if (ligne.produit.ordonnanceObligatoire) {
-                      <div>
-                        <input
-                          type="text"
-                          required
-                          [name]="'motifOrdonnance' + index"
-                          [(ngModel)]="ligne.motifOrdonnance"
-                          [placeholder]="'VENTE_CAISSE.COMPTOIR.MOTIF_ORDONNANCE_PLACEHOLDER' | translate"
-                        />
-                      </div>
-                    }
-                  </td>
-                  <td>
-                    <input type="number" min="1" step="1" required [name]="'quantite' + index" [(ngModel)]="ligne.quantite" />
-                  </td>
-                  <td>{{ ligne.produit.prixVenteTTC ?? 0 }}</td>
-                  <td>{{ totalLigne(ligne) | number }}</td>
-                  <td class="data-table__actions">
-                    <button type="button" (click)="supprimerLigne(index)">
-                      {{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colspan="3">{{ 'VENTE_CAISSE.COMPTOIR.TOTAL_VENTE' | translate }}</td>
-                <td>{{ total() | number }}</td>
-                <td></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+  <div class="comptoir__scan">
+    <input
+      #champScan
+      class="comptoir__scan-input"
+      type="text"
+      autofocus
+      [(ngModel)]="recherche"
+      (ngModelChange)="rechercher()"
+      (keydown.enter)="onScanEntree()"
+      [placeholder]="'VENTE_CAISSE.COMPTOIR.SCAN_PLACEHOLDER' | translate"
+    />
+    <div class="comptoir__scan-hint">
+      @if (dernierTicket()) {
+        {{ 'VENTE_CAISSE.COMPTOIR.DERNIERE_VENTE' | translate }} {{ dernierTicket()!.dateVente | date: 'HH:mm' }} ·
+        {{ dernierTicket()!.total | number }}&nbsp;DJF
       }
-    </fieldset>
-
-    <fieldset class="form-section">
-      <legend>{{ 'VENTE_CAISSE.COMPTOIR.SECTION_PAIEMENT' | translate }}</legend>
-      <div class="data-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MOYEN' | translate }}</th>
-              <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MONTANT' | translate }}</th>
-              <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MONTANT_RECU' | translate }}</th>
-              <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_RENDU' | translate }}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (paiement of paiements; track $index; let index = $index) {
-              <tr>
-                <td>
-                  <select [name]="'typePaiement' + index" [(ngModel)]="paiement.typePaiement">
-                    <option value="" disabled>—</option>
-                    @for (type of typesPaiement(); track type._id) {
-                      <option [value]="type._id">{{ type.nom }}</option>
-                    }
-                  </select>
-                </td>
-                <td>
-                  <input type="number" min="0" step="1" [name]="'montant' + index" [(ngModel)]="paiement.montant" (focus)="completerDernierMontant(index)" />
-                </td>
-                <td>
-                  @if (estEspeces(paiement.typePaiement)) {
-                    <input type="number" min="0" step="1" [name]="'montantRecu' + index" [(ngModel)]="paiement.montantRecu" />
-                  } @else {
-                    —
-                  }
-                </td>
-                <td>{{ rendu(paiement) ?? '—' }}</td>
-                <td class="data-table__actions">
-                  <button type="button" (click)="supprimerPaiement(index)">
-                    {{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      <button class="btn-secondary" type="button" (click)="ajouterPaiement()">
-        {{ 'VENTE_CAISSE.COMPTOIR.ADD_PAIEMENT' | translate }}
-      </button>
-      <p class="state-message">
-        {{ 'VENTE_CAISSE.COMPTOIR.TOTAL_PAIEMENTS' | translate }} : {{ totalPaiements() | number }} / {{ total() | number }}
-      </p>
-    </fieldset>
-
-    <div class="form-actions">
-      <button class="btn-primary" type="button" [disabled]="!peutValider()" (click)="valider()">
-        {{ 'VENTE_CAISSE.COMPTOIR.SUBMIT' | translate }}
-      </button>
+      @if (attente.tickets().length > 0) {
+        <br />
+        <strong>F8</strong> {{ 'VENTE_CAISSE.COMPTOIR.ATTENTE.REPRENDRE_HINT' | translate }}
+      }
     </div>
   </div>
+
+  @if (resultatsRecherche().length > 0) {
+    <div class="comptoir__candidats data-table-wrap">
+      <table class="data-table">
+        <tbody>
+          @for (produit of resultatsRecherche(); track produit._id) {
+            <tr>
+              <td>{{ produit.nom }} <span class="state-message">({{ produit.codeInterne }})</span></td>
+              <td class="data-table__col-prix">{{ produit.prixVenteTTC ?? '—' }}</td>
+              <td class="data-table__col-actions">
+                <button type="button" class="btn-secondary" (click)="ajouterProduit(produit)">
+                  {{ 'VENTE_CAISSE.COMPTOIR.AJOUTER' | translate }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="comptoir__grid">
+    <section class="comptoir__ticket">
+      @if (lignes.length === 0) {
+        <div class="comptoir__empty">
+          <strong>{{ 'VENTE_CAISSE.COMPTOIR.PANIER_VIDE_TITRE' | translate }}</strong>
+          <p>{{ 'VENTE_CAISSE.COMPTOIR.PANIER_VIDE' | translate }}</p>
+        </div>
+      } @else {
+        <div class="comptoir__thead">
+          <span>{{ 'STOCK_LOTS.LOTS.COL_PRODUIT' | translate }}</span>
+          <span>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_QUANTITE' | translate }}</span>
+          <span>{{ 'VENTE_CAISSE.COMPTOIR.COL_PRIX_UNITAIRE' | translate }}</span>
+          <span>{{ 'APPROVISIONNEMENT.COMMANDES.FORM.COL_TOTAL' | translate }}</span>
+        </div>
+        @for (ligne of lignes; track ligne.produit._id; let index = $index) {
+          <div class="comptoir__ln" [class.comptoir__ln--bloc]="ligneBloquee(ligne)">
+            <div class="comptoir__ln-info">
+              <div class="comptoir__ln-nom">{{ ligne.produit.nom }}</div>
+              <div class="comptoir__ln-meta">
+                <span>{{ RAYON_LABELS[ligne.produit.rayon] }}</span>
+                @if (ligneNonHabilitee(ligne)) {
+                  <span class="badge badge--danger">{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.NON_HABILITE' | translate }}</span>
+                } @else if (ligneBloquee(ligne)) {
+                  <button type="button" class="badge badge--danger comptoir__chip-action" (click)="ouvrirLigneOrdonnance(index)">
+                    {{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.BLOQUEE' | translate }}
+                  </button>
+                } @else if (ligne.produit.ordonnanceObligatoire) {
+                  <span class="badge badge--success">{{ ligne.motifOrdonnance }}</span>
+                }
+              </div>
+            </div>
+            <input class="comptoir__ln-qte" type="number" min="1" step="1" required [name]="'quantite' + index" [(ngModel)]="ligne.quantite" />
+            <span class="comptoir__num">{{ ligne.produit.prixVenteTTC ?? 0 }}</span>
+            <span class="comptoir__num comptoir__num--total">{{ totalLigne(ligne) | number }}</span>
+            <button
+              type="button"
+              class="comptoir__ln-suppr"
+              (click)="supprimerLigne(index)"
+              [attr.aria-label]="'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate"
+            >
+              ×
+            </button>
+          </div>
+        }
+      }
+    </section>
+
+    <aside class="comptoir__side">
+      <div class="comptoir__total">
+        <span>{{ 'VENTE_CAISSE.COMPTOIR.A_PAYER' | translate }}</span>
+        <strong [class.comptoir__total--zero]="total() === 0">{{ total() | number }}</strong>
+        <small>DJF</small>
+      </div>
+      <div class="comptoir__keys">
+        <button type="button" class="comptoir__key" disabled [title]="'VENTE_CAISSE.COMPTOIR.KEYS.BIENTOT' | translate">
+          <span class="comptoir__kbd">F2</span> {{ 'VENTE_CAISSE.COMPTOIR.KEYS.CLIENT' | translate }}
+        </button>
+        <button type="button" class="comptoir__key" disabled [title]="'VENTE_CAISSE.COMPTOIR.KEYS.BIENTOT' | translate">
+          <span class="comptoir__kbd">F4</span> {{ 'VENTE_CAISSE.COMPTOIR.KEYS.REMISE' | translate }}
+        </button>
+        <button
+          type="button"
+          class="comptoir__key"
+          [class.comptoir__key--hot]="premiereLigneBloqueeIndex() !== -1"
+          [disabled]="premiereLigneBloqueeIndex() === -1"
+          (click)="ouvrirPremiereLigneOrdonnance()"
+        >
+          <span class="comptoir__kbd">F9</span> {{ 'VENTE_CAISSE.COMPTOIR.KEYS.LEVER_ORDONNANCE' | translate }}
+        </button>
+        <button
+          type="button"
+          class="comptoir__key"
+          [class.comptoir__key--hot]="lignes.length === 0 && attente.tickets().length > 0"
+          [disabled]="lignes.length === 0 && attente.tickets().length === 0"
+          (click)="basculerAttente()"
+        >
+          <span class="comptoir__kbd">F8</span>
+          {{
+            (lignes.length > 0 ? 'VENTE_CAISSE.COMPTOIR.KEYS.METTRE_ATTENTE' : 'VENTE_CAISSE.COMPTOIR.KEYS.VOIR_ATTENTE')
+              | translate: { n: attente.tickets().length }
+          }}
+        </button>
+        <button type="button" class="comptoir__key" [disabled]="lignes.length === 0" (click)="echap()">
+          <span class="comptoir__kbd">Échap</span> {{ 'VENTE_CAISSE.COMPTOIR.KEYS.ABANDONNER' | translate }}
+        </button>
+        <button type="button" class="comptoir__key comptoir__key--pay" [disabled]="!lignesValides() || saving()" (click)="ouvrirPaiement()">
+          <span class="comptoir__kbd">F12</span> {{ 'VENTE_CAISSE.COMPTOIR.KEYS.ENCAISSER' | translate }}
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  @if (ligneOrdonnanceCiblee() != null) {
+    <div class="comptoir-scrim" (click)="echap()"></div>
+    <div class="comptoir-panel comptoir-panel--ordo">
+      <h2>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.TITRE_PANEL' | translate }}</h2>
+      <p>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.TEXTE' | translate: { produit: lignes[ligneOrdonnanceCiblee()!].produit.nom } }}</p>
+      <label>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.MOTIF' | translate }}</label>
+      <select [(ngModel)]="motifChoisi">
+        <option value="" disabled>—</option>
+        @for (motif of MOTIFS_LEVEE_ORDONNANCE; track motif.value) {
+          <option [value]="motif.value">{{ motif.label }}</option>
+        }
+      </select>
+      <label>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.PRECISION' | translate }}</label>
+      <input type="text" [(ngModel)]="precisionMotif" />
+      <div class="comptoir-pfoot">
+        <button type="button" class="btn-secondary" (click)="echap()">{{ 'VENTE_CAISSE.COMPTOIR.ANNULER' | translate }}</button>
+        <button type="button" class="btn-primary" [disabled]="!motifChoisi" (click)="confirmerMotifOrdonnance()">
+          {{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.CONFIRMER' | translate }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (panneauPaiement()) {
+    <div class="comptoir-scrim" (click)="panneauPaiement.set(false)"></div>
+    <div class="comptoir-panel comptoir-panel--pay">
+      <h2>{{ 'VENTE_CAISSE.COMPTOIR.PAIEMENT.TITRE_PANEL' | translate }}</h2>
+      @for (paiement of paiements; track $index; let index = $index) {
+        <div class="comptoir-prow">
+          <select [name]="'typePaiement' + index" [(ngModel)]="paiement.typePaiement">
+            <option value="" disabled>—</option>
+            @for (type of typesPaiement(); track type._id) {
+              <option [value]="type._id">{{ type.nom }}</option>
+            }
+          </select>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            [name]="'montant' + index"
+            [(ngModel)]="paiement.montant"
+            (focus)="completerDernierMontant(index)"
+            [title]="'VENTE_CAISSE.COMPTOIR.COL_MONTANT' | translate"
+          />
+          @if (estEspeces(paiement.typePaiement)) {
+            <input
+              type="number"
+              min="0"
+              step="1"
+              [name]="'montantRecu' + index"
+              [(ngModel)]="paiement.montantRecu"
+              [title]="'VENTE_CAISSE.COMPTOIR.COL_MONTANT_RECU' | translate"
+            />
+            <span class="comptoir-prow__rendu">{{ 'VENTE_CAISSE.COMPTOIR.COL_RENDU' | translate }} {{ rendu(paiement) ?? '—' }}</span>
+          }
+          <button type="button" class="comptoir__ln-suppr" (click)="supprimerPaiement(index)">×</button>
+        </div>
+      }
+      <button type="button" class="btn-secondary" (click)="ajouterPaiement()">{{ 'VENTE_CAISSE.COMPTOIR.ADD_PAIEMENT' | translate }}</button>
+      <div class="comptoir-reste" [class.comptoir-reste--ok]="resteAPayer() === 0" [class.comptoir-reste--due]="resteAPayer() > 0">
+        <span>{{ 'VENTE_CAISSE.COMPTOIR.PAIEMENT.RESTE' | translate }}</span>
+        <strong>{{ resteAPayer() | number }}</strong>
+      </div>
+      <div class="comptoir-pfoot">
+        <button type="button" class="btn-secondary" (click)="panneauPaiement.set(false)">{{ 'VENTE_CAISSE.COMPTOIR.ANNULER' | translate }}</button>
+        <button type="button" class="btn-primary" [disabled]="!peutValider()" (click)="valider()">
+          {{ 'VENTE_CAISSE.COMPTOIR.SUBMIT' | translate }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (panneauAttente()) {
+    <div class="comptoir-scrim" (click)="panneauAttente.set(false)"></div>
+    <div class="comptoir-panel comptoir-panel--attente">
+      <h2>{{ 'VENTE_CAISSE.COMPTOIR.ATTENTE.TITRE_PANEL' | translate }}</h2>
+      @for (ticket of attente.tickets(); track ticket.id) {
+        <div class="comptoir-wrow">
+          <div>
+            <div class="comptoir-wrow__n">
+              {{ ticket.lignes.length }} {{ 'VENTE_CAISSE.COMPTOIR.ATTENTE.ARTICLES' | translate }} · {{ ticket.total | number }}&nbsp;DJF
+            </div>
+            <div class="comptoir-wrow__m">
+              {{ 'VENTE_CAISSE.COMPTOIR.ATTENTE.MIS_DE_COTE_PAR' | translate: { heure: heureAttente(ticket), nom: ticket.utilisateur } }}
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" (click)="reprendre(ticket)">{{ 'VENTE_CAISSE.COMPTOIR.ATTENTE.REPRENDRE' | translate }}</button>
+          <button
+            type="button"
+            class="comptoir__ln-suppr"
+            (click)="abandonnerAttente(ticket)"
+            [attr.aria-label]="'VENTE_CAISSE.COMPTOIR.ATTENTE.ABANDONNER' | translate"
+          >
+            ×
+          </button>
+        </div>
+      }
+    </div>
+  }
 </div>

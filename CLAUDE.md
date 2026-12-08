@@ -657,21 +657,73 @@ navigateur), recherche dans les `<select>` produit pour les gros catalogues, aid
 champ "numéro de lot" du comptage manuel d'inventaire (texte libre sans garde-fou, contrairement au
 `<select>` de la correction d'import), confirmation avant les autres actions destructrices.
 
-### Écran de vente — maquettes « scan d'abord » (antérieures au code, reprises après coup)
+### Écran de vente — rebâti sur la piste « scan d'abord »
 
-`docs/maquettes-vente.md` + `docs/maquettes/vente-3-pistes.html`/`vente-piste-b-etats.html`
-documentent une étape de design qui a eu lieu **avant** que `vente-comptoir` ci-dessus soit codé (§8 :
-l'écran de vente est « le cœur du produit », donc maquetté plutôt que conçu directement en code comme
-les modules précédents) — mais sur une branche restée à l'écart du reste du travail, importée et
-réconciliée ici après coup. Piste retenue dans les maquettes : « scan d'abord » (un seul champ de
-saisie énorme qui garde le focus, ticket en grandes lignes au centre, encaissement en panneau sur
-`F12`) — **plus riche en raccourcis clavier que l'implémentation actuelle de `vente-comptoir`**, qui
-utilise une recherche classique façon `produit-list`. Les couleurs des maquettes datent d'avant le
-rethème « Pharmacie de quartier » (§ dédiée plus bas) et doivent être recalées sur les tokens actuels
-avant toute reprise. **Pas encore réconcilié avec le code réel** : à traiter comme la prochaine passe
-sur ce module, pas comme une description de son état actuel. Les trois questions métier remontées par
-ce maquettage sont dans `metier-officine.md` §17 (entrées 20 à 22) — la première (réservation de stock
-pendant une vente en attente, troisième état pour `MouvementStock`) reste ouverte.
+`docs/maquettes-vente.md` + `docs/maquettes/vente-3-pistes.html`/`vente-piste-b-etats.html` documentent
+l'étape de design qui a eu lieu **avant** que `vente-comptoir` soit codé (§8 : l'écran de vente est
+« le cœur du produit », donc maquetté plutôt que conçu directement en code comme les modules
+précédents) — sur une branche restée à l'écart du reste du travail, importée après coup (voir le
+commit `docs: integre les maquettes...`) puis **reprise dans `vente-comptoir.component.*`**, qui
+n'utilisait jusque-là qu'une recherche classique façon `produit-list`. Couleurs recalées sur les
+tokens actuels (`$gradient-sidebar` vert apothicaire pour la barre de scan, `$color-danger`/`$color-
+success` sourds pour les lignes bloquées/payées) au lieu de la palette bleue d'origine des fichiers
+HTML eux-mêmes — ces deux fichiers ne sont pas du code Angular, donc pas retouchés.
+
+- **Repris tel quel** : champ de scan unique qui garde le focus (`#champScan`, refocus programmatique
+  après chaque ajout/fermeture de panneau plutôt que l'attribut `autofocus` seul, peu fiable après un
+  re-rendu Angular), ticket en lignes avec métadonnées sous le nom (rayon, badge ordonnance), panneau
+  `F12` qui s'ouvre sur Espèces pré-sélectionné et le total déjà rempli, `F8` contextuel (met le
+  ticket en cours de côté s'il y en a un, sinon ouvre la liste des tickets déjà en attente), `Échap`
+  qui ferme un panneau ouvert ou vide le ticket (avec confirmation). Chaque raccourci reste aussi un
+  vrai bouton cliquable (`<button>`, pas un `<div>` décoratif) : `F12` entre en conflit avec les outils
+  de développement de Chrome selon le navigateur, le clic reste donc toujours une voie de repli, pas
+  seulement le clavier.
+- **Adapté, pas copié à l'identique — différences assumées avec la maquette d'origine** :
+  - **`F9` lever un blocage ordonnance** devient, pour un opérateur déjà habilité
+    (`ROLES_DISPENSATION`), le choix d'un motif dans la liste fermée de `core/structure/vente-caisse-
+    motifs.ts` (reprise des 4 propositions de la maquette, **non validée par un pharmacien titulaire**,
+    comme le document de maquettes le signalait déjà) — sans la double identification « pharmacien
+    distinct de l'opérateur » de la maquette : le backend (`molecule-plus-back/app/routes/vente.js`)
+    vérifie déjà le rôle du compte connecté, pas celui d'une deuxième personne qui s'authentifierait
+    à la volée (fonctionnalité qui n'existe pas). Pour un opérateur **non habilité** (Caissier), la
+    ligne reste bloquée sans aucune action possible — bug corrigé au passage : avant cette passe, un
+    Caissier pouvait saisir n'importe quel motif en texte libre côté client puis se faire rejeter
+    seulement par le `403` serveur au moment de valider, un aller-retour inutile et déroutant.
+  - **`F8` mise en attente ne réserve aucun stock** — `services/vente-caisse/vente-attente.service.ts`
+    garde les paniers en `sessionStorage` (par session de caisse), pas de nouvel état de mouvement de
+    stock. C'est la question ouverte §17 entrée 20, non tranchée : tant qu'elle ne l'est pas, inventer
+    une réservation côté front sans l'écrire au bon endroit (le journal de mouvements) aurait été pire
+    qu'une absence de réservation honnête. Pas de compte à rebours d'expiration affiché non plus,
+    puisque rien n'expire réellement — un panier attend jusqu'à ce qu'on le reprenne ou l'abandonne
+    manuellement, et ne survit pas à la fermeture de l'onglet/du navigateur.
+  - **`F2` (client) et `F4` (remise) sont visibles mais désactivés**, libellés « pas encore
+    disponible » — aucun modèle `Client` ni champ de remise n'existe encore. Grisés en permanence et
+    pas seulement selon le contexte (contrairement à la convention « grisé jamais masqué » qui
+    s'applique au reste de la liste) : la distinction est documentée dans le composant pour ne pas la
+    confondre avec un état contextuel plus tard.
+  - **Pas de prévisualisation du lot FEFO sur le ticket avant validation** — la maquette affiche
+    `LOT A2413 · exp. 08/2026` dès l'ajout d'une ligne ; en réalité le FEFO n'est décidé par le
+    serveur qu'à la création de la vente (`POST /ventes`), le front n'a jamais cette information à
+    l'avance (voir le commentaire déjà présent dans l'ancien composant). Le lot affecté reste visible
+    après coup sur `vente-detail`, inchangé.
+  - **Pas de « prochain numéro de ticket » affiché au repos** — non plus connaissable à l'avance côté
+    front pour la même raison (`numero` est assigné par `prochainNumero('vente')` au moment de la
+    création).
+  - **Bug de navigation corrigé au passage** : accéder à `/vente-caisse/comptoir` par URL directe sans
+    session ouverte affichait un comptoir sans aucune indication de session puis échouait
+    silencieusement à la validation (`404` serveur peu clair pour l'opérateur). Le composant récupère
+    maintenant la session courante dès l'ouverture et redirige vers `/vente-caisse` (l'écran
+    d'ouverture) si aucune n'existe.
+  - **L'écran de clôture (état 7 de la maquette, comptage par moyen de paiement + justification
+    d'écart dans une liste fermée) n'a PAS été repris** — `session-detail.component` garde son
+    rapprochement théorique/compté déjà existant (§ dédiée plus haut), sans le reskin visuel ni la
+    liste fermée de motifs d'écart (§17 entrée 21, deuxième moitié, non traitée). Reporté, pas oublié.
+- Vérifié par relecture du code et des deux templates (TS + HTML) après écriture — **build/navigateur
+  non revérifiés dans cette passe** (une instance `ng serve` de l'utilisateur tournait déjà en
+  parallèle au moment d'écrire ceci ; éviter de lancer une deuxième compilation concurrente). Un
+  dernier `ng build` avant cette note a confirmé une compilation propre avec un unique avertissement
+  de budget CSS (8,83 Ko contre 8 Ko, sous le seuil d'erreur de 10 Ko) — réduit en retirant une règle
+  devenue redondante, à reconfirmer après le build suivant.
 
 ### Châssis applicatif : sidebar + shell
 

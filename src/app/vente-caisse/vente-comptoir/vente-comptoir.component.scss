@@ -1,0 +1,372 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+.comptoir__sess {
+  @include card-base;
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-4;
+  margin-bottom: $spacing-4;
+  font-size: $font-sm;
+}
+.comptoir__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: $radius-full;
+  background: $color-success;
+  box-shadow: 0 0 0 3px rgba($color-success, 0.18);
+}
+.comptoir__sess-id {
+  font-weight: $font-semibold;
+}
+.comptoir__sess-meta {
+  color: $color-text-muted;
+}
+.comptoir__sp {
+  flex: 1;
+}
+
+.comptoir__scan {
+  background: $gradient-sidebar;
+  border-radius: $radius-xl;
+  padding: $spacing-4 $spacing-5;
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  margin-bottom: $spacing-2;
+}
+.comptoir__scan-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: $radius-md;
+  padding: $spacing-3 $spacing-4;
+  font-family: $font-mono;
+  font-size: $font-md;
+  color: $color-white;
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+  }
+  &:focus {
+    outline: none;
+    border-color: $color-white;
+  }
+}
+.comptoir__scan-hint {
+  font-size: $font-xs;
+  color: rgba(255, 255, 255, 0.75);
+  text-align: right;
+  line-height: 1.5;
+
+  strong {
+    color: $color-white;
+  }
+}
+
+.comptoir__candidats {
+  margin-bottom: $spacing-4;
+}
+
+.comptoir__grid {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: $spacing-4;
+  align-items: start;
+}
+
+.comptoir__ticket {
+  @include card-base;
+  overflow: hidden;
+}
+
+.comptoir__thead,
+.comptoir__ln {
+  display: grid;
+  grid-template-columns: 1fr 90px 110px 110px 36px;
+  gap: $spacing-3;
+  align-items: center;
+  padding: $spacing-3 $spacing-4;
+}
+.comptoir__thead {
+  @include label-base;
+  margin-bottom: 0;
+  background: $color-bg-secondary;
+  border-bottom: 1px solid $color-border-medium;
+
+  span:nth-child(n + 2) {
+    text-align: right;
+  }
+}
+.comptoir__ln {
+  border-bottom: 1px solid $color-border-light;
+}
+.comptoir__ln--bloc {
+  background: rgba($color-danger, 0.05);
+  box-shadow: inset 3px 0 0 $color-danger;
+}
+.comptoir__ln-nom {
+  font-weight: $font-semibold;
+}
+.comptoir__ln-meta {
+  display: flex;
+  gap: $spacing-2;
+  align-items: center;
+  font-size: $font-xs;
+  color: $color-text-muted;
+  margin-top: $spacing-1;
+}
+.comptoir__chip-action {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.comptoir__ln-qte {
+  @include input-base;
+  padding: $spacing-1 $spacing-2;
+  text-align: right;
+}
+.comptoir__num {
+  text-align: right;
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+}
+.comptoir__num--total {
+  font-weight: $font-semibold;
+}
+.comptoir__ln-suppr {
+  background: none;
+  border: none;
+  color: $color-text-muted;
+  font-size: $font-lg;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    color: $color-danger-dark;
+  }
+}
+
+.comptoir__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-12 $spacing-4;
+  text-align: center;
+  color: $color-text-muted;
+
+  strong {
+    font-family: $font-display;
+    color: $color-text-secondary;
+  }
+  p {
+    margin: 0;
+    max-width: 44ch;
+  }
+}
+
+.comptoir__side {
+  @include card-base;
+  display: flex;
+  flex-direction: column;
+}
+.comptoir__total {
+  padding: $spacing-5;
+  border-bottom: 1px solid $color-border-medium;
+
+  span {
+    @include label-base;
+    margin-bottom: $spacing-1;
+  }
+  strong {
+    display: block;
+    font-family: $font-mono;
+    font-size: $font-2xl;
+    font-weight: $font-semibold;
+  }
+  small {
+    color: $color-text-muted;
+    font-size: $font-xs;
+  }
+}
+.comptoir__total--zero {
+  color: $color-gray-300;
+}
+
+.comptoir__keys {
+  padding: $spacing-3;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+}
+.comptoir__key {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3;
+  border: none;
+  background: none;
+  border-radius: $radius-md;
+  font-size: $font-sm;
+  color: $color-text-secondary;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:disabled {
+    color: $color-text-disabled;
+    cursor: not-allowed;
+  }
+  &:hover:not(:disabled) {
+    background: $color-bg-secondary;
+  }
+}
+.comptoir__key--hot {
+  background: $color-primary-lighter;
+  color: $color-primary-dark;
+  font-weight: $font-semibold;
+}
+.comptoir__key--pay {
+  margin-top: $spacing-2;
+  background: $gradient-success;
+  color: $color-white;
+  font-weight: $font-bold;
+  padding: $spacing-4 $spacing-3;
+
+  &:disabled {
+    background: $color-gray-100;
+    color: $color-text-disabled;
+  }
+  &:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+}
+.comptoir__kbd {
+  flex: 0 0 auto;
+  min-width: 34px;
+  text-align: center;
+  font-family: $font-mono;
+  font-size: $font-xs;
+  padding: 2px $spacing-1;
+  border-radius: $radius-sm;
+  background: rgba($color-gray-400, 0.18);
+}
+.comptoir__key--pay .comptoir__kbd {
+  background: rgba(255, 255, 255, 0.25);
+  color: $color-white;
+}
+
+.comptoir-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba($color-gray-900, 0.5);
+  z-index: 20;
+}
+.comptoir-panel {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 92vw;
+  max-width: 480px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: $color-white;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-xl;
+  padding: $spacing-6;
+
+  h2 {
+    font-family: $font-display;
+    font-size: $font-lg;
+    margin: 0 0 $spacing-3;
+  }
+  label {
+    @include label-base;
+    margin-top: $spacing-3;
+  }
+  select,
+  input {
+    @include input-base;
+  }
+}
+
+.comptoir-prow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin-bottom: $spacing-2;
+
+  select {
+    flex: 1 1 40%;
+  }
+  input {
+    flex: 1 1 25%;
+  }
+}
+.comptoir-prow__rendu {
+  font-family: $font-mono;
+  color: $color-success-dark;
+  font-weight: $font-semibold;
+  white-space: nowrap;
+}
+
+.comptoir-reste {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: $spacing-3 $spacing-4;
+  border-radius: $radius-md;
+  margin-top: $spacing-3;
+  background: $color-bg-secondary;
+
+  strong {
+    font-family: $font-mono;
+    font-size: $font-xl;
+  }
+}
+.comptoir-reste--ok strong {
+  color: $color-success-dark;
+}
+.comptoir-reste--due strong {
+  color: $color-warning-dark;
+}
+
+.comptoir-pfoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-3;
+  margin-top: $spacing-5;
+}
+
+.comptoir-wrow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 0;
+  border-bottom: 1px solid $color-border-medium;
+
+  &:last-child {
+    border-bottom: none;
+  }
+  > div {
+    flex: 1;
+  }
+}
+.comptoir-wrow__n {
+  font-weight: $font-semibold;
+  font-size: $font-sm;
+}
+.comptoir-wrow__m {
+  font-size: $font-xs;
+  color: $color-text-muted;
+}
+
+@include respond(desktop) {
+  .comptoir__grid {
+    grid-template-columns: 1fr;
+  }
+}

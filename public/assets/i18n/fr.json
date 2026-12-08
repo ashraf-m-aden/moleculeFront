@@ -525,14 +525,38 @@
     },
     "COMPTOIR": {
       "TITLE": "Comptoir",
-      "SECTION_RECHERCHE": "Ajouter un produit",
-      "SEARCH_PLACEHOLDER": "Nom, DCI, code-barres, code interne…",
+      "SESSION": "Session",
+      "OUVERTE_A": "ouverte à",
+      "CLOTURER": "Clôturer",
+      "SCAN_PLACEHOLDER": "Scannez un produit, ou tapez un nom / une DCI…",
+      "DERNIERE_VENTE": "Dernière vente",
       "AJOUTER": "Ajouter",
-      "SECTION_PANIER": "Panier",
-      "PANIER_VIDE": "Le panier est vide — recherchez un produit ci-dessus.",
+      "PANIER_VIDE_TITRE": "Aucune ligne",
+      "PANIER_VIDE": "Scannez ou recherchez un produit pour commencer le ticket.",
       "COL_PRIX_UNITAIRE": "Prix unitaire",
       "TOTAL_VENTE": "Total",
-      "MOTIF_ORDONNANCE_PLACEHOLDER": "Motif (ordonnance non capturée) — obligatoire",
+      "A_PAYER": "À payer",
+      "ANNULER": "Annuler",
+      "CONFIRM_ABANDON": "Abandonner ce ticket ? Le panier en cours sera vidé.",
+      "KEYS": {
+        "BIENTOT": "Pas encore disponible",
+        "CLIENT": "Identifier le client",
+        "REMISE": "Remise",
+        "LEVER_ORDONNANCE": "Lever un contrôle ordonnance",
+        "METTRE_ATTENTE": "Mettre en attente",
+        "VOIR_ATTENTE": "Ventes en attente · {{n}}",
+        "ABANDONNER": "Abandonner",
+        "ENCAISSER": "Encaisser"
+      },
+      "ORDONNANCE": {
+        "BLOQUEE": "Ordonnance obligatoire · F9 pour choisir un motif",
+        "NON_HABILITE": "Ordonnance obligatoire · rôle non habilité",
+        "TITRE_PANEL": "Levée de contrôle · ordonnance",
+        "TEXTE": "« {{produit}} » est à ordonnance obligatoire. Choisissez le motif qui justifie la délivrance, tracé pour l'inspection.",
+        "MOTIF": "Motif tracé",
+        "PRECISION": "Précision (facultatif)",
+        "CONFIRMER": "Confirmer et continuer"
+      },
       "SECTION_PAIEMENT": "Paiement",
       "COL_MOYEN": "Moyen",
       "COL_MONTANT": "Montant",
@@ -542,10 +566,25 @@
       "TOTAL_PAIEMENTS": "Total des paiements",
       "SUBMIT": "Valider la vente",
       "ERREUR_VENTE": "Impossible d'enregistrer la vente",
+      "PAIEMENT": {
+        "TITRE_PANEL": "Encaissement",
+        "RESTE": "Reste à payer"
+      },
+      "ATTENTE": {
+        "BADGE": "{{n}} en attente",
+        "REPRENDRE_HINT": "reprendre une vente en attente",
+        "TITRE_PANEL": "Ventes en attente",
+        "ARTICLES": "articles",
+        "MIS_DE_COTE_PAR": "mis de côté à {{heure}} par {{nom}}",
+        "REPRENDRE": "Reprendre",
+        "ABANDONNER": "Abandonner ce panier",
+        "SUCCES_MISE_DE_COTE": "Vente mise de côté."
+      },
       "AIDE": {
         "TITRE": "Le comptoir",
-        "P1": "Recherchez un produit, ajoutez-le au panier, puis encaissez — éventuellement avec plusieurs moyens de paiement (paiement mixte).",
-        "P2": "Le lot délivré est choisi automatiquement par le système (FEFO : le lot qui périme le plus tôt en premier) — vous n'avez rien à choisir vous-même."
+        "P1": "Scannez ou recherchez un produit, ajustez la quantité, puis appuyez sur F12 pour encaisser — éventuellement avec plusieurs moyens de paiement (paiement mixte).",
+        "P2": "Le lot délivré est choisi automatiquement par le système (FEFO : le lot qui périme le plus tôt en premier) — vous n'avez rien à choisir vous-même.",
+        "P3": "Un produit à ordonnance obligatoire bloque l'encaissement (F12) tant qu'un motif n'a pas été choisi avec F9 — seuls certains rôles peuvent le faire. F8 met le ticket en cours de côté pour reprendre un client plus tard ; rien n'est réservé en stock pendant ce temps."
       }
     },
     "VENTES": {

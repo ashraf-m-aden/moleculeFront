@@ -389,9 +389,11 @@ Le cœur du produit. Tout le reste existe pour que cet écran soit rapide et jus
 trois pistes proposées, la piste « scan d'abord » retenue et déroulée en 7 états (repos, contrôle
 bloquant, levée, encaissement espèces, paiement mixte non soldé, ventes en attente, clôture). Voir
 [`maquettes-vente.md`](maquettes-vente.md) : les décisions d'interface y sont tranchées, et les
-questions métier qu'elles ont fait remonter sont en §17 (entrées 20 à 22). **Non encore réconcilié
-avec l'implémentation réelle** (`vente-comptoir`, construite avec une recherche classique plutôt que
-le champ de scan unique de la piste retenue) — à reprendre.
+questions métier qu'elles ont fait remonter sont en §17 (entrées 20 à 22). **Réconcilié avec
+l'implémentation réelle pour le comptoir** (`vente-comptoir`, voir `CLAUDE.md` § dédiée pour les
+écarts assumés — notamment pas de réservation de stock pour une vente en attente, question toujours
+ouverte ci-dessous). **L'état 7 (clôture) n'a pas été repris** : `session-detail` garde son
+rapprochement théorique/compté existant, sans le reskin ni la liste fermée de motifs d'écart.
 
 ### 8.1 La session de caisse
 
