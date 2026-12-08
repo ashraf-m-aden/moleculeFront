@@ -1,0 +1,87 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'PROFIL.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'PROFIL.AIDE.TITRE' | translate"
+        [paragraphes]="['PROFIL.AIDE.P1' | translate, 'PROFIL.AIDE.P2' | translate]"
+      />
+    </h1>
+  </div>
+
+  <div class="form-card">
+    <fieldset class="form-section">
+      <legend>{{ 'PROFIL.IDENTITE.TITLE' | translate }}</legend>
+      <div class="profil-identite">
+        <span class="profil-identite__av">{{ initiales() }}</span>
+        <div>
+          <strong>{{ utilisateur()?.name }}</strong>
+          <span>{{ utilisateur()?.login }}</span>
+        </div>
+        <p class="profil-identite__verrou">{{ 'PROFIL.IDENTITE.VERROU' | translate }}</p>
+      </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+      <legend>{{ 'PROFIL.MOT_DE_PASSE.TITLE' | translate }}</legend>
+      @if (errorMotDePasse()) {
+        <p class="state-message state-message--error">{{ errorMotDePasse() | translate }}</p>
+      }
+      <div class="form-grid">
+        <div class="form-field">
+          <label>{{ 'PROFIL.MOT_DE_PASSE.ANCIEN' | translate }}</label>
+          <input type="password" name="ancien" required [(ngModel)]="ancien" />
+        </div>
+        <div class="form-field"></div>
+        <div class="form-field">
+          <label>{{ 'PROFIL.MOT_DE_PASSE.NOUVEAU' | translate }}</label>
+          <input type="password" name="nouveau" required minlength="8" [(ngModel)]="nouveau" />
+        </div>
+        <div class="form-field">
+          <label>{{ 'PROFIL.MOT_DE_PASSE.CONFIRMATION' | translate }}</label>
+          <input type="password" name="confirmation" required [(ngModel)]="confirmation" />
+        </div>
+      </div>
+      <p class="state-message">{{ 'PROFIL.MOT_DE_PASSE.HINT' | translate }}</p>
+      <div class="form-actions">
+        <button class="btn-primary" type="button" [disabled]="!peutSoumettreMotDePasse()" (click)="changerMotDePasse()">
+          {{ 'PROFIL.MOT_DE_PASSE.SUBMIT' | translate }}
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+      <legend>{{ 'PROFIL.APPARENCE.TITLE' | translate }}</legend>
+      <div class="profil-themes">
+        @for (theme of themeOptions; track theme.value) {
+          <button
+            type="button"
+            class="profil-theme"
+            [class.profil-theme--active]="themeActuel() === theme.value"
+            [disabled]="savingPreferences()"
+            (click)="choisirTheme(theme.value)"
+          >
+            @if (themeActuel() === theme.value) {
+              <span class="profil-theme__check">✓</span>
+            }
+            <span class="profil-theme__swatch" [attr.data-theme-preview]="theme.value"></span>
+            <span class="profil-theme__name">{{ theme.label }}</span>
+            <span class="profil-theme__desc">{{ theme.description }}</span>
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+      <legend>{{ 'PROFIL.LANGUE.TITLE' | translate }}</legend>
+      <div class="profil-pills">
+        <button type="button" [class.profil-pill--active]="langueActuelle() === 'fr'" [disabled]="savingPreferences()" (click)="choisirLangue('fr')">
+          Français
+        </button>
+        <button type="button" [class.profil-pill--active]="langueActuelle() === 'en'" [disabled]="savingPreferences()" (click)="choisirLangue('en')">
+          English
+        </button>
+      </div>
+    </fieldset>
+  </div>
+</div>

@@ -4,6 +4,12 @@ export interface UserLoad {
   name: string;
   roles: string[];
   siteId: string | null;
+  // Préférences personnelles — modifiables uniquement par l'utilisateur
+  // lui-même depuis /profil (services/core/profil.service.ts), jamais par
+  // cette route admin/comptes (voir UserUpdateInput ci-dessous, qui ne les
+  // porte volontairement pas).
+  theme: string;
+  langue: string;
   enabled: boolean;
   createdAt: string;
   updatedAt: string;

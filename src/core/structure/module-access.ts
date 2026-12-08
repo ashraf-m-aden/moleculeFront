@@ -25,6 +25,7 @@ export enum ModuleName {
   ALERTES = 'alertes',
   PILOTAGE = 'pilotage',
   ADMIN = 'admin',
+  PARAMETRES = 'parametres',
 }
 
 export type ModuleAccessLevel = 'ecriture' | 'lecture' | 'destinataire' | 'any';
@@ -65,6 +66,14 @@ export const MODULE_ACCESS: Record<ModuleName, ModuleAccessRules> = {
     lecture: [Role.TITULAIRE, Role.GESTIONNAIRE, Role.COMPTABLE],
   },
   [ModuleName.ADMIN]: {
+    ecriture: [Role.TITULAIRE, Role.ADMIN],
+  },
+  // Identité de l'officine (nom/logo) et fiscalité globale (taux de TVA par
+  // défaut) — même périmètre que ADMIN. "Mon profil" (mot de passe, thème,
+  // langue personnels) n'est volontairement PAS dans ce module ni dans
+  // MODULE_ACCESS : route `/profil` accessible à tout rôle connecté, même
+  // principe que `/dashboard` plus haut.
+  [ModuleName.PARAMETRES]: {
     ecriture: [Role.TITULAIRE, Role.ADMIN],
   },
 };

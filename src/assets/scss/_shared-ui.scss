@@ -81,7 +81,7 @@
   @include button-base;
   background: $gradient-danger;
   color: $color-white;
-  box-shadow: 0 4px 12px rgba($color-danger, 0.25);
+  box-shadow: 0 4px 12px rgba(var(--color-danger-rgb), 0.25);
 
   &:hover:not(:disabled) {
     filter: brightness(1.05);
@@ -261,15 +261,15 @@
 // Ajoutés pour les statuts de commande fournisseur (approvisionnement) — plus
 // de nuances que success/muted ne peuvent en porter à eux deux (6 statuts).
 .badge--info {
-  @include badge(rgba($color-info, 0.12), $color-info);
+  @include badge(rgba(var(--color-info-rgb), 0.12), $color-info);
 }
 
 .badge--warning {
-  @include badge(rgba($color-warning, 0.15), $color-warning-dark);
+  @include badge(rgba(var(--color-warning-rgb), 0.15), $color-warning-dark);
 }
 
 .badge--danger {
-  @include badge(rgba($color-danger, 0.12), $color-danger-dark);
+  @include badge(rgba(var(--color-danger-rgb), 0.12), $color-danger-dark);
 }
 
 // ---------- Import CSV (chrome du composant générique shared/csv-import) ----------

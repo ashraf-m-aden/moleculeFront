@@ -15,7 +15,7 @@
 .shell__backdrop {
   position: fixed;
   inset: 0;
-  background: rgba($color-black, 0.4);
+  background: rgba(var(--color-black-rgb), 0.4);
   z-index: 999; // juste sous la sidebar mobile (z-index 1000, voir sidebar.component.scss)
 }
 
@@ -72,7 +72,7 @@
   margin: 0 $spacing-4 $spacing-3;
   padding: $spacing-3 $spacing-4;
   border-radius: $radius-lg;
-  background: rgba($color-success, 0.12);
+  background: rgba(var(--color-success-rgb), 0.12);
   color: $color-success-dark;
   font-size: $font-sm;
   flex-shrink: 0;

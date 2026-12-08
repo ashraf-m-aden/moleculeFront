@@ -1,0 +1,137 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+.profil-identite {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  background: $color-bg-secondary;
+  border: 1px solid $color-border-medium;
+  border-radius: $radius-lg;
+  padding: $spacing-4;
+}
+.profil-identite__av {
+  width: 42px;
+  height: 42px;
+  border-radius: $radius-full;
+  background: $gradient-primary;
+  color: $color-white;
+  font-weight: $font-bold;
+  font-size: $font-sm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.profil-identite strong {
+  display: block;
+  font-size: $font-base;
+}
+.profil-identite span {
+  font-family: $font-mono;
+  font-size: $font-sm;
+  color: $color-text-muted;
+}
+.profil-identite__verrou {
+  margin: 0 0 0 auto;
+  font-size: $font-xs;
+  color: $color-text-muted;
+  max-width: 220px;
+  text-align: right;
+}
+
+.profil-themes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $spacing-4;
+
+  @include respond(phone) {
+    grid-template-columns: 1fr;
+  }
+}
+.profil-theme {
+  position: relative;
+  text-align: left;
+  border: 2px solid $color-border-medium;
+  border-radius: $radius-xl;
+  padding: $spacing-4;
+  background: $color-bg-elevated;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+.profil-theme--active {
+  border-color: $color-primary;
+  box-shadow: 0 0 0 3px $color-primary-alpha-10;
+}
+.profil-theme__check {
+  position: absolute;
+  top: $spacing-2;
+  right: $spacing-2;
+  width: 22px;
+  height: 22px;
+  border-radius: $radius-full;
+  background: $gradient-primary;
+  color: $color-white;
+  font-size: $font-xs;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.profil-theme__swatch {
+  display: block;
+  height: 44px;
+  border-radius: $radius-md;
+  margin-bottom: $spacing-3;
+  background: linear-gradient(90deg, $color-primary 0 33%, $color-primary-dark 33% 66%, $color-secondary 66% 100%);
+
+  &[data-theme-preview='comptoir-du-marche'] {
+    background: linear-gradient(90deg, #c77d2b 0 33%, #9a5b1e 33% 66%, #2c3e66 66% 100%);
+  }
+  &[data-theme-preview='console-de-pilotage'] {
+    background: linear-gradient(90deg, #b08d3f 0 33%, #1f2937 33% 66%, #13100c 66% 100%);
+  }
+}
+.profil-theme__name {
+  display: block;
+  font-size: $font-sm;
+  font-weight: $font-semibold;
+}
+.profil-theme__desc {
+  display: block;
+  font-size: $font-xs;
+  color: $color-text-muted;
+  margin-top: 2px;
+}
+
+.profil-pills {
+  display: inline-flex;
+  background: $color-gray-100;
+  border-radius: $radius-full;
+  padding: 3px;
+}
+.profil-pills button {
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: $font-sm;
+  font-weight: $font-semibold;
+  padding: $spacing-2 $spacing-5;
+  border-radius: $radius-full;
+  cursor: pointer;
+  color: $color-text-secondary;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+.profil-pill--active {
+  background: $color-bg-elevated;
+  color: $color-primary-dark;
+  box-shadow: $shadow-sm;
+}

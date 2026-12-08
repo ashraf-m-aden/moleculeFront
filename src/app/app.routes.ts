@@ -22,6 +22,12 @@ export const routes: Routes = [
         loadComponent: () => import('./dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
       {
+        // Hors MODULE_ACCESS, comme "dashboard" ci-dessus : mot de passe,
+        // thème et langue personnels, accessible à n'importe quel rôle connecté.
+        path: 'profil',
+        loadComponent: () => import('./profil/profil.component').then((m) => m.ProfilComponent),
+      },
+      {
         path: 'referentiel',
         canActivate: [moduleAccessGuard(ModuleName.REFERENTIEL)],
         loadChildren: () => import('./referentiel/referentiel.routes').then((m) => m.referentielRoutes),
@@ -45,6 +51,11 @@ export const routes: Routes = [
         path: 'admin',
         canActivate: [moduleAccessGuard(ModuleName.ADMIN)],
         loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes),
+      },
+      {
+        path: 'parametres',
+        canActivate: [moduleAccessGuard(ModuleName.PARAMETRES)],
+        loadChildren: () => import('./parametres/parametres.routes').then((m) => m.parametresRoutes),
       },
     ],
   },

@@ -118,13 +118,13 @@
 
 .login-dev__btn {
   @include button-base;
-  background: rgba($color-warning, 0.1);
+  background: rgba(var(--color-warning-rgb),0.1);
   color: $color-warning-dark;
-  border: 1px solid rgba($color-warning, 0.4);
+  border: 1px solid rgba(var(--color-warning-rgb),0.4);
   font-size: $font-xs;
   padding: $spacing-2 $spacing-3;
 
   &:hover:not(:disabled) {
-    background: rgba($color-warning, 0.2);
+    background: rgba(var(--color-warning-rgb),0.2);
   }
 }

@@ -28,7 +28,8 @@ export type DashboardModuleIcon =
   | 'ordonnances'
   | 'clients'
   | 'pilotage'
-  | 'admin';
+  | 'admin'
+  | 'parametres';
 
 export interface DashboardSubLink {
   labelKey: string;
@@ -142,6 +143,19 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     descKey: 'DASHBOARD.MODULES.ADMIN.DESC',
     lotLabel: null,
     routerLink: ['/admin/comptes'],
+  },
+  {
+    module: ModuleName.PARAMETRES,
+    category: 'technique',
+    icon: 'parametres',
+    nameKey: 'DASHBOARD.MODULES.PARAMETRES.NAME',
+    descKey: 'DASHBOARD.MODULES.PARAMETRES.DESC',
+    lotLabel: null,
+    routerLink: ['/parametres/centre'],
+    subLinks: [
+      { labelKey: 'PARAMETRES.CENTRE.TITLE', routerLink: ['/parametres/centre'] },
+      { labelKey: 'PARAMETRES.FISCALITE.TITLE', routerLink: ['/parametres/fiscalite'] },
+    ],
   },
 ];
 

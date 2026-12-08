@@ -15,7 +15,7 @@
   height: 8px;
   border-radius: $radius-full;
   background: $color-success;
-  box-shadow: 0 0 0 3px rgba($color-success, 0.18);
+  box-shadow: 0 0 0 3px rgba(var(--color-success-rgb), 0.18);
 }
 .comptoir__sess-id {
   font-weight: $font-semibold;
@@ -103,7 +103,7 @@
   border-bottom: 1px solid $color-border-light;
 }
 .comptoir__ln--bloc {
-  background: rgba($color-danger, 0.05);
+  background: rgba(var(--color-danger-rgb), 0.05);
   box-shadow: inset 3px 0 0 $color-danger;
 }
 .comptoir__ln-nom {
@@ -251,7 +251,7 @@
   font-size: $font-xs;
   padding: 2px $spacing-1;
   border-radius: $radius-sm;
-  background: rgba($color-gray-400, 0.18);
+  background: rgba(var(--color-gray-400-rgb), 0.18);
 }
 .comptoir__key--pay .comptoir__kbd {
   background: rgba(255, 255, 255, 0.25);
@@ -261,7 +261,7 @@
 .comptoir-scrim {
   position: fixed;
   inset: 0;
-  background: rgba($color-gray-900, 0.5);
+  background: rgba(var(--color-gray-900-rgb), 0.5);
   z-index: 20;
 }
 .comptoir-panel {

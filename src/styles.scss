@@ -1,3 +1,9 @@
+// Doit être chargé AVANT `tokens` — ce sont ces blocs `:root`/`[data-theme]`
+// qui définissent les propriétés CSS personnalisées que `tokens.scss`
+// référence désormais (`$color-primary: var(--color-primary)` etc.).
+// Volontairement `@use`-é seulement ici, jamais depuis `tokens.scss` ni un
+// composant — voir le commentaire en tête de `_theme-vars.scss`.
+@use 'assets/scss/theme-vars';
 @use 'assets/scss/tokens' as *;
 @use 'assets/scss/shared-ui';
 

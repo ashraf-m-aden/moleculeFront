@@ -2,17 +2,33 @@ import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, firstValueFrom, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
 import { environment } from 'environments/environment';
 import { UserLoad } from 'core/types/User';
+import { ThemeService } from 'services/core/theme.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly themeService = inject(ThemeService);
+  private readonly translate = inject(TranslateService);
 
   private readonly userSignal = signal<UserLoad | null>(null);
   readonly user = this.userSignal.asReadonly();
 
   private isAuthenticatedEnCours: Promise<boolean> | null = null;
+
+  /**
+   * Seul point d'entrée qui pose `userSignal` — applique aussi le thème et
+   * la langue enregistrés sur le compte à chaque chargement (connexion,
+   * reprise de session, ou modification depuis /profil), pour qu'aucun
+   * appelant n'ait à y penser séparément.
+   */
+  private definirUtilisateur(user: UserLoad): void {
+    this.userSignal.set(user);
+    this.themeService.appliquer(user.theme);
+    this.translate.use(user.langue || 'fr');
+  }
 
   login(login: string, password: string): Observable<{ user: UserLoad }> {
     return this.http
@@ -23,10 +39,17 @@ export class AuthService {
       )
       .pipe(
         tap(({ user }) => {
-          this.userSignal.set(user);
+          this.definirUtilisateur(user);
           localStorage.setItem('id', user._id);
         }),
       );
+  }
+
+  /** Appelé par ProfilService après un changement de thème/langue réussi — évite un aller-retour réseau superflu. */
+  mettreAJourPreferences(partiel: Partial<Pick<UserLoad, 'theme' | 'langue'>>): void {
+    const actuel = this.userSignal();
+    if (!actuel) return;
+    this.definirUtilisateur({ ...actuel, ...partiel });
   }
 
   logout(): Observable<any> {
@@ -84,7 +107,7 @@ export class AuthService {
         return false;
       }
 
-      this.userSignal.set(user);
+      this.definirUtilisateur(user);
       return true;
     } catch {
       this.clearLocalData();

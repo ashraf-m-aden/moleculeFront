@@ -1,81 +1,82 @@
 // ============================================
-// DESIGN TOKENS — identité "Pharmacie de quartier"
+// DESIGN TOKENS — identité "Pharmacie de quartier" (+ thèmes alternatifs)
 //
-// Remplace l'identité "bleu de minuit" reprise de Totalis par une palette
-// propre à Molecule+ : vert apothicaire + accent laiton, neutres à légère
-// dominante sage (pas un gris pur — un gris choisi, pas par défaut), serif
-// Fraunces pour les titres au-dessus d'un corps de texte Work Sans. Choisie
-// parmi trois pistes proposées (voir l'artifact de maquettes) — les deux
-// autres ("Comptoir du marché", "Console de pilotage") restent disponibles
-// comme alternatives si le besoin se représente.
+// Toutes les couleurs ci-dessous ne sont plus des hex figés à la compilation
+// — ce sont des références `var(--x)` vers des propriétés CSS personnalisées
+// définies dans `_theme-vars.scss` (3 blocs : défaut "Pharmacie de quartier",
+// "Comptoir du marché", "Console de pilotage" sombre), appliquées via
+// `[data-theme]` sur `<html>` et choisies depuis l'écran "Mon profil"
+// (persisté sur `user.theme`). Ce fichier garde les mêmes $noms de variable
+// qu'avant ce refactor — tout composant qui fait `@use 'tokens' as *;`
+// continue de fonctionner sans rien changer de son côté. Voir
+// `_theme-vars.scss` pour le pourquoi de cette séparation (encapsulation de
+// vue Angular) et les valeurs réelles des 3 thèmes.
 // ============================================
 
-// Primary Colors — vert apothicaire
-$color-primary: #1f6f54;
-$color-primary-dark: #154a38;
-$color-primary-light: #4f9b81;
-$color-primary-lighter: #e7f3ec;
+// Primary Colors
+$color-primary: var(--color-primary);
+$color-primary-dark: var(--color-primary-dark);
+$color-primary-light: var(--color-primary-light);
+$color-primary-lighter: var(--color-primary-lighter);
 
-// Secondary — accent laiton (balance de pharmacie), utilisé pour la famille
-// "technique" du tableau de bord
-$color-secondary: #b08d3f;
-$color-secondary-dark: #8a6b28;
+// Secondary — utilisé pour la famille "technique" du tableau de bord
+$color-secondary: var(--color-secondary);
+$color-secondary-dark: var(--color-secondary-dark);
 
-// Success / Warning / Danger / Info — tons sourds, cohérents avec le vert
-// primaire plutôt que des couleurs "signal" criardes
-$color-success: #2f8f5b;
-$color-success-dark: #1f6f3f;
-$color-warning: #c77d2b;
-$color-warning-dark: #9a5b1e;
-$color-danger: #b23a3a;
-$color-danger-dark: #8c2f2f;
-$color-info: #5b8894;
+// Success / Warning / Danger / Info — identiques dans les 3 thèmes (voir
+// _theme-vars.scss), tons sourds plutôt que des couleurs "signal" criardes
+$color-success: var(--color-success);
+$color-success-dark: var(--color-success-dark);
+$color-warning: var(--color-warning);
+$color-warning-dark: var(--color-warning-dark);
+$color-danger: var(--color-danger);
+$color-danger-dark: var(--color-danger-dark);
+$color-info: var(--color-info);
 
-// Neutral Scale — gris à dominante sage (choisi, pas un gris pur par défaut)
-$color-white: #ffffff;
-$color-black: #000000;
-$color-gray-50: #f6f8f2;
-$color-gray-100: #ecf0e6;
-$color-gray-200: #dde4d8;
-$color-gray-300: #c3cdb8;
-$color-gray-400: #9ba890;
-$color-gray-500: #647066;
-$color-gray-600: #4c564a;
-$color-gray-700: #394133;
-$color-gray-800: #263024;
-$color-gray-900: #1e2a22;
+// Neutral Scale
+$color-white: var(--color-white);
+$color-black: var(--color-black);
+$color-gray-50: var(--color-gray-50);
+$color-gray-100: var(--color-gray-100);
+$color-gray-200: var(--color-gray-200);
+$color-gray-300: var(--color-gray-300);
+$color-gray-400: var(--color-gray-400);
+$color-gray-500: var(--color-gray-500);
+$color-gray-600: var(--color-gray-600);
+$color-gray-700: var(--color-gray-700);
+$color-gray-800: var(--color-gray-800);
+$color-gray-900: var(--color-gray-900);
 
-$color-primary-alpha-10: rgba($color-primary, 0.1);
-$color-primary-alpha-20: rgba($color-primary, 0.2);
+// rgba($color-x, alpha) ne marche plus une fois $color-x = var(--x) (la
+// fonction Sass rgba() a besoin d'une vraie couleur) — ces deux-là utilisent
+// le triplet RGB dédié (--color-primary-rgb) plutôt que $color-primary.
+$color-primary-alpha-10: rgba(var(--color-primary-rgb), 0.1);
+$color-primary-alpha-20: rgba(var(--color-primary-rgb), 0.2);
 
 // Semantic Colors
-$color-text-primary: $color-gray-900;
-$color-text-secondary: $color-gray-700;
-$color-text-muted: $color-gray-500;
-$color-text-disabled: $color-gray-400;
+$color-text-primary: var(--color-text-primary);
+$color-text-secondary: var(--color-text-secondary);
+$color-text-muted: var(--color-text-muted);
+$color-text-disabled: var(--color-text-disabled);
 
-$color-bg-base: #f5f7f1;
-$color-bg-secondary: $color-gray-50;
-$color-bg-elevated: $color-white;
+$color-bg-base: var(--color-bg-base);
+$color-bg-secondary: var(--color-bg-secondary);
+$color-bg-elevated: var(--color-bg-elevated);
 
-$color-border-light: rgba(0, 0, 0, 0.05);
-$color-border-medium: $color-gray-200;
-$color-border-dark: $color-gray-300;
+$color-border-light: var(--color-border-light);
+$color-border-medium: var(--color-border-medium);
+$color-border-dark: var(--color-border-dark);
 
-// Gradients
-$gradient-primary: linear-gradient(135deg, $color-primary 0%, $color-primary-dark 100%);
-$gradient-bg-light: linear-gradient(135deg, #f5f7f1 0%, #e9efe3 100%);
-// Ajoutés pour la sidebar + la grille de modules (accent par catégorie au survol,
-// voir dashboard.component.scss) — même convention 2 tons 135deg que gradient-primary.
-$gradient-secondary: linear-gradient(135deg, $color-secondary 0%, $color-secondary-dark 100%);
-$gradient-success: linear-gradient(135deg, $color-success 0%, $color-success-dark 100%);
-$gradient-warning: linear-gradient(135deg, $color-warning 0%, $color-warning-dark 100%);
-$gradient-danger: linear-gradient(135deg, $color-danger 0%, $color-danger-dark 100%);
-
-// Fond de la sidebar — vert apothicaire à deux tons (remplace le "bleu de
-// minuit" repris de Totalis) : une teinte propre à Molecule+ plutôt qu'une
-// identité empruntée, cohérente avec le reste de cette palette.
-$gradient-sidebar: linear-gradient(175deg, $color-primary 0%, $color-primary-dark 100%);
+// Gradients — composés côté _theme-vars.scss (chaque thème y définit son
+// propre dégradé, pas seulement ses deux couleurs de base : "Comptoir du
+// marché" met l'indigo en sidebar plutôt que le safran, par exemple).
+$gradient-primary: var(--gradient-primary);
+$gradient-bg-light: var(--gradient-bg-light);
+$gradient-secondary: var(--gradient-secondary);
+$gradient-success: var(--gradient-success);
+$gradient-warning: var(--gradient-warning);
+$gradient-danger: var(--gradient-danger);
+$gradient-sidebar: var(--gradient-sidebar);
 
 // ============================================
 // SPACING SCALE
@@ -136,8 +137,8 @@ $shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06
 $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 $shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 
-$shadow-primary: 0 4px 12px rgba($color-primary, 0.2);
-$shadow-primary-lg: 0 8px 20px rgba($color-primary, 0.25);
+$shadow-primary: 0 4px 12px rgba(var(--color-primary-rgb), 0.2);
+$shadow-primary-lg: 0 8px 20px rgba(var(--color-primary-rgb), 0.25);
 
 // ============================================
 // TRANSITIONS

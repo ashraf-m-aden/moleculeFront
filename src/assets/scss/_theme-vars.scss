@@ -1,0 +1,183 @@
+// ============================================
+// THEME-VARS — les 3 identités déjà maquettées pour Molecule+ ("Pharmacie
+// de quartier" par défaut, "Comptoir du marché", "Console de pilotage",
+// sombre), choisies depuis l'écran "Mon profil" et persistées sur
+// `user.theme`. Appliqué via l'attribut `data-theme` sur `<html>`, posé par
+// `ThemeService` dès la connexion.
+//
+// IMPORTANT — ce fichier ne contient QUE des propriétés CSS personnalisées
+// (pas de $variable Sass) et n'est `@use`-é QUE depuis `styles.scss` (le
+// point d'entrée global listé dans angular.json), JAMAIS depuis
+// `_tokens.scss` ni un composant : Angular applique l'encapsulation de vue à
+// chaque feuille de style de composant, ce qui réécrirait un sélecteur
+// `:root` en quelque chose comme `:root[_ngcontent-xxx]` — qui ne cible
+// jamais le vrai <html> et casserait tout silencieusement. `_tokens.scss`
+// continue de définir des $variables Sass classiques, mais leur VALEUR
+// devient désormais `var(--color-primary)` etc. plutôt qu'un hex figé — un
+// `var()` traverse le DOM sans être concerné par cette portée de composant,
+// donc `@use`-er `_tokens.scss` partout reste sûr.
+//
+// Les couleurs sémantiques (success/warning/danger/info) restent
+// volontairement IDENTIQUES dans les 3 thèmes, déclarées une seule fois
+// dans `:root` — un signal d'alerte ne doit jamais se confondre avec la
+// couleur de marque. Seuls l'accent (primary/secondary) et les neutres
+// changent d'un thème à l'autre.
+
+:root {
+  // ---------- sémantique (identique dans les 3 thèmes) ----------
+  --color-success: #2f8f5b;
+  --color-success-dark: #1f6f3f;
+  --color-warning: #c77d2b;
+  --color-warning-dark: #9a5b1e;
+  --color-danger: #b23a3a;
+  --color-danger-dark: #8c2f2f;
+  --color-info: #5b8894;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-success-rgb: 47, 143, 91;
+  --color-warning-rgb: 199, 125, 43;
+  --color-danger-rgb: 178, 58, 58;
+  --color-info-rgb: 91, 136, 148;
+  --color-white-rgb: 255, 255, 255;
+  --color-black-rgb: 0, 0, 0;
+  --gradient-success: linear-gradient(135deg, var(--color-success) 0%, var(--color-success-dark) 100%);
+  --gradient-warning: linear-gradient(135deg, var(--color-warning) 0%, var(--color-warning-dark) 100%);
+  --gradient-danger: linear-gradient(135deg, var(--color-danger) 0%, var(--color-danger-dark) 100%);
+
+  // ---------- "Pharmacie de quartier" (défaut) — vert apothicaire + laiton ----------
+  --color-primary: #1f6f54;
+  --color-primary-dark: #154a38;
+  --color-primary-light: #4f9b81;
+  --color-primary-lighter: #e7f3ec;
+  --color-primary-rgb: 31, 111, 84;
+  --color-secondary: #b08d3f;
+  --color-secondary-dark: #8a6b28;
+  // Texte du badge "M+" (fond toujours blanc, voir sidebar.component.scss) —
+  // séparé de primary-dark parce que ce dernier devient un ton CLAIR dans le
+  // thème sombre (voir plus bas), ce qui casserait le contraste sur blanc.
+  --color-sidebar-mark-text: #154a38;
+
+  --color-gray-50: #f6f8f2;
+  --color-gray-100: #ecf0e6;
+  --color-gray-200: #dde4d8;
+  --color-gray-300: #c3cdb8;
+  --color-gray-400: #9ba890;
+  --color-gray-500: #647066;
+  --color-gray-600: #4c564a;
+  --color-gray-700: #394133;
+  --color-gray-800: #263024;
+  --color-gray-900: #1e2a22;
+  --color-gray-400-rgb: 155, 168, 144;
+  --color-gray-900-rgb: 30, 42, 34;
+
+  --color-text-primary: var(--color-gray-900);
+  --color-text-secondary: var(--color-gray-700);
+  --color-text-muted: var(--color-gray-500);
+  --color-text-disabled: var(--color-gray-400);
+
+  --color-bg-base: #f5f7f1;
+  --color-bg-secondary: var(--color-gray-50);
+  --color-bg-elevated: var(--color-white);
+
+  --color-border-light: rgba(0, 0, 0, 0.05);
+  --color-border-medium: var(--color-gray-200);
+  --color-border-dark: var(--color-gray-300);
+
+  --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  --gradient-secondary: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-dark) 100%);
+  --gradient-sidebar: linear-gradient(175deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  --gradient-bg-light: linear-gradient(135deg, #f5f7f1 0%, #e9efe3 100%);
+}
+
+// ---------- "Comptoir du marché" — safran + indigo, neutres sable ----------
+:root[data-theme='comptoir-du-marche'] {
+  --color-primary: #c77d2b;
+  --color-primary-dark: #9a5b1e;
+  --color-primary-light: #d99f5c;
+  --color-primary-lighter: #faf0e3;
+  --color-primary-rgb: 199, 125, 43;
+  --color-secondary: #2c3e66;
+  --color-secondary-dark: #1d2a4a;
+  --color-sidebar-mark-text: #1d2a4a;
+
+  --color-gray-50: #faf6ef;
+  --color-gray-100: #f3ecdf;
+  --color-gray-200: #e6dac2;
+  --color-gray-300: #d4c19d;
+  --color-gray-400: #b5a079;
+  --color-gray-500: #8a7a5c;
+  --color-gray-600: #6b5e46;
+  --color-gray-700: #4f4433;
+  --color-gray-800: #352c20;
+  --color-gray-900: #241d15;
+  --color-gray-400-rgb: 181, 160, 121;
+  --color-gray-900-rgb: 36, 29, 21;
+
+  --color-text-primary: var(--color-gray-900);
+  --color-text-secondary: var(--color-gray-700);
+  --color-text-muted: var(--color-gray-500);
+  --color-text-disabled: var(--color-gray-400);
+
+  --color-bg-base: #f7f2e8;
+  --color-bg-secondary: var(--color-gray-50);
+  --color-bg-elevated: var(--color-white);
+
+  --color-border-light: rgba(0, 0, 0, 0.05);
+  --color-border-medium: var(--color-gray-200);
+  --color-border-dark: var(--color-gray-300);
+
+  --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  --gradient-secondary: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-dark) 100%);
+  --gradient-sidebar: linear-gradient(175deg, var(--color-secondary) 0%, var(--color-secondary-dark) 100%);
+  --gradient-bg-light: linear-gradient(135deg, #f7f2e8 0%, #ecdfc7 100%);
+}
+
+// ---------- "Console de pilotage" — sombre ambré ----------
+// Thème sombre : --color-primary-dark est volontairement le ton le PLUS
+// CLAIR (inversé par rapport aux deux autres thèmes). Ce token porte le
+// rôle « texte lisible posé sur un fond teinté » (voir dashboard.component.scss
+// et vente-comptoir.component.scss, motif `background: $color-primary-lighter;
+// color: $color-primary-dark;`) — sur un fond sombre, c'est un ton CLAIR qui
+// reste lisible, pas un ton sombre. Documenté ici parce que ça ressemble à
+// une erreur sinon.
+:root[data-theme='console-de-pilotage'] {
+  --color-primary: #b08d3f;
+  --color-primary-dark: #e8c878;
+  --color-primary-light: #8a6b28;
+  --color-primary-lighter: rgba(176, 141, 63, 0.18);
+  --color-primary-rgb: 176, 141, 63;
+  --color-secondary: #5b8894;
+  --color-secondary-dark: #3f6672;
+  --color-sidebar-mark-text: #6b4f1a;
+
+  --color-gray-50: #211c15;
+  --color-gray-100: #2a241a;
+  --color-gray-200: #352f24;
+  --color-gray-300: #463e2e;
+  --color-gray-400: #6b6252;
+  --color-gray-500: #938a78;
+  --color-gray-600: #b3ab9a;
+  --color-gray-700: #cfc3ad;
+  --color-gray-800: #e4dbc8;
+  --color-gray-900: #f3ecdf;
+  --color-gray-400-rgb: 107, 98, 82;
+  --color-gray-900-rgb: 243, 236, 223;
+
+  --color-text-primary: var(--color-gray-900);
+  --color-text-secondary: var(--color-gray-700);
+  --color-text-muted: var(--color-gray-500);
+  --color-text-disabled: var(--color-gray-400);
+
+  --color-bg-base: #13100c;
+  --color-bg-secondary: var(--color-gray-50);
+  --color-bg-elevated: #1a1611;
+
+  --color-border-light: rgba(255, 255, 255, 0.08);
+  --color-border-medium: var(--color-gray-200);
+  --color-border-dark: var(--color-gray-300);
+
+  --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  --gradient-secondary: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-dark) 100%);
+  --gradient-sidebar: linear-gradient(175deg, #0f0d0a 0%, #050403 100%);
+  --gradient-bg-light: linear-gradient(135deg, #13100c 0%, #1a1611 100%);
+}

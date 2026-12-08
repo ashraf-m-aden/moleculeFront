@@ -57,7 +57,7 @@
   display: flex;
   align-items: center;
   gap: $spacing-3;
-  border-bottom: 1px solid rgba($color-white, 0.1);
+  border-bottom: 1px solid rgba(var(--color-white-rgb),0.1);
   flex-shrink: 0;
   color: inherit;
   text-decoration: none;
@@ -65,7 +65,7 @@
   -webkit-tap-highlight-color: transparent;
 
   &:hover {
-    background: rgba($color-white, 0.06);
+    background: rgba(var(--color-white-rgb),0.06);
   }
 
   .sidebar--collapsed & {
@@ -81,7 +81,9 @@
   height: 40px;
   border-radius: $radius-lg;
   background: $color-white;
-  color: $color-primary-dark;
+  // Pas $color-primary-dark : ce token devient un ton CLAIR dans le thème
+  // sombre (voir _theme-vars.scss), illisible sur ce fond toujours blanc.
+  color: var(--color-sidebar-mark-text);
   font-weight: $font-bold;
   font-size: $font-sm;
 }
@@ -107,7 +109,7 @@
   display: block;
   margin-top: $spacing-1;
   font-size: $font-xs;
-  color: rgba($color-white, 0.8);
+  color: rgba(var(--color-white-rgb),0.8);
   font-weight: $font-medium;
   white-space: nowrap;
   overflow: hidden;
@@ -131,7 +133,7 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background: rgba($color-white, 0.2);
+    background: rgba(var(--color-white-rgb),0.2);
     border-radius: $radius-full;
   }
 }
@@ -155,7 +157,7 @@
   background: transparent;
   border: none;
   border-left: 3px solid transparent;
-  color: rgba($color-white, 0.75);
+  color: rgba(var(--color-white-rgb),0.75);
   font-size: $font-sm;
   font-weight: $font-medium;
   text-align: left;
@@ -165,14 +167,14 @@
   -webkit-tap-highlight-color: transparent;
 
   &:hover {
-    background: rgba($color-white, 0.1);
+    background: rgba(var(--color-white-rgb),0.1);
     color: $color-white;
-    border-left-color: rgba($color-white, 0.5);
+    border-left-color: rgba(var(--color-white-rgb),0.5);
   }
 
   &--active,
   &--open {
-    background: rgba($color-white, 0.15);
+    background: rgba(var(--color-white-rgb),0.15);
     color: $color-white;
     border-left-color: $color-white;
     font-weight: $font-semibold;
@@ -262,26 +264,26 @@
   margin: 0 0 0 $spacing-6;
   padding: $spacing-1 0;
   background: rgba(0, 0, 0, 0.15);
-  border-left: 2px solid rgba($color-white, 0.08);
+  border-left: 2px solid rgba(var(--color-white-rgb),0.08);
   border-radius: 0 0 $radius-md $radius-md;
 }
 
 .sidebar__sublink {
   display: block;
   padding: $spacing-2 $spacing-4;
-  color: rgba($color-white, 0.65);
+  color: rgba(var(--color-white-rgb),0.65);
   font-size: $font-xs;
   text-decoration: none;
   border-left: 2px solid transparent;
   transition: $transition-base;
 
   &:hover {
-    background: rgba($color-white, 0.08);
+    background: rgba(var(--color-white-rgb),0.08);
     color: $color-white;
   }
 
   &--active {
-    background: rgba($color-white, 0.18);
+    background: rgba(var(--color-white-rgb),0.18);
     color: $color-white;
     border-left-color: $color-white;
     font-weight: $font-semibold;
@@ -306,7 +308,7 @@
 
 .sidebar__divider {
   height: 1px;
-  background: rgba($color-white, 0.1);
+  background: rgba(var(--color-white-rgb),0.1);
   margin-bottom: $spacing-4;
 }
 
@@ -316,10 +318,10 @@
   align-items: center;
   gap: $spacing-3;
   padding: $spacing-3 $spacing-6;
-  background: rgba($color-danger, 0.15);
+  background: rgba(var(--color-danger-rgb), 0.15);
   border: none;
   border-left: 3px solid transparent;
-  color: rgba($color-white, 0.85);
+  color: rgba(var(--color-white-rgb),0.85);
   font-size: $font-sm;
   font-weight: $font-medium;
   text-align: left;
