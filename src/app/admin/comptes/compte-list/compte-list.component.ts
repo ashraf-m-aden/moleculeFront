@@ -7,6 +7,7 @@ import { getRoleLabel } from 'core/structure/role';
 import { UserLoad } from 'core/types/User';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
+import { ConfirmService } from 'shared/confirm/confirm.service';
 
 const LIMITE_PAR_PAGE_DEFAUT = 50;
 
@@ -19,6 +20,7 @@ const LIMITE_PAR_PAGE_DEFAUT = 50;
 export class CompteListComponent {
   private readonly compteService = inject(CompteService);
   private readonly translate = inject(TranslateService);
+  private readonly confirmService = inject(ConfirmService);
 
   readonly getRoleLabel = getRoleLabel;
 
@@ -62,10 +64,14 @@ export class CompteListComponent {
   }
 
   basculerActivation(compte: UserLoad): void {
-    if (compte.enabled && !confirm(this.translate.instant('ADMIN.COMPTES.CONFIRM_DESACTIVATION', { nom: compte.name }))) {
+    if (!compte.enabled) {
+      this.compteService.enable(compte._id).subscribe(() => this.charger());
       return;
     }
-    const requete = compte.enabled ? this.compteService.disable(compte._id) : this.compteService.enable(compte._id);
-    requete.subscribe(() => this.charger());
+    this.confirmService
+      .demander({ message: this.translate.instant('ADMIN.COMPTES.CONFIRM_DESACTIVATION', { nom: compte.name }), danger: true })
+      .subscribe((ok) => {
+        if (ok) this.compteService.disable(compte._id).subscribe(() => this.charger());
+      });
   }
 }

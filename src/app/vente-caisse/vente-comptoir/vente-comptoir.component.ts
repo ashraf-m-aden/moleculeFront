@@ -10,6 +10,7 @@ import { SessionCaisseService } from 'services/vente-caisse/session-caisse.servi
 import { VenteAttenteService, LigneCaisse, TicketEnAttente } from 'services/vente-caisse/vente-attente.service';
 import { AuthService } from 'services/core/auth.service';
 import { FeedbackService } from 'services/core/feedback.service';
+import { ConfirmService } from 'shared/confirm/confirm.service';
 import { Produit } from 'core/types/Produit';
 import { RAYON_LABELS } from 'core/structure/produit-labels';
 import { TypePaiement, CODE_ESPECES } from 'core/types/TypePaiement';
@@ -52,6 +53,7 @@ export class VenteComptoirComponent {
   private readonly auth = inject(AuthService);
   private readonly feedback = inject(FeedbackService);
   private readonly translate = inject(TranslateService);
+  private readonly confirmService = inject(ConfirmService);
   readonly attente = inject(VenteAttenteService);
   private readonly router = inject(Router);
 
@@ -70,6 +72,7 @@ export class VenteComptoirComponent {
   readonly panneauPaiement = signal(false);
   readonly panneauAttente = signal(false);
   readonly ligneOrdonnanceCiblee = signal<number | null>(null);
+  private confirmationAbandonOuverte = false;
   motifChoisi = '';
   precisionMotif = '';
 
@@ -191,7 +194,7 @@ export class VenteComptoirComponent {
   }
 
   ouvrirPremiereLigneOrdonnance(): void {
-    if (this.panneauPaiement() || this.panneauAttente()) return;
+    if (this.confirmationAbandonOuverte || this.panneauPaiement() || this.panneauAttente()) return;
     const index = this.premiereLigneBloqueeIndex();
     if (index === -1) return;
     this.ouvrirLigneOrdonnance(index);
@@ -262,7 +265,7 @@ export class VenteComptoirComponent {
   }
 
   ouvrirPaiement(): void {
-    if (this.ligneOrdonnanceCiblee() != null || this.panneauAttente()) return;
+    if (this.confirmationAbandonOuverte || this.ligneOrdonnanceCiblee() != null || this.panneauAttente()) return;
     if (!this.lignesValides() || this.saving()) return;
     if (this.paiements.length === 0) {
       const especes = this.typesPaiement().find((t) => t.code === CODE_ESPECES);
@@ -310,7 +313,7 @@ export class VenteComptoirComponent {
 
   /** F8 : met le panier en cours de côté s'il y en a un, sinon ouvre la liste des paniers déjà en attente. */
   basculerAttente(): void {
-    if (this.panneauPaiement() || this.ligneOrdonnanceCiblee() != null) return;
+    if (this.confirmationAbandonOuverte || this.panneauPaiement() || this.ligneOrdonnanceCiblee() != null) return;
     if (this.lignes.length > 0) {
       this.mettreEnAttente();
     } else if (this.attente.tickets().length > 0) {
@@ -345,6 +348,7 @@ export class VenteComptoirComponent {
 
   /** Échap : ferme un panneau ouvert, sinon vide le ticket en cours (avec confirmation, c'est destructif). */
   echap(): void {
+    if (this.confirmationAbandonOuverte) return;
     if (this.ligneOrdonnanceCiblee() != null) {
       this.ligneOrdonnanceCiblee.set(null);
       return;
@@ -357,10 +361,18 @@ export class VenteComptoirComponent {
       this.panneauAttente.set(false);
       return;
     }
-    if (this.lignes.length > 0 && confirm(this.translate.instant('VENTE_CAISSE.COMPTOIR.CONFIRM_ABANDON'))) {
-      this.lignes = [];
-      this.paiements = [];
-      this.focusScan();
-    }
+    if (this.lignes.length === 0) return;
+
+    this.confirmationAbandonOuverte = true;
+    this.confirmService
+      .demander({ message: this.translate.instant('VENTE_CAISSE.COMPTOIR.CONFIRM_ABANDON'), danger: true })
+      .subscribe((ok) => {
+        this.confirmationAbandonOuverte = false;
+        if (ok) {
+          this.lignes = [];
+          this.paiements = [];
+          this.focusScan();
+        }
+      });
   }
 }

@@ -10,6 +10,7 @@ import { STATUT_COMMANDE_LABELS, STATUT_COMMANDE_BADGE } from 'core/structure/co
 import { CommandeFournisseur, LigneCommandeFournisseur, ProduitLigneCommande } from 'core/types/CommandeFournisseur';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
+import { ConfirmService } from 'shared/confirm/confirm.service';
 
 @Component({
   selector: 'app-commande-detail',
@@ -22,6 +23,7 @@ export class CommandeDetailComponent {
   private readonly authService = inject(AuthService);
   private readonly translate = inject(TranslateService);
   private readonly route = inject(ActivatedRoute);
+  private readonly confirmService = inject(ConfirmService);
 
   readonly statutLabels = STATUT_COMMANDE_LABELS;
   readonly statutBadge = STATUT_COMMANDE_BADGE;
@@ -102,28 +104,32 @@ export class CommandeDetailComponent {
   }
 
   annuler(): void {
-    if (!confirm(this.translate.instant('APPROVISIONNEMENT.COMMANDES.DETAIL.CONFIRM_ANNULER'))) return;
-
-    this.working.set(true);
-    this.commandeService.annuler(this.id).subscribe({
-      next: () => {
-        this.working.set(false);
-        this.charger();
-      },
-      error: () => this.working.set(false),
-    });
+    this.confirmService
+      .demander({ message: this.translate.instant('APPROVISIONNEMENT.COMMANDES.DETAIL.CONFIRM_ANNULER'), danger: true })
+      .subscribe((ok) => {
+        if (!ok) return;
+        this.working.set(true);
+        this.commandeService.annuler(this.id).subscribe({
+          next: () => {
+            this.working.set(false);
+            this.charger();
+          },
+          error: () => this.working.set(false),
+        });
+      });
   }
 
   clore(): void {
-    if (!confirm(this.translate.instant('APPROVISIONNEMENT.COMMANDES.DETAIL.CONFIRM_CLORE'))) return;
-
-    this.working.set(true);
-    this.commandeService.clore(this.id).subscribe({
-      next: () => {
-        this.working.set(false);
-        this.charger();
-      },
-      error: () => this.working.set(false),
+    this.confirmService.demander({ message: this.translate.instant('APPROVISIONNEMENT.COMMANDES.DETAIL.CONFIRM_CLORE') }).subscribe((ok) => {
+      if (!ok) return;
+      this.working.set(true);
+      this.commandeService.clore(this.id).subscribe({
+        next: () => {
+          this.working.set(false);
+          this.charger();
+        },
+        error: () => this.working.set(false),
+      });
     });
   }
 }

@@ -12,6 +12,7 @@ import { RapportImport } from 'core/types/Import';
 import { CsvImportComponent } from 'shared/csv-import/csv-import.component';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
+import { ConfirmService } from 'shared/confirm/confirm.service';
 
 const LIMITE_PAR_PAGE_DEFAUT = 50;
 
@@ -58,6 +59,7 @@ export class ProduitListComponent {
   private readonly produitService = inject(ProduitService);
   private readonly authService = inject(AuthService);
   private readonly translate = inject(TranslateService);
+  private readonly confirmService = inject(ConfirmService);
 
   readonly rayonLabels = RAYON_LABELS;
   readonly colonnesModeleImport = COLONNES_MODELE_PRODUITS;
@@ -122,11 +124,15 @@ export class ProduitListComponent {
   }
 
   basculerActivation(produit: Produit): void {
-    if (produit.enabled && !confirm(this.translate.instant('REFERENTIEL.PRODUITS.CONFIRM_DESACTIVATION', { nom: produit.nom }))) {
+    if (!produit.enabled) {
+      this.produitService.enable(produit._id).subscribe(() => this.charger());
       return;
     }
-    const requete = produit.enabled ? this.produitService.disable(produit._id) : this.produitService.enable(produit._id);
-    requete.subscribe(() => this.charger());
+    this.confirmService
+      .demander({ message: this.translate.instant('REFERENTIEL.PRODUITS.CONFIRM_DESACTIVATION', { nom: produit.nom }), danger: true })
+      .subscribe((ok) => {
+        if (ok) this.produitService.disable(produit._id).subscribe(() => this.charger());
+      });
   }
 
   surFichierCsv(csv: string): void {

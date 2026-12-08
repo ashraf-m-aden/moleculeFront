@@ -12,6 +12,7 @@ import { RapportImport } from 'core/types/Import';
 import { CsvImportComponent } from 'shared/csv-import/csv-import.component';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
+import { ConfirmService } from 'shared/confirm/confirm.service';
 
 const LIMITE_PAR_PAGE_DEFAUT = 50;
 
@@ -39,6 +40,7 @@ export class FournisseurListComponent {
   private readonly fournisseurService = inject(FournisseurService);
   private readonly authService = inject(AuthService);
   private readonly translate = inject(TranslateService);
+  private readonly confirmService = inject(ConfirmService);
 
   readonly typeLabels = TYPE_FOURNISSEUR_LABELS;
   readonly colonnesModeleImport = COLONNES_MODELE_FOURNISSEURS;
@@ -95,16 +97,18 @@ export class FournisseurListComponent {
   }
 
   basculerActivation(fournisseur: Fournisseur): void {
-    if (
-      fournisseur.enabled &&
-      !confirm(this.translate.instant('REFERENTIEL.FOURNISSEURS.CONFIRM_DESACTIVATION', { nom: fournisseur.raisonSociale }))
-    ) {
+    if (!fournisseur.enabled) {
+      this.fournisseurService.enable(fournisseur._id).subscribe(() => this.charger());
       return;
     }
-    const requete = fournisseur.enabled
-      ? this.fournisseurService.disable(fournisseur._id)
-      : this.fournisseurService.enable(fournisseur._id);
-    requete.subscribe(() => this.charger());
+    this.confirmService
+      .demander({
+        message: this.translate.instant('REFERENTIEL.FOURNISSEURS.CONFIRM_DESACTIVATION', { nom: fournisseur.raisonSociale }),
+        danger: true,
+      })
+      .subscribe((ok) => {
+        if (ok) this.fournisseurService.disable(fournisseur._id).subscribe(() => this.charger());
+      });
   }
 
   surFichierCsv(csv: string): void {

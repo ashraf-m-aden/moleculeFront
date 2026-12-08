@@ -196,6 +196,11 @@
     "AIDE": {
       "FERMER": "Close"
     },
+    "CONFIRM": {
+      "TITRE_DEFAUT": "Confirmation",
+      "ANNULER": "Cancel",
+      "CONFIRMER": "Confirm"
+    },
     "CSV_IMPORT": {
       "BUTTON": "Import CSV",
       "EN_COURS": "Importing…",

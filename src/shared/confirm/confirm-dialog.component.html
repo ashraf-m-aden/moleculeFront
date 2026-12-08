@@ -1,0 +1,12 @@
+<div class="confirm-dialog">
+  <h2 class="confirm-dialog__titre">{{ data.titre ?? ('SHARED.CONFIRM.TITRE_DEFAUT' | translate) }}</h2>
+  <p class="confirm-dialog__message">{{ data.message }}</p>
+  <div class="confirm-dialog__actions">
+    <button class="btn-secondary" type="button" (click)="annuler()">
+      {{ data.annulerLabel ?? ('SHARED.CONFIRM.ANNULER' | translate) }}
+    </button>
+    <button [class]="data.danger ? 'btn-danger' : 'btn-primary'" type="button" (click)="confirmer()">
+      {{ data.confirmerLabel ?? ('SHARED.CONFIRM.CONFIRMER' | translate) }}
+    </button>
+  </div>
+</div>

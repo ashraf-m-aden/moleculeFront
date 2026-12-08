@@ -232,6 +232,31 @@ pictogramme "panneau latéral" (rectangle + trait vertical), identique dans les 
 bien à `/referentiel/produits`, celle de `commande-detail` à la liste des commandes, le bouton de
 repli de la sidebar affiche la nouvelle icône et fonctionne toujours (testé replié puis redéplié).
 
+### Confirmation avant action destructive — `shared/confirm/`
+
+Remplace les `confirm()` natifs du navigateur (non stylés, et dont la fermeture par un clic
+programmatique n'est pas toujours fiable — voir le « piège de clic natif » noté § `vente-caisse` plus
+bas) par un unique `mat-dialog` générique, même mécanique que `shared/aide` : on réutilise `MatDialog`
+pour son overlay/fond assombri/piège de focus/échap-pour-fermer, pas pour son thème — toujours aucune
+classe `mat-*` dans le rendu, juste `.btn-primary`/`.btn-danger`/`.btn-secondary` déjà existants.
+
+- `shared/confirm/confirm-dialog.component.ts` — le contenu du dialogue (`ConfirmDialogData` :
+  `message` obligatoire, `titre`/`confirmerLabel`/`annulerLabel` optionnels avec un repli traduit,
+  `danger` pour colorer le bouton de confirmation en rouge plutôt qu'en vert primaire). Ferme avec
+  `true`/`false`, jamais `undefined` — Échap et le clic sur le fond assombri comptent comme « non ».
+- `shared/confirm/confirm.service.ts` — `ConfirmService.demander(data): Observable<boolean>`, point
+  d'entrée unique pour tout appelant (pas de composant à instancier soi-même).
+- `.btn-danger` ajouté à `_shared-ui.scss` (même forme que `.btn-primary`, `$gradient-danger`) —
+  jusqu'ici aucune action du repo n'avait besoin d'un bouton rouge, seulement de badges.
+- Posé sur les 6 `confirm()` qui existaient (désactivation produit/fournisseur/compte, annulation/
+  clôture de commande fournisseur, abandon d'un ticket en cours sur `vente-comptoir`) — tout nouveau
+  besoin de confirmation doit passer par ce service, plus jamais par `confirm()` natif.
+  `vente-detail.component.ts` garde en revanche `prompt()` pour le motif d'annulation d'une vente : ce
+  service ne couvre que oui/non, pas une saisie de texte.
+- **Vérifié par relecture + `tsc --noEmit`** (compilation propre) — vérification visuelle en
+  navigateur non faite dans cette passe (une instance `ng serve` de l'utilisateur tournait déjà en
+  parallèle, pour ne pas lancer de deuxième compilation concurrente).
+
 ### Module `referentiel` (lot 1 — produits & fournisseurs)
 
 Premier module métier du repo, construit à partir de `docs/metier-officine.md` §3/§5.1 et de

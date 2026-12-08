@@ -73,6 +73,26 @@
   }
 }
 
+// Action destructive confirmée (désactivation, annulation...) — même forme
+// que .btn-primary, teinte danger plutôt que primary pour qu'un dialogue de
+// confirmation (shared/confirm) distingue visuellement "confirmer" de
+// "confirmer une suppression".
+.btn-danger {
+  @include button-base;
+  background: $gradient-danger;
+  color: $color-white;
+  box-shadow: 0 4px 12px rgba($color-danger, 0.25);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
 .pagination {
   display: flex;
   align-items: center;
