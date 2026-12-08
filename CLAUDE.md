@@ -38,12 +38,14 @@ le login échoue mais l'app compile et se sert normalement.
 
 ### État actuel (authentification, `referentiel`, `admin`, `approvisionnement`, `vente-caisse`)
 
-Modules métier posés : `referentiel` (produits + fournisseurs, lot 1), `admin` (comptes/rôles,
 transversal), `approvisionnement` (commandes fournisseur + réception avec lots/péremption/mouvements
 de stock, lot 2) et `vente-caisse` (session de caisse + vente au comptoir FEFO + annulation, lot 3 —
-voir `docs/metier-officine.md` §16 et §4, § dédiée plus bas). Pas de NgRx store branché, pas des
-modules suivants (ordonnances/stupéfiants au-delà des garde-fous déjà posés) — ces fondations seront
-posées au fur et à mesure, pas par anticipation.
+voir `docs/metier-officine.md` §16 et §4, § dédiée plus bas). L'écran de vente a été **maquetté avant
+d'être codé** (`docs/maquettes-vente.md`, piste « scan d'abord » retenue) — seule exception à la règle
+générale de ce repo de concevoir directement en code, parce que c'est le cœur du produit (§8) et
+qu'une disposition tranchée après coup aurait contredit le modèle de données. Pas de NgRx store
+branché, pas des modules suivants (ordonnances/stupéfiants au-delà des garde-fous déjà posés) — ces
+fondations seront posées au fur et à mesure, pas par anticipation.
 
 **Quand un store devient nécessaire** : reprendre tel quel le découpage de Totalis plutôt que d'en
 inventer un autre — un dossier `src/store/<feature>/` à la racine (cohérent avec le `baseUrl` ci-dessous),
@@ -655,6 +657,22 @@ navigateur), recherche dans les `<select>` produit pour les gros catalogues, aid
 champ "numéro de lot" du comptage manuel d'inventaire (texte libre sans garde-fou, contrairement au
 `<select>` de la correction d'import), confirmation avant les autres actions destructrices.
 
+### Écran de vente — maquettes « scan d'abord » (antérieures au code, reprises après coup)
+
+`docs/maquettes-vente.md` + `docs/maquettes/vente-3-pistes.html`/`vente-piste-b-etats.html`
+documentent une étape de design qui a eu lieu **avant** que `vente-comptoir` ci-dessus soit codé (§8 :
+l'écran de vente est « le cœur du produit », donc maquetté plutôt que conçu directement en code comme
+les modules précédents) — mais sur une branche restée à l'écart du reste du travail, importée et
+réconciliée ici après coup. Piste retenue dans les maquettes : « scan d'abord » (un seul champ de
+saisie énorme qui garde le focus, ticket en grandes lignes au centre, encaissement en panneau sur
+`F12`) — **plus riche en raccourcis clavier que l'implémentation actuelle de `vente-comptoir`**, qui
+utilise une recherche classique façon `produit-list`. Les couleurs des maquettes datent d'avant le
+rethème « Pharmacie de quartier » (§ dédiée plus bas) et doivent être recalées sur les tokens actuels
+avant toute reprise. **Pas encore réconcilié avec le code réel** : à traiter comme la prochaine passe
+sur ce module, pas comme une description de son état actuel. Les trois questions métier remontées par
+ce maquettage sont dans `metier-officine.md` §17 (entrées 20 à 22) — la première (réservation de stock
+pendant une vente en attente, troisième état pour `MouvementStock`) reste ouverte.
+
 ### Châssis applicatif : sidebar + shell
 
 L'espace authentifié a maintenant un châssis persistant, directement inspiré de la sidebar réelle de
@@ -835,7 +853,11 @@ repo (vérifié par recherche globale avant ce changement), donc retheme = édit
   Totalis (`E:\git\totalis\totalis` et `totalis-backend`, repos voisins) et vaut la peine d'être
   adapté, ce qui est un anti-pattern à éviter, et ce qui est un vrai vide à construire de zéro. À
   consulter avant d'attaquer un nouveau lot, jamais après.
+- `docs/maquettes-vente.md` — **décisions de design de l'écran de vente** (lot 3), prises avant tout
+  code : les 3 pistes proposées, pourquoi « scan d'abord » est retenue, les 7 états déroulés, et les
+  questions métier que le maquettage a fait remonter. Les maquettes elles-mêmes sont dans
+  `docs/maquettes/*.html`. À lire avant de coder le module `vente`.
 
-Mets ces quatre docs à jour en même temps que le code, pas après coup. En particulier : toute règle de
+Mets ces cinq docs à jour en même temps que le code, pas après coup. En particulier : toute règle de
 gestion décidée (ou invalidée par un pharmacien) se note dans `metier-officine.md` avant d'être codée,
 et toute décision de récupération/adaptation de code Totalis se note dans `reuse-totalis.md`.
