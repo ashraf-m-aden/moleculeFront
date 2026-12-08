@@ -63,6 +63,10 @@
       "ADMIN": {
         "NAME": "Administration",
         "DESC": "Accounts, roles, technical settings."
+      },
+      "PARAMETRES": {
+        "NAME": "Settings",
+        "DESC": "Pharmacy identity, logo, default VAT rate."
       }
     }
   },
@@ -262,6 +266,82 @@
         "SUCCES_CREATION": "Account created.",
         "SUCCES_MODIFICATION": "Account updated."
       }
+    }
+  },
+  "PROFIL": {
+    "TITLE": "My profile",
+    "AIDE": {
+      "TITRE": "My profile",
+      "P1": "Your name and login stay read-only here — only an owner-pharmacist or administrator can change them, from Administration.",
+      "P2": "The theme chosen here applies immediately and stays attached to your account, even on another workstation."
+    },
+    "IDENTITE": {
+      "TITLE": "Identity",
+      "VERROU": "To change your name or username, contact an administrator."
+    },
+    "MOT_DE_PASSE": {
+      "TITLE": "Password",
+      "ANCIEN": "Current password",
+      "NOUVEAU": "New password",
+      "CONFIRMATION": "Confirm new password",
+      "HINT": "At least 8 characters.",
+      "SUBMIT": "Change password",
+      "SUCCES": "Password changed.",
+      "ERREUR": "Could not change the password"
+    },
+    "APPARENCE": {
+      "TITLE": "Appearance",
+      "SUCCES": "Theme applied."
+    },
+    "LANGUE": {
+      "TITLE": "Language",
+      "SUCCES": "Language changed."
+    }
+  },
+  "PARAMETRES": {
+    "CENTRE": {
+      "TITLE": "Pharmacy",
+      "AIDE": {
+        "TITRE": "Pharmacy identity",
+        "P1": "The name and logo entered here identify your pharmacy — useful as soon as a document (receipt, export) needs to carry them.",
+        "P2": "The logo accepts PNG, JPEG, SVG or WebP, up to 200 KB."
+      },
+      "SECTION_LOGO": "Logo",
+      "LOGO_ALT": "Pharmacy logo",
+      "LOGO_CHANGER": "Change logo",
+      "LOGO_SUPPRIMER": "Remove logo",
+      "LOGO_HINT": "PNG, JPEG, SVG or WebP · 200 KB maximum",
+      "LOGO_FORMAT_INVALIDE": "Unsupported logo format (PNG, JPEG, SVG or WebP only)",
+      "LOGO_TROP_LOURD": "The logo exceeds 200 KB",
+      "SECTION_IDENTITE": "Identity",
+      "NOM": "Pharmacy name",
+      "ADRESSE": "Address",
+      "TELEPHONE": "Phone",
+      "SUBMIT": "Save",
+      "SUCCES": "Settings saved.",
+      "ERREUR_CHARGEMENT": "Could not load the settings",
+      "ERREUR_ENREGISTREMENT": "Could not save the settings"
+    },
+    "FISCALITE": {
+      "TITLE": "Tax",
+      "AIDE": {
+        "TITRE": "VAT rate",
+        "P1": "This rate pre-fills the VAT field of a new product automatically — it never changes, by itself, the rate already chosen on an existing product.",
+        "P2": "To rewrite the rate of ALL existing products, use the \"Apply to all products\" button: that is a separate, deliberate action which asks for confirmation."
+      },
+      "SECTION_TAUX": "Default rate",
+      "TAUX": "Applied rate (%)",
+      "HINT_DEFAUT": "Only pre-fills a new product's form — does not change already-created products.",
+      "SUBMIT": "Save",
+      "SUCCES": "Default VAT rate saved.",
+      "ERREUR_CHARGEMENT": "Could not load the settings",
+      "ERREUR_ENREGISTREMENT": "Could not save the rate",
+      "SECTION_APPLIQUER": "Apply to existing products",
+      "HINT_APPLIQUER": "Rewrites the VAT rate of every active product with the value above, in one go.",
+      "SUBMIT_APPLIQUER": "Apply to all products",
+      "CONFIRM_APPLIQUER": "Apply {{taux}}% VAT to ALL active products? This immediately rewrites their current rate and cannot be undone automatically.",
+      "RESULTAT_APPLIQUER": "{{n}} product(s) updated.",
+      "ERREUR_APPLIQUER": "Could not apply the rate to products"
     }
   },
   "APPROVISIONNEMENT": {

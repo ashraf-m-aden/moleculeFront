@@ -1,0 +1,46 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'PARAMETRES.FISCALITE.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'PARAMETRES.FISCALITE.AIDE.TITRE' | translate"
+        [paragraphes]="['PARAMETRES.FISCALITE.AIDE.P1' | translate, 'PARAMETRES.FISCALITE.AIDE.P2' | translate]"
+      />
+    </h1>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (!loading()) {
+    <div class="form-card">
+      <fieldset class="form-section">
+        <legend>{{ 'PARAMETRES.FISCALITE.SECTION_TAUX' | translate }}</legend>
+        <div class="form-field fiscalite-champ">
+          <label>{{ 'PARAMETRES.FISCALITE.TAUX' | translate }}</label>
+          <input type="number" name="tauxTVADefaut" min="0" step="0.5" [(ngModel)]="tauxTVADefaut" />
+        </div>
+        <p class="state-message">{{ 'PARAMETRES.FISCALITE.HINT_DEFAUT' | translate }}</p>
+        <div class="form-actions">
+          <button class="btn-primary" type="button" [disabled]="saving()" (click)="enregistrer()">
+            {{ 'PARAMETRES.FISCALITE.SUBMIT' | translate }}
+          </button>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'PARAMETRES.FISCALITE.SECTION_APPLIQUER' | translate }}</legend>
+        <p class="state-message">{{ 'PARAMETRES.FISCALITE.HINT_APPLIQUER' | translate }}</p>
+        @if (produitsModifies() != null) {
+          <p class="state-message">{{ 'PARAMETRES.FISCALITE.RESULTAT_APPLIQUER' | translate: { n: produitsModifies() } }}</p>
+        }
+        <div class="form-actions">
+          <button class="btn-danger" type="button" [disabled]="applying()" (click)="appliquerATous()">
+            {{ 'PARAMETRES.FISCALITE.SUBMIT_APPLIQUER' | translate }}
+          </button>
+        </div>
+      </fieldset>
+    </div>
+  }
+</div>

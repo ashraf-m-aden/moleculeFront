@@ -1,0 +1,10 @@
+@use 'assets/scss/tokens' as *;
+
+.fiscalite-champ {
+  max-width: 220px;
+  margin-bottom: $spacing-2;
+
+  input {
+    font-family: $font-mono;
+  }
+}

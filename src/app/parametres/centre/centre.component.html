@@ -1,0 +1,68 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'PARAMETRES.CENTRE.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'PARAMETRES.CENTRE.AIDE.TITRE' | translate"
+        [paragraphes]="['PARAMETRES.CENTRE.AIDE.P1' | translate, 'PARAMETRES.CENTRE.AIDE.P2' | translate]"
+      />
+    </h1>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (!loading()) {
+    <div class="form-card">
+      <fieldset class="form-section">
+        <legend>{{ 'PARAMETRES.CENTRE.SECTION_LOGO' | translate }}</legend>
+        <div class="centre-logo">
+          <div class="centre-logo__box" [class.centre-logo__box--rempli]="logo()">
+            @if (logo()) {
+              <img [src]="logo()!.data" [alt]="'PARAMETRES.CENTRE.LOGO_ALT' | translate" />
+            } @else {
+              <span>+</span>
+            }
+          </div>
+          <div class="centre-logo__meta">
+            <label class="btn-secondary centre-logo__bouton">
+              {{ 'PARAMETRES.CENTRE.LOGO_CHANGER' | translate }}
+              <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" (change)="surFichierLogo($event)" hidden />
+            </label>
+            @if (logo()) {
+              <button type="button" class="centre-logo__supprimer" (click)="supprimerLogo()">
+                {{ 'PARAMETRES.CENTRE.LOGO_SUPPRIMER' | translate }}
+              </button>
+            }
+            <span class="state-message">{{ 'PARAMETRES.CENTRE.LOGO_HINT' | translate }}</span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'PARAMETRES.CENTRE.SECTION_IDENTITE' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>{{ 'PARAMETRES.CENTRE.NOM' | translate }}</label>
+            <input type="text" name="nom" required [(ngModel)]="pharmacieNom" />
+          </div>
+          <div class="form-field">
+            <label>{{ 'PARAMETRES.CENTRE.TELEPHONE' | translate }}</label>
+            <input type="text" name="telephone" [(ngModel)]="pharmacieTelephone" />
+          </div>
+        </div>
+        <div class="form-field" style="margin-top: 1rem">
+          <label>{{ 'PARAMETRES.CENTRE.ADRESSE' | translate }}</label>
+          <input type="text" name="adresse" [(ngModel)]="pharmacieAdresse" />
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button class="btn-primary" type="button" [disabled]="saving()" (click)="enregistrer()">
+          {{ 'PARAMETRES.CENTRE.SUBMIT' | translate }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

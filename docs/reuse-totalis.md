@@ -87,6 +87,50 @@ hors périmètre, cf. lot 9 (« multi-site, pas anticipé »).
 
 ---
 
+## Mon profil & Paramètres — préférences personnelles, identité de l'officine
+
+> **🚧 Statut : posé.** `/profil` (mot de passe, thème, langue, libre-service) et `/parametres/{centre,
+> fiscalite}` (Titulaire/Admin) construits des deux côtés — voir `CLAUDE.md` § dédiée pour le détail
+> (notamment le refactor `_tokens.scss`/`_theme-vars.scss` qui rend la palette swappable à l'exécution).
+> **Vérifié par `tsc --noEmit` et `ng build` uniquement** — aucune vérification visuelle en navigateur
+> à ce stade.
+
+**Dans Totalis.** Aucun des deux écrans (thème, identité d'établissement) n'existe sous cette forme —
+confirmé par une recherche complète avant de coder (`theme`/`langue`/`preferences` : zéro résultat
+dans `totalis-backend/app/models/admin/user.js`, un seul champ `theme_color` mort dans une interface
+jamais référencée côté frontend). Ce qui EXISTE et a été repris :
+
+- `totalis-backend/app/models/admin/company.js` + `totalis/src/app/modules/admin/branding/**` — un
+  modèle `Company` par site (multi-tenant) qui porte à la fois l'identité (nom, adresse...) et le
+  branding (`branding.logo`/`branding.logos[]`, un sous-document `{ id, name, data, mimeType, width,
+  height, sizeBytes }`). **Le logo est un data URL base64 stocké tel quel dans Mongo** — pas de
+  `multer`, pas de stockage cloud, juste `FileReader.readAsDataURL()` côté client
+  (`branding.service.ts#fileToLogo`) avec une validation MIME (PNG/JPEG/SVG/WebP) et un plafond de
+  200 Ko avant l'envoi.
+- `totalis-backend/app/routers/admin/user.js` (`PATCH /user/self/mdp/:id`) — le changement de mot de
+  passe en libre-service **re-vérifie l'ancien mot de passe sur un document frais** (`findByCredentials`)
+  plutôt que de faire confiance au seul token déjà présenté.
+
+**Récupérable, concrètement — et repris.**
+- Le pattern logo-en-base64 est repris à l'identique pour `Parametre.logo`
+  (`molecule-plus-back/app/models/parametre.js`) : `molecule-plus-back` n'a **aucune** dépendance
+  d'upload (confirmé par recherche avant de coder — ni `multer`, ni équivalent, nulle part), donc en
+  ajouter une pour un seul logo de 200 Ko aurait été disproportionné.
+- Le re-check du mot de passe actuel avant de le changer est repris à l'identique dans
+  `routes/profil.js` (`PATCH /user/moi/mot-de-passe`).
+
+**Volontairement PAS repris.** Le `Company` de Totalis est **multi-tenant** (un document par site/
+hôpital) — Molecule+ ne gère qu'une seule officine, donc `Parametre` est un **vrai singleton** (un seul
+document, créé à la volée au premier appel), pas une collection avec un filtre par site. Totalis garde
+aussi la TVA/fiscalité éclatée implicitement dans ses propres modules métier (facturation) plutôt que
+comme un réglage `Company` dédié — rien à en reprendre, `tauxTVADefaut` a été conçu de zéro à partir du
+besoin exprimé, pas d'une structure Totalis existante.
+
+**Confiance :** haute — recherche ciblée (greps + lecture des fichiers cités) menée spécifiquement
+pour ce module avant de coder, pas une impression générale du reste du dépôt.
+
+---
+
 ## referentiel — produits & fournisseurs
 
 > **🚧 Statut : en cours.** Schéma et CRUD posés des deux côtés (`molecule-plus-back/app/models/

@@ -1,0 +1,53 @@
+@use 'assets/scss/tokens' as *;
+
+.centre-logo {
+  display: flex;
+  align-items: center;
+  gap: $spacing-5;
+}
+.centre-logo__box {
+  width: 96px;
+  height: 96px;
+  border-radius: $radius-xl;
+  border: 2px dashed $color-border-dark;
+  background: $color-bg-secondary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: $color-text-disabled;
+  font-size: $font-2xl;
+  overflow: hidden;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+.centre-logo__box--rempli {
+  border-style: solid;
+  border-color: $color-border-medium;
+  background: $color-bg-elevated;
+}
+.centre-logo__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-2;
+}
+.centre-logo__bouton {
+  cursor: pointer;
+}
+.centre-logo__supprimer {
+  background: none;
+  border: none;
+  color: $color-text-muted;
+  font-size: $font-sm;
+  cursor: pointer;
+  padding: 0;
+
+  &:hover {
+    color: $color-danger-dark;
+  }
+}

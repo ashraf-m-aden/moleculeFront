@@ -63,6 +63,10 @@
       "ADMIN": {
         "NAME": "Administration",
         "DESC": "Comptes, rôles, paramètres techniques."
+      },
+      "PARAMETRES": {
+        "NAME": "Paramètres",
+        "DESC": "Identité de l'officine, logo, taux de TVA par défaut."
       }
     }
   },
@@ -262,6 +266,82 @@
         "SUCCES_CREATION": "Compte créé.",
         "SUCCES_MODIFICATION": "Compte modifié."
       }
+    }
+  },
+  "PROFIL": {
+    "TITLE": "Mon profil",
+    "AIDE": {
+      "TITRE": "Mon profil",
+      "P1": "Votre nom et votre identifiant de connexion restent en lecture seule ici — seul un titulaire ou un administrateur peut les modifier, depuis Administration.",
+      "P2": "Le thème choisi ici s'applique immédiatement et reste associé à votre compte, même sur un autre poste."
+    },
+    "IDENTITE": {
+      "TITLE": "Identité",
+      "VERROU": "Pour changer votre nom ou votre identifiant, contactez un administrateur."
+    },
+    "MOT_DE_PASSE": {
+      "TITLE": "Mot de passe",
+      "ANCIEN": "Mot de passe actuel",
+      "NOUVEAU": "Nouveau mot de passe",
+      "CONFIRMATION": "Confirmer le nouveau mot de passe",
+      "HINT": "Au moins 8 caractères.",
+      "SUBMIT": "Changer le mot de passe",
+      "SUCCES": "Mot de passe modifié.",
+      "ERREUR": "Impossible de changer le mot de passe"
+    },
+    "APPARENCE": {
+      "TITLE": "Apparence",
+      "SUCCES": "Thème appliqué."
+    },
+    "LANGUE": {
+      "TITLE": "Langue",
+      "SUCCES": "Langue modifiée."
+    }
+  },
+  "PARAMETRES": {
+    "CENTRE": {
+      "TITLE": "Centre",
+      "AIDE": {
+        "TITRE": "Identité de l'officine",
+        "P1": "Le nom et le logo saisis ici identifient votre officine — utile dès qu'un document (ticket, export) devra les reprendre.",
+        "P2": "Le logo accepte les formats PNG, JPEG, SVG ou WebP, jusqu'à 200 Ko."
+      },
+      "SECTION_LOGO": "Logo",
+      "LOGO_ALT": "Logo de la pharmacie",
+      "LOGO_CHANGER": "Changer le logo",
+      "LOGO_SUPPRIMER": "Supprimer le logo",
+      "LOGO_HINT": "PNG, JPEG, SVG ou WebP · 200 Ko maximum",
+      "LOGO_FORMAT_INVALIDE": "Format de logo non supporté (PNG, JPEG, SVG ou WebP uniquement)",
+      "LOGO_TROP_LOURD": "Le logo dépasse 200 Ko",
+      "SECTION_IDENTITE": "Identité",
+      "NOM": "Nom de la pharmacie",
+      "ADRESSE": "Adresse",
+      "TELEPHONE": "Téléphone",
+      "SUBMIT": "Enregistrer",
+      "SUCCES": "Paramètres enregistrés.",
+      "ERREUR_CHARGEMENT": "Impossible de charger les paramètres",
+      "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer les paramètres"
+    },
+    "FISCALITE": {
+      "TITLE": "Fiscalité",
+      "AIDE": {
+        "TITRE": "Taux de TVA",
+        "P1": "Ce taux pré-remplit automatiquement le champ TVA d'un nouveau produit — il ne change jamais, par lui-même, le taux déjà choisi sur un produit existant.",
+        "P2": "Pour réécrire le taux de TOUS les produits déjà créés, utilisez le bouton « Appliquer à tous les produits » : c'est une action volontaire, distincte, qui demande confirmation."
+      },
+      "SECTION_TAUX": "Taux par défaut",
+      "TAUX": "Taux appliqué (%)",
+      "HINT_DEFAUT": "Pré-remplit uniquement le formulaire d'un nouveau produit — ne modifie pas les produits déjà créés.",
+      "SUBMIT": "Enregistrer",
+      "SUCCES": "Taux de TVA par défaut enregistré.",
+      "ERREUR_CHARGEMENT": "Impossible de charger les paramètres",
+      "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer le taux",
+      "SECTION_APPLIQUER": "Appliquer aux produits existants",
+      "HINT_APPLIQUER": "Réécrit le taux de TVA de tous les produits actifs avec la valeur ci-dessus, en une seule fois.",
+      "SUBMIT_APPLIQUER": "Appliquer à tous les produits",
+      "CONFIRM_APPLIQUER": "Appliquer {{taux}} % de TVA à TOUS les produits actifs ? Cette action réécrit immédiatement leur taux actuel et ne peut pas être annulée automatiquement.",
+      "RESULTAT_APPLIQUER": "{{n}} produit(s) mis à jour.",
+      "ERREUR_APPLIQUER": "Impossible d'appliquer le taux aux produits"
     }
   },
   "APPROVISIONNEMENT": {

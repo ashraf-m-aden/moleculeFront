@@ -237,7 +237,6 @@
 
   &:disabled {
     background: $color-gray-100;
-    color: $color-text-disabled;
   }
   &:hover:not(:disabled) {
     filter: brightness(1.05);

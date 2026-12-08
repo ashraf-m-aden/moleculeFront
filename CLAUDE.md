@@ -36,16 +36,17 @@ le login échoue mais l'app compile et se sert normalement.
 
 ## Architecture
 
-### État actuel (authentification, `referentiel`, `admin`, `approvisionnement`, `vente-caisse`)
+### État actuel (authentification, `referentiel`, `admin`, `approvisionnement`, `vente-caisse`, `parametres`)
 
 transversal), `approvisionnement` (commandes fournisseur + réception avec lots/péremption/mouvements
-de stock, lot 2) et `vente-caisse` (session de caisse + vente au comptoir FEFO + annulation, lot 3 —
-voir `docs/metier-officine.md` §16 et §4, § dédiée plus bas). L'écran de vente a été **maquetté avant
-d'être codé** (`docs/maquettes-vente.md`, piste « scan d'abord » retenue) — seule exception à la règle
-générale de ce repo de concevoir directement en code, parce que c'est le cœur du produit (§8) et
-qu'une disposition tranchée après coup aurait contredit le modèle de données. Pas de NgRx store
-branché, pas des modules suivants (ordonnances/stupéfiants au-delà des garde-fous déjà posés) — ces
-fondations seront posées au fur et à mesure, pas par anticipation.
+de stock, lot 2), `vente-caisse` (session de caisse + vente au comptoir FEFO + annulation, lot 3 —
+voir `docs/metier-officine.md` §16 et §4, § dédiée plus bas) et `parametres` (identité de l'officine +
+fiscalité globale, transversal comme `admin`, plus l'écran `/profil` personnel hors `MODULE_ACCESS`).
+L'écran de vente a été **maquetté avant d'être codé** (`docs/maquettes-vente.md`, piste « scan
+d'abord » retenue) — seule exception à la règle générale de ce repo de concevoir directement en code,
+parce que c'est le cœur du produit (§8) et qu'une disposition tranchée après coup aurait contredit le
+modèle de données. Pas de NgRx store branché, pas des modules suivants (ordonnances/stupéfiants au-delà
+des garde-fous déjà posés) — ces fondations seront posées au fur et à mesure, pas par anticipation.
 
 **Quand un store devient nécessaire** : reprendre tel quel le découpage de Totalis plutôt que d'en
 inventer un autre — un dossier `src/store/<feature>/` à la racine (cohérent avec le `baseUrl` ci-dessous),
@@ -82,11 +83,15 @@ src/
 │   │   ├── vente-accueil, vente-comptoir, vente-list, vente-detail
 │   │   ├── session-list, session-detail
 │   │   └── vente-caisse.routes.ts
+│   ├── parametres/                 # identité de l'officine + fiscalité globale (voir § dédiée)
+│   │   ├── centre, fiscalite
+│   │   └── parametres.routes.ts
+│   ├── profil/profil.component.ts  # mot de passe, thème, langue — personnel, hors MODULE_ACCESS
 │   ├── layout/                     # châssis persistant de l'espace authentifié
 │   │   ├── shell/shell.component.ts   # sidebar + <router-outlet>, collapse/mobile
 │   │   └── sidebar/sidebar.component.ts # nav par rôle, "bleu de minuit" façon Totalis
 │   ├── app.config.ts            # providers (router, http, i18n)
-│   └── app.routes.ts            # '/connection' (hors châssis), puis châssis → dashboard/referentiel/admin/approvisionnement/stock-lots/vente-caisse
+│   └── app.routes.ts            # '/connection' (hors châssis), puis châssis → dashboard/profil/referentiel/admin/approvisionnement/stock-lots/vente-caisse/parametres
 ├── core/
 │   ├── interceptor/auth.interceptor.ts
 │   ├── guard/
@@ -95,33 +100,40 @@ src/
 │   │   └── roles.guard.ts                     # grain plus fin qu'un module entier (voir § approvisionnement)
 │   ├── structure/
 │   │   ├── role.ts, module-access.ts        # rôles + matrice de permissions (voir § suivant) ; role.ts expose aussi hasAnyRole()
-│   │   ├── dashboard-modules.ts               # catalogue des 9 modules — partagé dashboard + sidebar
+│   │   ├── dashboard-modules.ts               # catalogue des modules — partagé dashboard + sidebar
 │   │   ├── produit-labels.ts, fournisseur-labels.ts
 │   │   ├── commande-fournisseur-labels.ts, emplacement-labels.ts
 │   │   ├── lot-labels.ts, mouvement-stock-labels.ts
 │   │   ├── approvisionnement-roles.ts          # ROLES_GESTION_COMMANDES (Titulaire/Gestionnaire)
-│   │   └── vente-caisse-roles.ts                 # ROLES_ANNULATION_VENTE, ROLES_FERMETURE_SESSION_AUTRUI, ROLES_DISPENSATION
+│   │   ├── vente-caisse-roles.ts                 # ROLES_ANNULATION_VENTE, ROLES_FERMETURE_SESSION_AUTRUI, ROLES_DISPENSATION
+│   │   └── vente-caisse-motifs.ts                # liste fermée des motifs de levée d'un blocage ordonnance (F9, comptoir)
 │   └── types/
-│       ├── User.ts                            # UserLoad + UserCreateInput/UserUpdateInput (module admin)
+│       ├── User.ts                            # UserLoad (+ theme/langue) + UserCreateInput/UserUpdateInput (module admin)
 │       ├── Produit.ts, Fournisseur.ts
 │       ├── CommandeFournisseur.ts, Lot.ts, MouvementStock.ts, Reception.ts
 │       ├── TypePaiement.ts, SessionCaisse.ts, Vente.ts
+│       ├── Parametre.ts                       # Logo + Parametre/ParametreInput (identité officine, TVA par défaut)
 │       └── Import.ts                          # RapportImport — reflet du rapport POST /<module>/import
 ├── services/
-│   ├── core/auth.service.ts, feedback.service.ts             # feedback.service.ts : bandeau de succès applicatif, voir § UX transverses
+│   ├── core/auth.service.ts, feedback.service.ts, theme.service.ts, profil.service.ts
+│   │   # feedback.service.ts : bandeau de succès, voir § UX transverses ; theme.service.ts : pose/retire
+│   │   # [data-theme] sur <html> ; profil.service.ts : mot de passe + préférences en libre-service
 │   ├── referentiel/produit.service.ts, fournisseur.service.ts  # CRUD + importer(csv)
 │   ├── admin/compte.service.ts
 │   ├── approvisionnement/commande-fournisseur.service.ts        # CRUD + envoyer/annuler/clore/receptionner
 │   ├── stock-lots/lot.service.ts, mouvement-stock.service.ts, livraison.service.ts, inventaire.service.ts  # lecture seule (inventaire : + création)
-│   └── vente-caisse/type-paiement.service.ts, session-caisse.service.ts, vente.service.ts
+│   ├── vente-caisse/type-paiement.service.ts, session-caisse.service.ts, vente.service.ts, vente-attente.service.ts
+│   └── parametres/parametre.service.ts         # get/update + appliquerTauxTVA() (action séparée, voir § dédiée)
 ├── shared/
-│   ├── module-icon/module-icon.component.ts  # les 9 icônes de module, un seul endroit (dashboard + sidebar)
+│   ├── module-icon/module-icon.component.ts  # les icônes de module, un seul endroit (dashboard + sidebar)
 │   ├── csv-import/csv-import.component.ts     # bouton import + modèle + rapport, générique (voir § referentiel)
 │   ├── aide/aide-bouton.component.ts, aide-dialog.component.ts  # rond "?" + mat-dialog, voir § dédiée
 │   ├── retour/retour-bouton.component.ts  # flèche "<" à gauche du titre des écrans enfants, voir § dédiée
+│   ├── confirm/confirm-dialog.component.ts, confirm.service.ts  # mat-dialog générique, remplace confirm() natif, voir § dédiée
 │   ├── import-fichier/import-fichier.component.ts  # import .xlsx/.xls générique (exceljs), voir § approvisionnement
-│   └── pagination/pagination.component.ts   # nav + sélecteur de taille (10/25/50/100), les 7 écrans de liste
-├── assets/scss/                 # _tokens.scss + _mixins.scss (Totalis) + _shared-ui.scss (chrome générique)
+│   └── pagination/pagination.component.ts   # nav + sélecteur de taille (10/25/50/100), les écrans de liste
+├── assets/scss/                 # _theme-vars.scss (3 thèmes, CSS vars, @use-é SEULEMENT par styles.scss) +
+│                                 # _tokens.scss + _mixins.scss (Totalis) + _shared-ui.scss (chrome générique)
 └── environments/
 ```
 
@@ -914,6 +926,78 @@ repo (vérifié par recherche globale avant ce changement), donc retheme = édit
   restantes (aucune trouvée hors `_tokens.scss`) ; **vérification visuelle en navigateur non faite** —
   Claude-in-Chrome déconnecté au moment de ce changement, à confirmer dès que possible (même réserve
   déjà notée pour le châssis sidebar/shell).
+
+### Mon profil & Paramètres (nouveau)
+
+Deux écrans distincts, pas un seul module : **`/profil`** (mot de passe, thème, langue — personnel,
+accessible à tout rôle connecté, **hors `MODULE_ACCESS`** comme `/dashboard`) et **`/parametres/
+{centre,fiscalite}`** (identité de l'officine + taux de TVA par défaut — transversal, gardé comme
+`admin`, Titulaire/Admin). Demandé en bloc par l'utilisateur, avec une maquette proposée en artifact
+avant le code (voir `docs/reuse-totalis.md` § dédiée pour la recherche Totalis qui a précédé — logo en
+base64, re-vérification du mot de passe actuel) — même séquence que `vente-caisse`/piste « scan
+d'abord », pas une exception.
+
+- **Refonte technique nécessaire pour le sélecteur de thème** — c'était la vraie question avant de
+  coder quoi que ce soit : `_tokens.scss` compilait chaque `$color-*` en hex figé, impossible à
+  changer sans reconstruire. Résolu en 2 fichiers :
+  - **`src/assets/scss/_theme-vars.scss`** (nouveau) — les 3 identités déjà maquettées
+    (« Pharmacie de quartier » par défaut, « Comptoir du marché », « Console de pilotage » sombre) en
+    propriétés CSS personnalisées, posées sur `:root`/`:root[data-theme='...']`. **`@use`-é uniquement
+    depuis `styles.scss`** (le point d'entrée global listé dans `angular.json`), jamais depuis
+    `_tokens.scss` ni un composant : Angular applique l'encapsulation de vue à chaque feuille de style
+    de composant, ce qui réécrirait silencieusement `:root` en `:root[_ngcontent-xxx]` — un sélecteur
+    qui ne cible plus jamais le vrai `<html>`. `_tokens.scss` continue d'être `@use`-é partout comme
+    avant, mais ses `$variables` valent désormais `var(--color-primary)` etc. plutôt qu'un hex — un
+    `var()` traverse le DOM sans être concerné par cette portée de composant, donc sûr à répéter.
+  - Les couleurs sémantiques (success/warning/danger/info) restent **identiques dans les 3 thèmes**,
+    déclarées une seule fois — un signal d'alerte ne doit jamais se confondre avec la couleur de
+    marque, seuls l'accent et les neutres changent. `rgba($color-x, alpha)` ne fonctionnait plus une
+    fois `$color-x` devenu un `var()` (la fonction Sass `rgba()` a besoin d'une vraie couleur) : les
+    ~30 appels du repo sont passés à `rgba(var(--color-x-rgb), alpha)` (triplet RGB dédié, syntaxe CSS
+    native, Sass la laisse passer telle quelle).
+  - **`console-de-pilotage` (thème sombre) inverse volontairement `primary`/`primary-dark`** :
+    `primary-dark` y est le ton le plus CLAIR, pas le plus sombre, parce que ce token porte le rôle
+    « texte lisible sur un fond teinté » (`background: $color-primary-lighter; color:
+    $color-primary-dark;`, répété sur plusieurs écrans) — sur fond sombre, c'est un ton clair qui
+    reste lisible. Documenté dans `_theme-vars.scss` parce que ça ressemble à une erreur sinon. Un seul
+    endroit n'a pas pu suivre cette astuce : `.sidebar__mark` (le badge « M+ », fond toujours blanc) a
+    reçu son propre token dédié `--color-sidebar-mark-text` plutôt que de réutiliser `primary-dark`.
+  - **`ThemeService`** (`services/core/theme.service.ts`) pose/retire `data-theme` sur `<html>` ;
+    appliqué automatiquement par `AuthService` à chaque chargement de l'utilisateur (connexion, reprise
+    de session, changement de préférence) via un point d'entrée unique (`definirUtilisateur()`) — aucun
+    appelant n'a besoin d'y penser séparément. La langue (`ngx-translate`, déjà présent) suit le même
+    chemin (`translate.use(user.langue)`).
+- **Mot de passe en libre-service** (`routes/profil.js`, backend) — ré-authentifie sur l'ancien mot de
+  passe via `bcrypt.compare` sur un document frais, jamais sur la confiance du seul token déjà
+  présenté (repris de Totalis, voir `reuse-totalis.md`). Nom et identifiant restent strictement en
+  lecture seule sur `/profil` — règle demandée explicitement, appliquée en n'exposant tout simplement
+  aucun champ pour les modifier, pas par une validation qui les rejetterait.
+- **`Parametre`** (`molecule-plus-back/app/models/parametre.js`) — **un singleton réel**, pas une
+  collection filtrée par site comme le `Company` multi-tenant de Totalis : Molecule+ ne gère qu'une
+  officine. Porte `pharmacieNom/Adresse/Telephone`, `logo` (même sous-document base64 que Totalis —
+  aucune dépendance d'upload n'existe dans ce backend, inutile d'en ajouter une pour 200 Ko), et
+  `tauxTVADefaut`.
+- **« Imposer la TVA globalement » admettait 3 lectures possibles — décision prise, documentée, pas
+  encore validée par un titulaire réel** : (a) un défaut qui ne fait que pré-remplir un *nouveau*
+  produit ; (b) une valeur qui remplacerait le taux à la vente sans toucher la fiche produit ; (c) une
+  réécriture en masse, volontaire, de tous les produits existants. **Les deux premières lectures
+  auraient pu se confondre silencieusement avec un défaut anodin — retenu : (a) toujours (`POST
+  /produits` complète `tauxTVA` depuis `Parametre.tauxTVADefaut` seulement si absent du corps de la
+  requête, jamais sur un produit déjà créé) + (c) comme action séparée et explicite** (`POST
+  /parametres/appliquer-tva`, bouton rouge dédié sur `/parametres/fiscalite`, confirmé via
+  `shared/confirm` avant de partir — jamais déclenché par le simple fait d'enregistrer le taux). (b)
+  écartée : réinterpréter le taux au moment de la vente aurait rendu le `tauxTVA` affiché sur la fiche
+  produit mensonger.
+- **`shared/confirm` déjà en place a été réutilisé immédiatement** pour l'action « Appliquer à tous les
+  produits » (`danger: true`) — exactement le genre d'action qu'il a été construit pour couvrir.
+- Nouvelle icône de module (`shared/module-icon`) — un glyphe « curseurs de réglage », volontairement
+  différent du rouage déjà utilisé par `admin`, pour ne pas laisser deux entrées de sidebar se
+  ressembler visuellement alors qu'elles couvrent des choses différentes.
+- **Vérifié par `tsc --noEmit` et `ng build`** (compilation propre, seul l'avertissement de budget CSS
+  déjà existant sur `vente-comptoir.component.scss` subsiste, sous le seuil d'erreur) — **aucune
+  vérification visuelle en navigateur** : les 3 thèmes (notamment le contraste du thème sombre sur les
+  quelques endroits « fond teinté + texte », au-delà du cas déjà corrigé de `.sidebar__mark`) restent à
+  confirmer à l'œil avant de considérer ce thème sombre définitivement abouti.
 
 ## Documentation
 
