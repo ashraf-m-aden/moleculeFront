@@ -9,6 +9,13 @@
     "LOGOUT_BUTTON": "Logout",
     "DEV_QUICK_LOGIN": "Quick login (development)"
   },
+  "SHELL": {
+    "NOTIFICATIONS": {
+      "TITRE": "Notifications",
+      "VOIR_TOUT": "View all",
+      "AUCUNE": "No new notifications"
+    }
+  },
   "DASHBOARD": {
     "HOME_LINK": "Home",
     "AIDE": {
@@ -804,6 +811,8 @@
     "COL_ACTIONS": "Actions",
     "VOIR_DOCUMENT": "View",
     "ACTION_MARQUER_VUE": "Mark seen",
+    "ACTION_TOUT_MARQUER_VUE": "Mark all seen",
+    "RESULTAT_TOUT_MARQUER_VUE": "{{n}} alert(s) marked seen",
     "ACTION_TRAITER": "Resolve",
     "ACTION_IGNORER": "Dismiss",
     "PROMPT_MOTIF_IGNORER": "Enter why this alert can be dismissed (required).",

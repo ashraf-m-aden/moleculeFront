@@ -36,11 +36,62 @@
           </svg>
         }
       </button>
+
+      <span class="shell__toolbar-sp"></span>
+
+      @if (peutVoirAlertes()) {
+        <button
+          type="button"
+          class="shell__cloche"
+          (click)="toggleNotifications()"
+          [attr.aria-label]="'SHELL.NOTIFICATIONS.TITRE' | translate"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 01-3.46 0" />
+          </svg>
+          @if (nombreNonVues() > 0) {
+            <span class="shell__cloche-badge">{{ nombreNonVues() > 9 ? '9+' : nombreNonVues() }}</span>
+          }
+        </button>
+
+        @if (panneauNotifOuvert()) {
+          <div class="shell__notif-scrim" (click)="fermerNotifications()"></div>
+          <div class="shell__notif-panel">
+            <div class="shell__notif-entete">
+              <strong>{{ 'SHELL.NOTIFICATIONS.TITRE' | translate }}</strong>
+              <a routerLink="/alertes" (click)="fermerNotifications()">{{ 'SHELL.NOTIFICATIONS.VOIR_TOUT' | translate }}</a>
+            </div>
+            @if (chargementApercu()) {
+              <p class="shell__notif-etat">…</p>
+            } @else if (apercuNotifications().length === 0) {
+              <p class="shell__notif-etat">{{ 'SHELL.NOTIFICATIONS.AUCUNE' | translate }}</p>
+            } @else {
+              <ul class="shell__notif-liste">
+                @for (alerte of apercuNotifications(); track alerte._id) {
+                  <li>
+                    <button type="button" class="shell__notif-item" (click)="ouvrirNotification(alerte)">
+                      <span class="badge" [ngClass]="criticiteBadge[alerte.criticite]"></span>
+                      <span class="shell__notif-message">{{ alerte.message }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      }
+
+      <a class="shell__utilisateur" routerLink="/profil" [title]="'PROFIL.TITLE' | translate">
+        <span class="shell__avatar">{{ initiales() }}</span>
+        @if (user(); as u) {
+          <span class="shell__utilisateur-nom">{{ u.name }}</span>
+        }
+      </a>
     </div>
 
     @if (feedback.message(); as cle) {
       <div class="shell__bandeau-succes" role="status">
-        <span>{{ cle | translate }}</span>
+        <span>{{ cle | translate: feedback.params() }}</span>
         <button type="button" (click)="feedback.effacer()" aria-label="Fermer">×</button>
       </div>
     }

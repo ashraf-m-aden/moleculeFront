@@ -4,7 +4,7 @@
 // déjà établi : ces libellés-ci restent en français en dur plutôt que via
 // i18n, cohérent avec STATUT_COMMANDE_LABELS/STATUT_LOT_LABELS existants.
 
-import { TypeAlerte, CriticiteAlerte, StatutAlerte } from 'core/types/Alerte';
+import { Alerte, TypeAlerte, CriticiteAlerte, StatutAlerte } from 'core/types/Alerte';
 
 export const TYPE_ALERTE_LABELS: Record<TypeAlerte, string> = {
   rupture: 'Rupture de stock',
@@ -59,3 +59,28 @@ export const STATUT_ALERTE_OPTIONS = (Object.entries(STATUT_ALERTE_LABELS) as [S
   value,
   label,
 }));
+
+/**
+ * Lien vers le document à l'origine d'une alerte, quand on sait le résoudre
+ * — même pattern que `lienDocument()` de lot-detail.component.ts (couple
+ * documentType/documentId), étendu aux 5 types que porte `Alerte`. Partagé
+ * entre alerte-list.component.ts et le châssis (cloche de notifications) pour
+ * ne pas dupliquer ce switch à deux endroits.
+ */
+export function lienDocumentAlerte(alerte: Alerte): string[] | null {
+  if (!alerte.documentId) return null;
+  switch (alerte.documentType) {
+    case 'Produit':
+      return ['/referentiel/produits', alerte.documentId];
+    case 'Lot':
+      return ['/stock-lots/lots', alerte.documentId];
+    case 'Inventaire':
+      return ['/stock-lots/inventaires', alerte.documentId];
+    case 'SessionCaisse':
+      return ['/vente-caisse/sessions', alerte.documentId];
+    case 'CommandeFournisseur':
+      return ['/approvisionnement/commandes', alerte.documentId];
+    default:
+      return null;
+  }
+}

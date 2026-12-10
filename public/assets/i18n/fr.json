@@ -9,6 +9,13 @@
     "LOGOUT_BUTTON": "Déconnexion",
     "DEV_QUICK_LOGIN": "Connexion rapide (développement)"
   },
+  "SHELL": {
+    "NOTIFICATIONS": {
+      "TITRE": "Notifications",
+      "VOIR_TOUT": "Voir tout",
+      "AUCUNE": "Aucune nouvelle notification"
+    }
+  },
   "DASHBOARD": {
     "HOME_LINK": "Accueil",
     "AIDE": {
@@ -804,6 +811,8 @@
     "COL_ACTIONS": "Actions",
     "VOIR_DOCUMENT": "Voir",
     "ACTION_MARQUER_VUE": "Marquer vue",
+    "ACTION_TOUT_MARQUER_VUE": "Tout marquer vue",
+    "RESULTAT_TOUT_MARQUER_VUE": "{{n}} alerte(s) marquée(s) vue(s)",
     "ACTION_TRAITER": "Traiter",
     "ACTION_IGNORER": "Ignorer",
     "PROMPT_MOTIF_IGNORER": "Indiquez pourquoi cette alerte peut être ignorée (obligatoire).",

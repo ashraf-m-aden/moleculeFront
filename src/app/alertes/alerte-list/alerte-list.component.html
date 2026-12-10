@@ -7,6 +7,11 @@
         [paragraphes]="['ALERTES.AIDE.P1' | translate, 'ALERTES.AIDE.P2' | translate]"
       />
     </h1>
+    <div class="page-header__actions">
+      <button type="button" class="btn-secondary" [disabled]="marquageEnCours()" (click)="toutMarquerVue()">
+        <app-action-icon nom="eye" />{{ 'ALERTES.ACTION_TOUT_MARQUER_VUE' | translate }}
+      </button>
+    </div>
   </div>
 
   <div class="filtres-bar">

@@ -34,13 +34,25 @@ export class AlerteService {
     );
   }
 
-  /** Compte seul (nouvelle/vue), sans redéclencher la détection — voir le commentaire de la route. */
-  compte(): Observable<{ total: number }> {
-    return this.http.get<{ total: number }>(`${this.baseUrl}/compte`);
+  /**
+   * Compte seul, sans redéclencher la détection — voir le commentaire de la
+   * route. Sans `statut` : nouvelle+vue ("encore active"). Avec
+   * `statut: 'nouvelle'` : strictement "jamais encore vue" — ce que demande
+   * la cloche du châssis.
+   */
+  compte(statut?: StatutAlerte): Observable<{ total: number }> {
+    let params = new HttpParams();
+    if (statut) params = params.set('statut', statut);
+    return this.http.get<{ total: number }>(`${this.baseUrl}/compte`, { params });
   }
 
   marquerVue(id: string): Observable<Alerte> {
     return this.http.post<Alerte>(`${this.baseUrl}/${id}/vue`, {});
+  }
+
+  /** Bascule en masse toutes les "nouvelle" visibles par l'appelant vers "vue" — jamais les traitées/ignorées. */
+  marquerToutesVues(): Observable<{ misesAJour: number }> {
+    return this.http.post<{ misesAJour: number }>(`${this.baseUrl}/marquer-toutes-vues`, {});
   }
 
   traiter(id: string): Observable<Alerte> {

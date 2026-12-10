@@ -6,6 +6,7 @@ import { AuthService } from 'services/core/auth.service';
 import { ProfilService } from 'services/core/profil.service';
 import { FeedbackService } from 'services/core/feedback.service';
 import { THEME_OPTIONS, Theme } from 'services/core/theme.service';
+import { initialesDe } from 'core/structure/initiales';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
@@ -37,13 +38,7 @@ export class ProfilComponent {
   confirmation = '';
 
   initiales(): string {
-    const nom = this.utilisateur()?.name ?? '';
-    return nom
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((mot) => mot[0]?.toUpperCase())
-      .join('');
+    return initialesDe(this.utilisateur()?.name);
   }
 
   themeActuel(): string {

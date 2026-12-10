@@ -81,6 +81,7 @@
   @include button-base;
   background: $gradient-danger;
   color: $color-white;
+  border: 2px solid $color-danger-dark;
   box-shadow: 0 4px 12px rgba(var(--color-danger-rgb), 0.25);
 
   &:hover:not(:disabled) {
@@ -289,6 +290,9 @@
     display: inline-flex;
     align-items: center;
     gap: $spacing-1;
+    padding: 3px $spacing-2;
+    border: 1.5px solid currentColor; // suit automatiquement la couleur (normale/hover) de chaque lien
+    border-radius: $radius-md;
     color: $color-primary;
     font-weight: $font-medium;
     text-decoration: none;
@@ -302,13 +306,14 @@
     display: inline-flex;
     align-items: center;
     gap: $spacing-1;
+    padding: 3px $spacing-2;
     background: none;
-    border: none;
+    border: 1.5px solid currentColor; // idem — suit la couleur du bouton (muted, puis danger au survol)
+    border-radius: $radius-md;
     color: $color-text-muted;
     font-size: $font-sm;
     font-weight: $font-medium;
     cursor: pointer;
-    padding: 0;
 
     &:hover {
       color: $color-danger-dark;

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AlerteService } from 'services/alertes/alerte.service';
+import { FeedbackService } from 'services/core/feedback.service';
 import {
   TYPE_ALERTE_LABELS,
   CRITICITE_ALERTE_LABELS,
@@ -13,6 +14,7 @@ import {
   TYPE_ALERTE_OPTIONS,
   CRITICITE_ALERTE_OPTIONS,
   STATUT_ALERTE_OPTIONS,
+  lienDocumentAlerte,
 } from 'core/structure/alerte-labels';
 import { Alerte, StatutAlerte, CriticiteAlerte, TypeAlerte } from 'core/types/Alerte';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
@@ -43,6 +45,9 @@ export class AlerteListComponent {
   private readonly alerteService = inject(AlerteService);
   private readonly promptService = inject(PromptService);
   private readonly translate = inject(TranslateService);
+  private readonly feedback = inject(FeedbackService);
+
+  readonly marquageEnCours = signal(false);
 
   readonly typeLabels = TYPE_ALERTE_LABELS;
   readonly criticiteLabels = CRITICITE_ALERTE_LABELS;
@@ -90,23 +95,9 @@ export class AlerteListComponent {
     return alerte.statut === 'nouvelle' || alerte.statut === 'vue';
   }
 
-  /** Lien vers le document à l'origine de l'alerte, quand on sait le résoudre. */
+  /** Lien vers le document à l'origine de l'alerte, quand on sait le résoudre — voir alerte-labels.ts. */
   lienDocument(alerte: Alerte): string[] | null {
-    if (!alerte.documentId) return null;
-    switch (alerte.documentType) {
-      case 'Produit':
-        return ['/referentiel/produits', alerte.documentId];
-      case 'Lot':
-        return ['/stock-lots/lots', alerte.documentId];
-      case 'Inventaire':
-        return ['/stock-lots/inventaires', alerte.documentId];
-      case 'SessionCaisse':
-        return ['/vente-caisse/sessions', alerte.documentId];
-      case 'CommandeFournisseur':
-        return ['/approvisionnement/commandes', alerte.documentId];
-      default:
-        return null;
-    }
+    return lienDocumentAlerte(alerte);
   }
 
   marquerVue(alerte: Alerte): void {
@@ -139,6 +130,19 @@ export class AlerteListComponent {
           error: () => this.travailEnCours.set(null),
         });
       });
+  }
+
+  /** Bascule en masse toutes les "nouvelle" visibles par le rôle vers "vue" — jamais les traitées/ignorées. Opère sur l'ensemble, pas seulement la page affichée. */
+  toutMarquerVue(): void {
+    this.marquageEnCours.set(true);
+    this.alerteService.marquerToutesVues().subscribe({
+      next: ({ misesAJour }) => {
+        this.marquageEnCours.set(false);
+        this.feedback.succes('ALERTES.RESULTAT_TOUT_MARQUER_VUE', { n: misesAJour });
+        this.charger();
+      },
+      error: () => this.marquageEnCours.set(false),
+    });
   }
 
   private remplacer(misAJour: Alerte): void {

@@ -1512,6 +1512,85 @@ clients/crédit) — à ajouter quand ces modules existeront, pas par anticipati
   visuelle en navigateur non faite** (Claude-in-Chrome déconnecté) — à confirmer dès que possible,
   en particulier le rendu des trois boutons d'action conditionnels dans la colonne Actions.
 
+## Châssis : en-tête avec identité et notifications
+
+Demandé explicitement par l'utilisateur ("un header avec le nom de la personne connectée, une icône
+bell... montrer les notifications qui n'ont pas été vu"). Étend `layout/shell/shell.component.*`
+(jusque-là un simple bouton de repli de sidebar) plutôt que de créer un composant séparé — même
+raisonnement que `.shell__bandeau-succes` (le bandeau de succès), chrome applicatif à un seul
+endroit, pas un composant partagé.
+
+- **Identité** : `.shell__utilisateur` — avatar rond en initiales (`core/structure/initiales.ts`,
+  extrait de `profil.component.ts` qui dupliquait exactement la même logique, maintenant réutilisé
+  aux deux endroits) + nom complet, lien vers `/profil` (cohérent avec l'avatar cliquable déjà posé
+  sur l'écran profil lui-même).
+- **Cloche de notifications** : branchée directement sur le module `alertes` déjà construit (§ ci-
+  dessus) — pas une nouvelle collection "notification" générique, les 8 types d'alerte *sont* les
+  notifications de l'app pour l'instant. `ModuleName.ALERTES` gardé derrière
+  `peutVoirAlertes()` (`hasModuleAccess`, même garde que la route) : un rôle sans accès (Caissier) ne
+  voit tout simplement pas la cloche plutôt que de cliquer dessus et recevoir un 403.
+  - **Badge = strictement "nouvelle"**, pas "nouvelle+vue"** — `GET /alertes/compte` a gagné un
+    paramètre `statut` optionnel côté backend (rétrocompatible : absent, comportement inchangé) pour
+    que le badge compte précisément "jamais encore vue", distinct du compte "encore active" déjà
+    utilisé ailleurs. Revérifié en conditions réelles : marquer une alerte vue fait passer le badge de
+    10 à 9 alors que le compte "actif" par défaut reste à 10.
+  - **Panneau d'aperçu** (5 dernières `nouvelle`, `AlerteService.listPagine({statut:'nouvelle',
+    limite:5})`) plutôt qu'une liste complète dans un petit popover — « Voir tout » renvoie vers
+    l'écran `/alertes` déjà construit pour le reste. Cliquer une notification de l'aperçu la marque
+    vue (`marquerVue()`) et suit son lien vers le document d'origine (`lienDocumentAlerte()`, déplacé
+    de `alerte-list.component.ts` vers `core/structure/alerte-labels.ts` pour être partagé entre les
+    deux endroits sans dupliquer le switch documentType→route).
+  - **Pas de planificateur, donc pas de badge temps réel** : le compte se resynchronise à chaque
+    navigation (`Router.events` → `NavigationEnd`, même pattern que `currentUrl` dans
+    `sidebar.component.ts`) plutôt que par un polling — la détection elle-même ne tourne que sur une
+    vraie visite de `/alertes` (voir § module `alertes`), donc le badge reste une approximation entre
+    deux visites, limite déjà documentée côté backend, pas une omission silencieuse ici non plus.
+  - **Scrim transparent**, pas assombri — `shell__notif-scrim` sert uniquement à capter le clic en
+    dehors du panneau pour le refermer ; une notification n'étant pas bloquante contrairement aux
+    panneaux modaux de `vente-comptoir`, assombrir l'écran aurait été le mauvais signal.
+- Vérifié en conditions réelles (pas seulement `ng build`) : `GET /alertes/compte` et
+  `?statut=nouvelle` comparés sur la vraie base de dev avant/après un `POST .../vue`, `CAISSIER` → `403`
+  sur `/alertes/compte` (donc la cloche resterait invisible pour ce rôle). **Vérification visuelle en
+  navigateur non faite** (Claude-in-Chrome déconnecté) — à confirmer dès que possible, en particulier
+  le positionnement du panneau (`position:absolute` ancré sur `.shell__toolbar`, jamais mesuré à l'œil)
+  et son comportement en largeur mobile (`max-width: calc(100vw - ...)`).
+
+**Bordure ajoutée à `.btn-primary`/`.btn-danger`** (demande explicite, séparée) — `button-secondary`
+avait déjà une bordure grise, les deux autres reposaient uniquement sur leur dégradé/ombre pour se
+distinguer. Chacun reçoit désormais une bordure 2px dans une teinte plus sombre de son propre dégradé
+(`$color-primary-dark`/`$color-danger-dark`) plutôt qu'une bordure neutre, pour rester cohérent avec
+sa couleur plutôt que d'en introduire une troisième. `box-sizing:border-box` étant global
+(`styles.scss`), aucun décalage de mise en page.
+
+**Bordure étendue aux boutons des colonnes Actions** (`.data-table__actions a`/`button`, demande
+explicite séparée) — jusque-là des liens/boutons texte sans bordure (`border:none`), appliqués sur
+tous les écrans de liste du repo (produits, fournisseurs, comptes, lots, alertes...). `border: 1.5px
+solid currentColor` plutôt qu'une couleur fixe — suit automatiquement la couleur déjà définie
+(normale, puis la couleur de survol) de chaque lien/bouton sans dupliquer une règle de bordure par
+état ; petit padding ajouté (`3px $spacing-2`) pour que la bordure ait de quoi entourer, cohérent
+avec le fait que `.data-table-wrap` défile déjà horizontalement (`overflow-x:auto`) si une colonne
+Actions à plusieurs boutons devient trop large.
+
+**Bouton « Tout marquer vue »** (`alerte-list.component`, demande explicite) — bascule en masse
+(`POST /alertes/marquer-toutes-vues`, nouvelle route backend) toutes les alertes `nouvelle` visibles
+par le rôle connecté vers `vue`, **sur l'ensemble**, pas seulement la page affichée (une liste
+paginée ne doit pas laisser croire que "tout" ne couvre que ce qui est visible à l'écran). Ne touche
+jamais `traitee`/`ignoree` — "tout marquer vue" n'est pas "tout fermer", même principe que les
+actions individuelles déjà posées. Recharge la liste après coup (`charger()`) et affiche un bandeau de
+succès avec le nombre réellement mis à jour.
+- **`FeedbackService` gagne des paramètres d'interpolation optionnels** (`succes(cle, params?)`) —
+  jusqu'ici seulement une clé de traduction sans variable. Ce bouton est le premier appelant à avoir
+  besoin d'un compte dans son message ("3 alerte(s) marquée(s) vue(s)") ; plutôt que de pré-traduire le
+  texte avec `translate.instant()` (ce que le commentaire du service interdisait déjà explicitement :
+  "jamais un texte déjà traduit"), le service stocke désormais la clé ET ses params, résolus ensemble
+  côté affichage (`{{ cle | translate: feedback.params() }}` dans `shell.component.html`) — tous les
+  appelants existants (aucun ne passait de params) restent inchangés.
+- Vérifié en conditions réelles (pas seulement `ng build`) : `POST /alertes/marquer-toutes-vues`
+  contre la vraie base de dev a fait passer le compte `nouvelle` de 9 à 0 en un appel, confirmé par
+  `GET /alertes/compte?statut=nouvelle` avant/après. **Vérification visuelle en navigateur non faite**
+  (Claude-in-Chrome déconnecté) — à confirmer dès que possible, en particulier le rendu des boutons
+  bordés dans une colonne Actions à 3-4 actions (alerte-list) et le bandeau de succès interpolé.
+
 ## Filtres de liste — tous les écrans à tableau
 
 Demandé explicitement par l'utilisateur après une critique ("propose-moi des filtres utilisables"

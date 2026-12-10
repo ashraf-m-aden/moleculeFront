@@ -28,7 +28,9 @@
 }
 
 .shell__toolbar {
+  position: relative; // ancre .shell__notif-panel juste en-dessous
   display: flex;
+  align-items: center;
   padding: $spacing-3 $spacing-4;
   flex-shrink: 0;
 }
@@ -58,6 +60,174 @@
   &:active {
     transform: scale(0.95);
   }
+}
+
+.shell__toolbar-sp {
+  flex: 1;
+}
+
+.shell__cloche {
+  position: relative;
+  @include flex-center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: $radius-lg;
+  background: transparent;
+  color: $color-text-muted;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    background: $color-gray-100;
+    color: $color-text-primary;
+  }
+}
+
+.shell__cloche-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: $radius-full;
+  background: $gradient-danger;
+  color: $color-white;
+  font-size: 0.625rem;
+  font-weight: $font-bold;
+  line-height: 16px;
+  text-align: center;
+}
+
+.shell__notif-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  // Transparent volontairement — sert seulement à capter le clic en dehors
+  // du panneau pour le refermer, pas à assombrir l'écran comme les panneaux
+  // modaux de vente-comptoir (une notification n'est pas bloquante).
+  background: transparent;
+}
+
+.shell__notif-panel {
+  position: absolute;
+  top: 100%;
+  margin-top: $spacing-2;
+  right: $spacing-4;
+  z-index: 41;
+  width: 340px;
+  max-width: calc(100vw - #{$spacing-6});
+  max-height: 70vh;
+  overflow-y: auto;
+  background: $color-bg-elevated;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-xl;
+  border: 1px solid $color-border-light;
+}
+
+.shell__notif-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-3 $spacing-4;
+  border-bottom: 1px solid $color-border-medium;
+
+  a {
+    font-size: $font-xs;
+    color: $color-primary;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.shell__notif-etat {
+  padding: $spacing-5 $spacing-4;
+  margin: 0;
+  color: $color-text-muted;
+  font-size: $font-sm;
+  text-align: center;
+}
+
+.shell__notif-liste {
+  list-style: none;
+  margin: 0;
+  padding: $spacing-2;
+}
+
+.shell__notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-2;
+  width: 100%;
+  padding: $spacing-2 $spacing-3;
+  border: none;
+  border-radius: $radius-md;
+  background: none;
+  text-align: left;
+  font-size: $font-sm;
+  color: $color-text-secondary;
+  cursor: pointer;
+
+  &:hover {
+    background: $color-gray-50;
+  }
+
+  .badge {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    margin-top: 0.3em;
+    border-radius: $radius-full;
+  }
+}
+
+.shell__notif-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shell__utilisateur {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-1 $spacing-2 $spacing-1 $spacing-1;
+  border-radius: $radius-full;
+  text-decoration: none;
+  color: inherit;
+  transition: $transition-fast;
+
+  &:hover {
+    background: $color-gray-100;
+  }
+}
+
+.shell__avatar {
+  @include flex-center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: $radius-full;
+  background: $gradient-primary;
+  color: $color-white;
+  font-weight: $font-bold;
+  font-size: $font-xs;
+}
+
+.shell__utilisateur-nom {
+  font-size: $font-sm;
+  font-weight: $font-medium;
+  color: $color-text-primary;
+  white-space: nowrap;
 }
 
 .shell__content {
