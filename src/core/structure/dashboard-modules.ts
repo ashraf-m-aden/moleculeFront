@@ -104,8 +104,8 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     icon: 'alertes',
     nameKey: 'DASHBOARD.MODULES.ALERTES.NAME',
     descKey: 'DASHBOARD.MODULES.ALERTES.DESC',
-    lotLabel: 'Lot 4',
-    routerLink: null,
+    lotLabel: null,
+    routerLink: ['/alertes'],
   },
   {
     module: ModuleName.ORDONNANCES,

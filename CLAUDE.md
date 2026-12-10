@@ -36,12 +36,14 @@ le login échoue mais l'app compile et se sert normalement.
 
 ## Architecture
 
-### État actuel (authentification, `referentiel`, `admin`, `approvisionnement`, `vente-caisse`, `parametres`)
+### État actuel (authentification, `referentiel`, `admin`, `approvisionnement`, `vente-caisse`, `parametres`, `alertes`)
 
 transversal), `approvisionnement` (commandes fournisseur + réception avec lots/péremption/mouvements
 de stock, lot 2), `vente-caisse` (session de caisse + vente au comptoir FEFO + annulation, lot 3 —
-voir `docs/metier-officine.md` §16 et §4, § dédiée plus bas) et `parametres` (identité de l'officine +
-fiscalité globale, transversal comme `admin`, plus l'écran `/profil` personnel hors `MODULE_ACCESS`).
+voir `docs/metier-officine.md` §16 et §4, § dédiée plus bas), `parametres` (identité de l'officine +
+fiscalité globale, transversal comme `admin`, plus l'écran `/profil` personnel hors `MODULE_ACCESS`)
+et `alertes` (lot 4, première tranche — 8 des 15 types du §11, détection recalculée à chaque
+consultation, pas de planificateur — voir § dédiée).
 L'écran de vente a été **maquetté avant d'être codé** (`docs/maquettes-vente.md`, piste « scan
 d'abord » retenue) — seule exception à la règle générale de ce repo de concevoir directement en code,
 parce que c'est le cœur du produit (§8) et qu'une disposition tranchée après coup aurait contredit le
@@ -86,6 +88,7 @@ src/
 │   ├── parametres/                 # identité de l'officine + fiscalité globale (voir § dédiée)
 │   │   ├── centre, fiscalite
 │   │   └── parametres.routes.ts
+│   ├── alertes/alerte-list/alerte-list.component.ts  # lot 4, 1re tranche — écran unique (voir § dédiée)
 │   ├── profil/profil.component.ts  # mot de passe, thème, langue — personnel, hors MODULE_ACCESS
 │   ├── layout/                     # châssis persistant de l'espace authentifié
 │   │   ├── shell/shell.component.ts   # sidebar + <router-outlet>, collapse/mobile
@@ -113,7 +116,8 @@ src/
 │       ├── CommandeFournisseur.ts, Lot.ts, MouvementStock.ts, Reception.ts
 │       ├── TypePaiement.ts, SessionCaisse.ts, Vente.ts
 │       ├── Parametre.ts                       # Logo + Parametre/ParametreInput (identité officine, TVA par défaut)
-│       └── Import.ts                          # RapportImport — reflet du rapport POST /<module>/import
+│       ├── Import.ts                          # RapportImport — reflet du rapport POST /<module>/import
+│       └── Alerte.ts                          # §11, 1re tranche (8 des 15 types) — voir § dédiée
 ├── services/
 │   ├── core/auth.service.ts, feedback.service.ts, theme.service.ts, profil.service.ts
 │   │   # feedback.service.ts : bandeau de succès, voir § UX transverses ; theme.service.ts : pose/retire
@@ -123,7 +127,8 @@ src/
 │   ├── approvisionnement/commande-fournisseur.service.ts        # CRUD + envoyer/annuler/clore/receptionner
 │   ├── stock-lots/lot.service.ts, mouvement-stock.service.ts, livraison.service.ts, inventaire.service.ts  # lecture seule (inventaire : + création)
 │   ├── vente-caisse/type-paiement.service.ts, session-caisse.service.ts, vente.service.ts, vente-attente.service.ts
-│   └── parametres/parametre.service.ts         # get/update + appliquerTauxTVA() (action séparée, voir § dédiée)
+│   ├── parametres/parametre.service.ts         # get/update + appliquerTauxTVA() (action séparée, voir § dédiée)
+│   └── alertes/alerte.service.ts                 # listPagine (redéclenche la détection), compte/vue/traiter/ignorer
 ├── shared/
 │   ├── module-icon/module-icon.component.ts  # les icônes de module, un seul endroit (dashboard + sidebar)
 │   ├── csv-import/csv-import.component.ts     # bouton import + modèle + rapport, générique (voir § referentiel)
@@ -1460,6 +1465,52 @@ n'en avait aucune.
   confirmé à l'identique à 9,79 Ko sur `vente-comptoir`) — **vérification visuelle en navigateur non
   faite** (Claude-in-Chrome déconnecté) : l'alignement icône/texte sur les différents contextes
   (bouton plein, lien de table, `<label>` de fichier) reste à confirmer à l'œil.
+
+## Module `alertes` (lot 4 — première tranche)
+
+Démarré sur demande explicite de l'utilisateur ("on démarre les alertes"). `docs/metier-officine.md`
+§11 prévoit 15 types d'alerte ; une question de scope posée avant de coder (`AskUserQuestion`) a
+tranché pour les **8 types dont toutes les données existent déjà** — rupture, sous le seuil,
+péremption proche, lot périmé, écart d'inventaire, écart de caisse, session non fermée, commande en
+retard. Les 7 autres (rappel de lot, stupéfiants, crédit client, fiche incomplète, marge négative,
+dormant/surstock, contournement) dépendent de modules pas encore construits (stupéfiants,
+clients/crédit) — à ajouter quand ces modules existeront, pas par anticipation. Voir
+`molecule-plus-back/CLAUDE.md` § module `alertes` pour le détail du modèle/détection/contrat HTTP.
+
+- **`ModuleName.ALERTES` existait déjà** dans `module-access.ts` (`destinataire: [TITULAIRE, ADJOINT,
+  PREPARATEUR, GESTIONNAIRE]`, posé en même temps que la matrice §4 initiale, jamais utilisé jusqu'ici)
+  — aucune nouvelle règle d'accès à inventer, juste un premier écran réel à poser derrière.
+- **`core/types/Alerte.ts`** (reflet du modèle backend) + **`core/structure/alerte-labels.ts`**
+  (labels/badges par `type`/`criticite`/`statut`, même pattern `Record` que
+  `commande-fournisseur-labels.ts` — français en dur, pas d'i18n, cohérent avec le précédent déjà
+  établi pour ce genre de fichier) + **`services/alertes/alerte.service.ts`** (`listPagine()` —
+  redéclenche la détection côté serveur à chaque appel, voir backend — `compte()`, `marquerVue()`,
+  `traiter()`, `ignorer(motif)`).
+- **`alerte-list.component`** — écran unique pour cette première tranche (pas de détail séparé par
+  alerte, le message suffit) : tableau filtrable (statut/criticité/type), lien « Voir » vers le
+  document d'origine quand `documentType`/`documentId` se résolvent (même mapping que
+  `lienDocument()` de `lot-detail`, étendu à `Produit`/`Inventaire`/`SessionCaisse`/
+  `CommandeFournisseur`), et les trois actions explicites de la state machine du §11 — « Marquer vue »
+  (seulement si `nouvelle`), « Traiter » (aucun motif), « Ignorer » (motif obligatoire via
+  `shared/prompt`, même mécanique que l'annulation de vente). **Aucune transition implicite** :
+  ouvrir l'écran ne marque rien "vue" tout seul — décision volontaire, cohérente avec le reste de
+  l'app (confirmations explicites partout, jamais d'effet de bord caché) plutôt qu'un comportement
+  "notification center" qui aurait fait disparaître le signal "nouvelle" avant même d'avoir été lu.
+- **Pas de badge de compte dans la sidebar** pour cette première tranche (reporté, pas oublié) —
+  `GET /alertes/compte` existe déjà côté backend, prêt à être branché si un vrai besoin se confirme.
+- **`dashboard-modules.ts`** : `ALERTES` passe de `{lotLabel: 'Lot 4', routerLink: null}` à
+  `{lotLabel: null, routerLink: ['/alertes']}` — sidebar et tableau de bord le reflètent
+  automatiquement via `accessibleDashboardModules()`, même mécanisme que tous les modules précédents.
+  Route ajoutée directement dans `app.routes.ts` (pas de sous-fichier de routes dédié, écran unique
+  pour l'instant — même pattern que `/profil`), gardée par `moduleAccessGuard(ModuleName.ALERTES)`.
+- Vérifié en conditions réelles, pas seulement par `ng build` : appel direct de `GET /api/alertes`
+  contre la vraie base de dev (données accumulées pendant toute cette session) a détecté correctement
+  des alertes réelles (péremption proche sur 2 lots, écarts de caisse sur 6 sessions, un écart
+  d'inventaire, une session non fermée) ; `CAISSIER` → `403` ; `traiter`/`ignorer` exercés sur de
+  vraies alertes puis une nouvelle détection confirmée les laisser closes tout en laissant la
+  condition sous-jacente ouvrir un nouvel épisode (dédup par clé, pas par id figé). **Vérification
+  visuelle en navigateur non faite** (Claude-in-Chrome déconnecté) — à confirmer dès que possible,
+  en particulier le rendu des trois boutons d'action conditionnels dans la colonne Actions.
 
 ## Filtres de liste — tous les écrans à tableau
 

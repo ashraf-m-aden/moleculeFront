@@ -789,5 +789,29 @@
         }
       }
     }
+  },
+  "ALERTES": {
+    "TITLE": "Alerts",
+    "EMPTY": "No active alerts",
+    "ERREUR_CHARGEMENT": "Could not load alerts",
+    "FILTER_STATUT_TOUS": "All statuses",
+    "FILTER_CRITICITE_TOUS": "All severities",
+    "FILTER_TYPE_TOUS": "All types",
+    "COL_CRITICITE": "Severity",
+    "COL_MESSAGE": "Alert",
+    "COL_DATE": "Detected on",
+    "COL_STATUT": "Status",
+    "COL_ACTIONS": "Actions",
+    "VOIR_DOCUMENT": "View",
+    "ACTION_MARQUER_VUE": "Mark seen",
+    "ACTION_TRAITER": "Resolve",
+    "ACTION_IGNORER": "Dismiss",
+    "PROMPT_MOTIF_IGNORER": "Enter why this alert can be dismissed (required).",
+    "MOTIF_IGNORER": "Reason",
+    "AIDE": {
+      "TITRE": "Alerts",
+      "P1": "This screen gathers what needs your attention: stock ruptures and low-stock thresholds, upcoming expiries, inventory or cash discrepancies, unclosed sessions, late orders.",
+      "P2": "Each alert is Resolved or Dismissed (a reason is required) — an explicit action, never automatic."
+    }
   }
 }

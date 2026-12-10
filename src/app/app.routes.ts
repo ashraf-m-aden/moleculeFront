@@ -43,6 +43,14 @@ export const routes: Routes = [
         loadChildren: () => import('./stock-lots/stock-lots.routes').then((m) => m.stockLotsRoutes),
       },
       {
+        // Module à un seul écran pour l'instant (lecture seule + state
+        // machine nouvelle/vue/traitée/ignorée) — pas de sous-routes dédiées
+        // comme stock-lots/vente-caisse, chargé directement ici comme /profil.
+        path: 'alertes',
+        canActivate: [moduleAccessGuard(ModuleName.ALERTES)],
+        loadComponent: () => import('./alertes/alerte-list/alerte-list.component').then((m) => m.AlerteListComponent),
+      },
+      {
         path: 'vente-caisse',
         canActivate: [moduleAccessGuard(ModuleName.VENTE_CAISSE)],
         loadChildren: () => import('./vente-caisse/vente-caisse.routes').then((m) => m.venteCaisseRoutes),

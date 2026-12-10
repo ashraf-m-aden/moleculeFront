@@ -789,5 +789,29 @@
         }
       }
     }
+  },
+  "ALERTES": {
+    "TITLE": "Alertes",
+    "EMPTY": "Aucune alerte active",
+    "ERREUR_CHARGEMENT": "Impossible de charger les alertes",
+    "FILTER_STATUT_TOUS": "Tous les statuts",
+    "FILTER_CRITICITE_TOUS": "Toutes les criticités",
+    "FILTER_TYPE_TOUS": "Tous les types",
+    "COL_CRITICITE": "Criticité",
+    "COL_MESSAGE": "Alerte",
+    "COL_DATE": "Détectée le",
+    "COL_STATUT": "Statut",
+    "COL_ACTIONS": "Actions",
+    "VOIR_DOCUMENT": "Voir",
+    "ACTION_MARQUER_VUE": "Marquer vue",
+    "ACTION_TRAITER": "Traiter",
+    "ACTION_IGNORER": "Ignorer",
+    "PROMPT_MOTIF_IGNORER": "Indiquez pourquoi cette alerte peut être ignorée (obligatoire).",
+    "MOTIF_IGNORER": "Motif",
+    "AIDE": {
+      "TITRE": "Les alertes",
+      "P1": "Cet écran regroupe ce qui exige votre attention : ruptures et seuils de stock, péremptions proches, écarts d'inventaire ou de caisse, sessions non fermées, commandes en retard.",
+      "P2": "Chaque alerte se Traite (résolue) ou s'Ignore (motif obligatoire) — un geste explicite, jamais automatique."
+    }
   }
 }

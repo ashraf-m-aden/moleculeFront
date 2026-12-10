@@ -1,0 +1,101 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'ALERTES.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'ALERTES.AIDE.TITRE' | translate"
+        [paragraphes]="['ALERTES.AIDE.P1' | translate, 'ALERTES.AIDE.P2' | translate]"
+      />
+    </h1>
+  </div>
+
+  <div class="filtres-bar">
+    <select name="filtreStatut" [(ngModel)]="filtreStatut" (change)="rechercher()">
+      <option value="">{{ 'ALERTES.FILTER_STATUT_TOUS' | translate }}</option>
+      @for (option of statutOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+    <select name="filtreCriticite" [(ngModel)]="filtreCriticite" (change)="rechercher()">
+      <option value="">{{ 'ALERTES.FILTER_CRITICITE_TOUS' | translate }}</option>
+      @for (option of criticiteOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+    <select name="filtreType" [(ngModel)]="filtreType" (change)="rechercher()">
+      <option value="">{{ 'ALERTES.FILTER_TYPE_TOUS' | translate }}</option>
+      @for (option of typeOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (alertes().length === 0) {
+    <p class="state-message">{{ 'ALERTES.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'ALERTES.COL_CRITICITE' | translate }}</th>
+            <th>{{ 'ALERTES.COL_MESSAGE' | translate }}</th>
+            <th>{{ 'ALERTES.COL_DATE' | translate }}</th>
+            <th>{{ 'ALERTES.COL_STATUT' | translate }}</th>
+            <th>{{ 'ALERTES.COL_ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (alerte of alertes(); track alerte._id) {
+            <tr>
+              <td>
+                <span class="badge" [ngClass]="criticiteBadge[alerte.criticite]">{{ criticiteLabels[alerte.criticite] }}</span>
+              </td>
+              <td>
+                <strong>{{ typeLabels[alerte.type] }}</strong>
+                <div class="state-message">{{ alerte.message }}</div>
+                @if (alerte.statut === 'ignoree' && alerte.ignorePar.motif) {
+                  <div class="state-message">{{ 'ALERTES.MOTIF_IGNORER' | translate }} : {{ alerte.ignorePar.motif }}</div>
+                }
+              </td>
+              <td>{{ alerte.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <span class="badge" [ngClass]="statutBadge[alerte.statut]">{{ statutLabels[alerte.statut] }}</span>
+              </td>
+              <td class="data-table__actions">
+                @if (lienDocument(alerte); as lien) {
+                  <a [routerLink]="lien"><app-action-icon nom="eye" />{{ 'ALERTES.VOIR_DOCUMENT' | translate }}</a>
+                }
+                @if (estActive(alerte)) {
+                  @if (alerte.statut === 'nouvelle') {
+                    <button type="button" [disabled]="travailEnCours() === alerte._id" (click)="marquerVue(alerte)">
+                      <app-action-icon nom="eye" />{{ 'ALERTES.ACTION_MARQUER_VUE' | translate }}
+                    </button>
+                  }
+                  <button type="button" [disabled]="travailEnCours() === alerte._id" (click)="traiter(alerte)">
+                    <app-action-icon nom="check" />{{ 'ALERTES.ACTION_TRAITER' | translate }}
+                  </button>
+                  <button type="button" [disabled]="travailEnCours() === alerte._id" (click)="ignorer(alerte)">
+                    <app-action-icon nom="x" />{{ 'ALERTES.ACTION_IGNORER' | translate }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [page]="page()"
+      [totalPages]="totalPages()"
+      [limite]="limite()"
+      (pageChange)="changerPage($event)"
+      (limiteChange)="changerLimite($event)"
+    />
+  }
+</div>
