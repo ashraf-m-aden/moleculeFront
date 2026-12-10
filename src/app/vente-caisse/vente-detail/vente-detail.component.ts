@@ -13,11 +13,12 @@ import { TypePaiement } from 'core/types/TypePaiement';
 import { Parametre } from 'core/types/Parametre';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 @Component({
   selector: 'app-vente-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
   templateUrl: './vente-detail.component.html',
   styleUrl: './vente-detail.component.scss',
 })

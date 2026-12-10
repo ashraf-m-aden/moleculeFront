@@ -126,7 +126,7 @@
         </button>
         @if (peutAnnuler()) {
           <button type="button" class="btn-danger" [disabled]="working()" (click)="annuler()">
-            {{ 'VENTE_CAISSE.VENTES.DETAIL.ACTION_ANNULER' | translate }}
+            <app-action-icon nom="x" />{{ 'VENTE_CAISSE.VENTES.DETAIL.ACTION_ANNULER' | translate }}
           </button>
         }
       </div>
