@@ -28,8 +28,7 @@ export type DashboardModuleIcon =
   | 'ordonnances'
   | 'clients'
   | 'pilotage'
-  | 'admin'
-  | 'parametres';
+  | 'admin';
 
 export interface DashboardSubLink {
   labelKey: string;
@@ -135,6 +134,13 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     lotLabel: 'Lot 8',
     routerLink: null,
   },
+  // Administration regroupe désormais comptes ET paramètres (identité de
+  // l'officine, fiscalité) — même périmètre de rôles exact (TITULAIRE/ADMIN
+  // dans MODULE_ACCESS, voir module-access.ts), fusionnés sur demande
+  // explicite de l'utilisateur plutôt que deux entrées de menu séparées pour
+  // un seul public. `ModuleName.PARAMETRES` reste un module à part entière
+  // pour les guards de route (`/parametres/**`) — seule la navigation
+  // (sidebar + tableau de bord) fusionne les deux, pas les droits d'accès.
   {
     module: ModuleName.ADMIN,
     category: 'technique',
@@ -143,16 +149,8 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     descKey: 'DASHBOARD.MODULES.ADMIN.DESC',
     lotLabel: null,
     routerLink: ['/admin/comptes'],
-  },
-  {
-    module: ModuleName.PARAMETRES,
-    category: 'technique',
-    icon: 'parametres',
-    nameKey: 'DASHBOARD.MODULES.PARAMETRES.NAME',
-    descKey: 'DASHBOARD.MODULES.PARAMETRES.DESC',
-    lotLabel: null,
-    routerLink: ['/parametres/centre'],
     subLinks: [
+      { labelKey: 'ADMIN.COMPTES.TITLE', routerLink: ['/admin/comptes'] },
       { labelKey: 'PARAMETRES.CENTRE.TITLE', routerLink: ['/parametres/centre'] },
       { labelKey: 'PARAMETRES.FISCALITE.TITLE', routerLink: ['/parametres/fiscalite'] },
     ],

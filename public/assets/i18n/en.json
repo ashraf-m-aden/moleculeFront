@@ -63,10 +63,6 @@
       "ADMIN": {
         "NAME": "Administration",
         "DESC": "Accounts, roles, technical settings."
-      },
-      "PARAMETRES": {
-        "NAME": "Settings",
-        "DESC": "Pharmacy identity, logo, default VAT rate."
       }
     }
   },

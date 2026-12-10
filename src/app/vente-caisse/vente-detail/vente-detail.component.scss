@@ -86,26 +86,32 @@
 .ligne-produit__entete {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: $spacing-3;
 }
 .ligne-produit__nom {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: $font-semibold;
   font-size: $font-md;
   color: $color-text-primary;
 }
+.ligne-produit__qte {
+  flex: 0 0 auto;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  font-family: $font-mono;
+  white-space: nowrap;
+}
 .ligne-produit__prix {
+  flex: 0 0 auto;
   font-family: $font-mono;
   font-variant-numeric: tabular-nums;
   font-weight: $font-semibold;
   color: $color-text-secondary;
   white-space: nowrap;
-}
-.ligne-produit__qte {
-  font-size: $font-sm;
-  color: $color-text-muted;
-  font-family: $font-mono;
-  margin-top: 0.15rem;
 }
 .ligne-produit__motif {
   font-size: $font-xs;
@@ -202,13 +208,12 @@
   max-width: 380px;
   margin: 0 auto;
   background: $color-bg-secondary;
-  border: 1px solid $color-border-medium;
   border-radius: $radius-md;
   font-family: $font-mono;
 }
 
 .ticket__entete {
-  padding: $spacing-5 $spacing-5 $spacing-4;
+  padding: $spacing-5 $spacing-3 $spacing-4;
   text-align: center;
   border-bottom: 3px dashed $color-border-dark;
 }
@@ -242,7 +247,7 @@
 }
 
 .ticket__corps {
-  padding: $spacing-4 $spacing-5;
+  padding: $spacing-4 $spacing-3;
 }
 .ticket-ligne {
   padding: $spacing-2 0;
@@ -286,7 +291,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: $spacing-4 $spacing-5;
+  padding: $spacing-4 $spacing-3;
   background: $color-primary-lighter;
   border-top: 3px dashed $color-border-dark;
   border-bottom: 3px dashed $color-border-dark;
@@ -305,7 +310,7 @@
 }
 
 .ticket__paiements {
-  padding: $spacing-4 $spacing-5;
+  padding: $spacing-4 $spacing-3;
 }
 .ticket__paiements-titre {
   font-size: 0.6875rem;
@@ -345,7 +350,7 @@
 }
 
 .ticket__pied {
-  padding: $spacing-4 $spacing-5 $spacing-5;
+  padding: $spacing-4 $spacing-3 $spacing-5;
   text-align: center;
   border-top: 1px dashed $color-border-medium;
 }

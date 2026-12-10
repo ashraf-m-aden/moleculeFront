@@ -1379,6 +1379,38 @@ d'abord », pas une exception.
   sombre définitivement abouti. (`.sidebar__mark`, le cas qui avait motivé cette remarque à l'origine,
   n'existe plus depuis la section « Logo Molecule+ » plus haut — remplacé par `<app-logo>`.)
 
+## Administration et Paramètres — menu fusionné
+
+Demandé explicitement par l'utilisateur : la sidebar et le tableau de bord affichaient deux
+entrées distinctes (« Administration » → comptes, « Paramètres » → identité de l'officine/
+fiscalité) pour exactement le même public (`MODULE_ACCESS.admin` et `.parametres` sont tous
+deux `ecriture: [TITULAIRE, ADMIN]`, vérifié avant de fusionner). Fusionnées en une seule
+entrée de navigation.
+
+- **`core/structure/dashboard-modules.ts`** : l'entrée `ModuleName.PARAMETRES` du catalogue
+  (`DASHBOARD_MODULES`) est retirée ; `ModuleName.ADMIN` gagne `subLinks` (Comptes / Identité
+  de l'officine / Fiscalité) qu'elle n'avait pas avant (lien direct unique). Entièrement pris
+  en charge par le code générique déjà en place (sidebar accordéon, carte de tableau de bord
+  avec sous-liens) — **aucune modification** de `sidebar.component.ts`/`.html` ni de
+  `dashboard.component.html`, les deux ne font que lire `DASHBOARD_MODULES` via
+  `accessibleDashboardModules()`.
+- **`ModuleName.PARAMETRES` reste un module à part entière pour les guards** —
+  `app.routes.ts` garde `moduleAccessGuard(ModuleName.PARAMETRES)` sur `/parametres/**`
+  inchangé, de même que `MODULE_ACCESS.parametres`. Seule la navigation (sidebar + tableau de
+  bord) fusionne les deux entrées ; les droits d'accès et les deux modules déclaratifs
+  restent séparés, exactement comme avant.
+- **Icône `parametres` retirée** (`DashboardModuleIcon`, `module-icon.component.ts`) — plus
+  aucun appelant une fois l'entrée de catalogue supprimée, vérifié par recherche globale
+  avant suppression. Clés i18n mortes `DASHBOARD.MODULES.PARAMETRES.NAME`/`DESC` retirées des
+  deux langues pour la même raison — `PARAMETRES.CENTRE.TITLE`/`FISCALITE.TITLE` (utilisées
+  par les nouveaux sous-liens) restent, ce sont des clés différentes du module `parametres`
+  lui-même, toujours affichées sur leurs écrans respectifs.
+- Vérifié par `ng build` (compilation propre) et recherche globale confirmant
+  `ModuleName.PARAMETRES` ne subsiste que dans le guard de route et `MODULE_ACCESS` — **vérification
+  visuelle en navigateur non faite** (Claude-in-Chrome déconnecté), à confirmer dès que
+  possible : en particulier que le sous-lien « Comptes » ouvre bien l'accordéon « Administration »
+  et que l'auto-dépliage fonctionne aussi en arrivant directement sur `/parametres/fiscalite`.
+
 ## Icônes d'action — `shared/action-icon/`
 
 Demandé explicitement par l'utilisateur ("rends l'expérience plus intéressante") : pose une petite

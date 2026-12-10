@@ -63,10 +63,6 @@
       "ADMIN": {
         "NAME": "Administration",
         "DESC": "Comptes, rôles, paramètres techniques."
-      },
-      "PARAMETRES": {
-        "NAME": "Paramètres",
-        "DESC": "Identité de l'officine, logo, taux de TVA par défaut."
       }
     }
   },

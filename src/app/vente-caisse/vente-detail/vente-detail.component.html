@@ -67,9 +67,9 @@
             <div class="ligne-produit">
               <div class="ligne-produit__entete">
                 <span class="ligne-produit__nom">{{ nomProduit(ligne) }}</span>
+                <span class="ligne-produit__qte">{{ ligne.quantite }} × {{ ligne.prixUnitaire | number }}</span>
                 <span class="ligne-produit__prix">{{ ligne.quantite * ligne.prixUnitaire | number }}</span>
               </div>
-              <div class="ligne-produit__qte">{{ ligne.quantite }} × {{ ligne.prixUnitaire | number }}</div>
               @if (ligne.motifOrdonnance) {
                 <div class="ligne-produit__motif">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9L2.5 17a1.5 1.5 0 001.3 2.2h16.4a1.5 1.5 0 001.3-2.2L13.7 3.9a1.5 1.5 0 00-2.6 0z" /></svg>
