@@ -822,5 +822,81 @@
       "P1": "Cet écran regroupe ce qui exige votre attention : ruptures et seuils de stock, péremptions proches, écarts d'inventaire ou de caisse, sessions non fermées, commandes en retard.",
       "P2": "Chaque alerte se Traite (résolue) ou s'Ignore (motif obligatoire) — un geste explicite, jamais automatique."
     }
+  },
+  "ORDONNANCES": {
+    "TITLE": "Ordonnances",
+    "NEW_BUTTON": "Nouvelle ordonnance",
+    "SEARCH_PLACEHOLDER": "Rechercher un patient…",
+    "SEARCH_BUTTON": "Rechercher",
+    "FILTER_STATUT_TOUS": "Tous les statuts",
+    "EMPTY": "Aucune ordonnance",
+    "ERREUR_CHARGEMENT": "Impossible de charger les ordonnances",
+    "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer l'ordonnance",
+    "COL_PATIENT": "Patient",
+    "COL_PRESCRIPTEUR": "Prescripteur",
+    "COL_DATE": "Date",
+    "COL_LIGNES": "Lignes",
+    "COL_STATUT": "Statut",
+    "COL_ACTIONS": "Actions",
+    "VOIR": "Voir",
+    "AIDE": {
+      "TITRE": "Les ordonnances",
+      "P1": "Chaque ordonnance enregistre le prescripteur, le patient et les produits prescrits — la délivrance peut être partielle et reprise lors d'une visite ultérieure.",
+      "P2": "Une ordonnance « soldée » a été entièrement délivrée pour son cycle en cours ; un renouvellement l'ouvre à nouveau, dans la limite autorisée."
+    },
+    "FORM": {
+      "TITLE_NEW": "Nouvelle ordonnance",
+      "SECTION_PRESCRIPTEUR": "Prescripteur",
+      "PRESCRIPTEUR_NOM": "Nom",
+      "PRESCRIPTEUR_SPECIALITE": "Spécialité",
+      "PRESCRIPTEUR_ETABLISSEMENT": "Établissement",
+      "PRESCRIPTEUR_NUMERO_ORDRE": "N° d'ordre",
+      "SECTION_PATIENT": "Patient",
+      "PATIENT_NOM": "Nom",
+      "PATIENT_AGE": "Âge",
+      "PATIENT_POIDS": "Poids (kg)",
+      "SECTION_ORDONNANCE": "Ordonnance",
+      "DATE_PRESCRIPTION": "Date de prescription",
+      "DUREE_TRAITEMENT": "Durée du traitement (jours)",
+      "RENOUVELLEMENTS_AUTORISES": "Renouvellements autorisés",
+      "LIGNES_TITLE": "Produits prescrits",
+      "COL_PRODUIT": "Produit",
+      "COL_POSOLOGIE": "Posologie",
+      "COL_DUREE_JOURS": "Durée (j)",
+      "COL_QUANTITE_PRESCRITE": "Qté prescrite",
+      "POSOLOGIE_PLACEHOLDER": "ex. 1 cp matin et soir",
+      "ADD_LIGNE": "Ajouter un produit",
+      "REMOVE_LIGNE": "Retirer",
+      "CANCEL": "Annuler",
+      "SAVE": "Enregistrer",
+      "SUCCES_CREATION": "Ordonnance enregistrée",
+      "AIDE": {
+        "TITRE": "Nouvelle ordonnance",
+        "P1": "Prescripteur, patient, puis chaque produit prescrit avec sa posologie et la quantité prescrite — la délivrance se fait ensuite, depuis le détail de l'ordonnance.",
+        "P2": "La durée de traitement et les renouvellements autorisés conditionnent les règles de renouvellement (trop précoce, épuisé)."
+      }
+    },
+    "DETAIL": {
+      "EYEBROW": "Détail d'une ordonnance",
+      "PATIENT": "Patient",
+      "PRESCRIPTEUR": "Prescripteur",
+      "RENOUVELLEMENTS": "Renouvellements",
+      "ACTION_RENOUVELER": "Renouveler",
+      "ERREUR_RENOUVELLEMENT": "Impossible de renouveler cette ordonnance",
+      "SECTION_LIGNES": "Produits prescrits",
+      "PROGRES": "{{delivre}} / {{prescrit}} délivré(s) — reste {{reste}}",
+      "CYCLE": "Cycle {{n}}",
+      "SUBSTITUTION": "Substitution",
+      "QUANTITE_A_DELIVRER": "Quantité à délivrer",
+      "PRODUIT_DELIVRE": "Produit délivré",
+      "SUBSTITUTION_MOTIF": "Motif de la substitution",
+      "ACTION_DELIVRER": "Délivrer",
+      "ERREUR_DELIVRANCE": "Impossible d'enregistrer cette délivrance",
+      "AIDE": {
+        "TITRE": "Détail d'une ordonnance",
+        "P1": "Chaque ligne affiche ce qui a déjà été délivré et ce qu'il reste — la délivrance peut se faire en plusieurs fois, sur plusieurs visites.",
+        "P2": "Délivrer un produit différent de celui prescrit (substitution) exige un motif, toujours tracé."
+      }
+    }
   }
 }

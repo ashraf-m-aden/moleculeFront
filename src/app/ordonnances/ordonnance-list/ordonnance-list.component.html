@@ -1,0 +1,92 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'ORDONNANCES.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'ORDONNANCES.AIDE.TITRE' | translate"
+        [paragraphes]="['ORDONNANCES.AIDE.P1' | translate, 'ORDONNANCES.AIDE.P2' | translate]"
+      />
+    </h1>
+    <div class="page-header__actions">
+      <a class="btn-primary" routerLink="/ordonnances/nouvelle">
+        <app-action-icon nom="plus" />{{ 'ORDONNANCES.NEW_BUTTON' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <form class="search-bar" (ngSubmit)="rechercher()">
+    <input
+      class="search-bar__input"
+      type="text"
+      name="recherchePatient"
+      [(ngModel)]="recherchePatient"
+      [placeholder]="'ORDONNANCES.SEARCH_PLACEHOLDER' | translate"
+    />
+    <select class="search-bar__input" name="filtreStatut" [(ngModel)]="filtreStatut">
+      <option value="">{{ 'ORDONNANCES.FILTER_STATUT_TOUS' | translate }}</option>
+      @for (option of statutOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+    <button class="btn-secondary" type="submit"><app-action-icon nom="search" />{{ 'ORDONNANCES.SEARCH_BUTTON' | translate }}</button>
+  </form>
+
+  <div class="filtres-bar">
+    <span class="filtres-bar__plage">
+      {{ 'SHARED.FILTRES.DATE_DU' | translate }}
+      <input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" />
+      {{ 'SHARED.FILTRES.DATE_AU' | translate }}
+      <input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" />
+    </span>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (ordonnances().length === 0) {
+    <p class="state-message">{{ 'ORDONNANCES.EMPTY' | translate }}</p>
+  } @else {
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'ORDONNANCES.COL_PATIENT' | translate }}</th>
+            <th>{{ 'ORDONNANCES.COL_PRESCRIPTEUR' | translate }}</th>
+            <th>{{ 'ORDONNANCES.COL_DATE' | translate }}</th>
+            <th>{{ 'ORDONNANCES.COL_LIGNES' | translate }}</th>
+            <th>{{ 'ORDONNANCES.COL_STATUT' | translate }}</th>
+            <th>{{ 'ORDONNANCES.COL_ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ordonnance of ordonnances(); track ordonnance._id) {
+            <tr>
+              <td>{{ ordonnance.patientNom }}</td>
+              <td>{{ ordonnance.prescripteurNom }}</td>
+              <td>{{ ordonnance.datePrescription | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ ordonnance.lignes.length }}</td>
+              <td>
+                <span class="badge" [ngClass]="statutBadge[ordonnance.statut]">{{ statutLabels[ordonnance.statut] }}</span>
+              </td>
+              <td class="data-table__actions">
+                <a [routerLink]="['/ordonnances', ordonnance._id]">
+                  <app-action-icon nom="eye" />{{ 'ORDONNANCES.VOIR' | translate }}
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [page]="page()"
+      [totalPages]="totalPages()"
+      [limite]="limite()"
+      (pageChange)="changerPage($event)"
+      (limiteChange)="changerLimite($event)"
+    />
+  }
+</div>

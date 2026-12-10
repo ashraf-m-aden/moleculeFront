@@ -113,8 +113,8 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     icon: 'ordonnances',
     nameKey: 'DASHBOARD.MODULES.ORDONNANCES.NAME',
     descKey: 'DASHBOARD.MODULES.ORDONNANCES.DESC',
-    lotLabel: 'Lot 6',
-    routerLink: null,
+    lotLabel: null,
+    routerLink: ['/ordonnances/liste'],
   },
   {
     module: ModuleName.CLIENTS,

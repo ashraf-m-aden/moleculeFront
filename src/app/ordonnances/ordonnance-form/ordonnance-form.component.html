@@ -1,0 +1,137 @@
+<div class="page">
+  <div class="page-header">
+    <div class="page-header__title-group">
+      <app-retour-bouton vers="/ordonnances/liste" />
+      <h1>
+        {{ 'ORDONNANCES.FORM.TITLE_NEW' | translate }}
+        <app-aide-bouton
+          [titre]="'ORDONNANCES.FORM.AIDE.TITRE' | translate"
+          [paragraphes]="['ORDONNANCES.FORM.AIDE.P1' | translate, 'ORDONNANCES.FORM.AIDE.P2' | translate]"
+        />
+      </h1>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  <form (ngSubmit)="submit()" #form="ngForm">
+    <div class="form-card">
+      <fieldset class="form-section">
+        <legend>{{ 'ORDONNANCES.FORM.SECTION_PRESCRIPTEUR' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="prescripteurNom">{{ 'ORDONNANCES.FORM.PRESCRIPTEUR_NOM' | translate }}</label>
+            <input id="prescripteurNom" type="text" name="prescripteurNom" [(ngModel)]="modele.prescripteurNom" required />
+          </div>
+          <div class="form-field">
+            <label for="prescripteurSpecialite">{{ 'ORDONNANCES.FORM.PRESCRIPTEUR_SPECIALITE' | translate }}</label>
+            <input id="prescripteurSpecialite" type="text" name="prescripteurSpecialite" [(ngModel)]="modele.prescripteurSpecialite" />
+          </div>
+          <div class="form-field">
+            <label for="prescripteurEtablissement">{{ 'ORDONNANCES.FORM.PRESCRIPTEUR_ETABLISSEMENT' | translate }}</label>
+            <input id="prescripteurEtablissement" type="text" name="prescripteurEtablissement" [(ngModel)]="modele.prescripteurEtablissement" />
+          </div>
+          <div class="form-field">
+            <label for="prescripteurNumeroOrdre">{{ 'ORDONNANCES.FORM.PRESCRIPTEUR_NUMERO_ORDRE' | translate }}</label>
+            <input id="prescripteurNumeroOrdre" type="text" name="prescripteurNumeroOrdre" [(ngModel)]="modele.prescripteurNumeroOrdre" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'ORDONNANCES.FORM.SECTION_PATIENT' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="patientNom">{{ 'ORDONNANCES.FORM.PATIENT_NOM' | translate }}</label>
+            <input id="patientNom" type="text" name="patientNom" [(ngModel)]="modele.patientNom" required />
+          </div>
+          <div class="form-field">
+            <label for="patientAge">{{ 'ORDONNANCES.FORM.PATIENT_AGE' | translate }}</label>
+            <input id="patientAge" type="number" min="0" name="patientAge" [(ngModel)]="modele.patientAge" />
+          </div>
+          <div class="form-field">
+            <label for="patientPoidsKg">{{ 'ORDONNANCES.FORM.PATIENT_POIDS' | translate }}</label>
+            <input id="patientPoidsKg" type="number" min="0" step="0.1" name="patientPoidsKg" [(ngModel)]="modele.patientPoidsKg" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'ORDONNANCES.FORM.SECTION_ORDONNANCE' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="datePrescription">{{ 'ORDONNANCES.FORM.DATE_PRESCRIPTION' | translate }}</label>
+            <input id="datePrescription" type="date" name="datePrescription" [(ngModel)]="modele.datePrescription" required />
+          </div>
+          <div class="form-field">
+            <label for="dureeTraitementJours">{{ 'ORDONNANCES.FORM.DUREE_TRAITEMENT' | translate }}</label>
+            <input id="dureeTraitementJours" type="number" min="1" name="dureeTraitementJours" [(ngModel)]="modele.dureeTraitementJours" />
+          </div>
+          <div class="form-field">
+            <label for="renouvellementsAutorises">{{ 'ORDONNANCES.FORM.RENOUVELLEMENTS_AUTORISES' | translate }}</label>
+            <input id="renouvellementsAutorises" type="number" min="0" name="renouvellementsAutorises" [(ngModel)]="modele.renouvellementsAutorises" />
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="form-card form-card--wide">
+      <fieldset class="form-section">
+        <legend>{{ 'ORDONNANCES.FORM.LIGNES_TITLE' | translate }}</legend>
+        <div class="data-table-wrap">
+          <table class="data-table data-table--colonnes-fixes">
+            <thead>
+              <tr>
+                <th>{{ 'ORDONNANCES.FORM.COL_PRODUIT' | translate }}</th>
+                <th>{{ 'ORDONNANCES.FORM.COL_POSOLOGIE' | translate }}</th>
+                <th class="data-table__col-qte">{{ 'ORDONNANCES.FORM.COL_DUREE_JOURS' | translate }}</th>
+                <th class="data-table__col-qte">{{ 'ORDONNANCES.FORM.COL_QUANTITE_PRESCRITE' | translate }}</th>
+                <th class="data-table__col-actions"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ligne of modele.lignes; track $index) {
+                <tr>
+                  <td>
+                    <select [name]="'produitPrescrit' + $index" [(ngModel)]="ligne.produitPrescrit" required>
+                      <option value="" disabled>—</option>
+                      @for (produit of produits(); track produit._id) {
+                        <option [value]="produit._id">{{ produit.nom }} ({{ produit.codeInterne }})</option>
+                      }
+                    </select>
+                  </td>
+                  <td>
+                    <input type="text" [name]="'posologie' + $index" [(ngModel)]="ligne.posologie" required [placeholder]="'ORDONNANCES.FORM.POSOLOGIE_PLACEHOLDER' | translate" />
+                  </td>
+                  <td class="data-table__col-qte">
+                    <input type="number" min="1" step="1" [name]="'dureeJours' + $index" [(ngModel)]="ligne.dureeJours" />
+                  </td>
+                  <td class="data-table__col-qte">
+                    <input type="number" min="1" step="1" [name]="'quantitePrescrite' + $index" [(ngModel)]="ligne.quantitePrescrite" required />
+                  </td>
+                  <td class="data-table__col-actions data-table__actions">
+                    <button type="button" (click)="supprimerLigne($index)" [disabled]="modele.lignes.length <= 1">
+                      <app-action-icon nom="x" />{{ 'ORDONNANCES.FORM.REMOVE_LIGNE' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <button class="btn-secondary" type="button" (click)="ajouterLigne()">
+          <app-action-icon nom="plus" />{{ 'ORDONNANCES.FORM.ADD_LIGNE' | translate }}
+        </button>
+      </fieldset>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn-secondary" routerLink="/ordonnances/liste"><app-action-icon nom="x" />{{ 'ORDONNANCES.FORM.CANCEL' | translate }}</a>
+      <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
+        <app-action-icon nom="check" />{{ 'ORDONNANCES.FORM.SAVE' | translate }}
+      </button>
+    </div>
+  </form>
+</div>

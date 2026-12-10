@@ -56,6 +56,11 @@ export const routes: Routes = [
         loadChildren: () => import('./vente-caisse/vente-caisse.routes').then((m) => m.venteCaisseRoutes),
       },
       {
+        path: 'ordonnances',
+        canActivate: [moduleAccessGuard(ModuleName.ORDONNANCES)],
+        loadChildren: () => import('./ordonnances/ordonnances.routes').then((m) => m.ordonnancesRoutes),
+      },
+      {
         path: 'admin',
         canActivate: [moduleAccessGuard(ModuleName.ADMIN)],
         loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes),

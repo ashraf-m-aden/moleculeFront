@@ -36,19 +36,20 @@ le login échoue mais l'app compile et se sert normalement.
 
 ## Architecture
 
-### État actuel (authentification, `referentiel`, `admin`, `approvisionnement`, `vente-caisse`, `parametres`, `alertes`)
+### État actuel (authentification, `referentiel`, `admin`, `approvisionnement`, `vente-caisse`, `parametres`, `alertes`, `ordonnances`)
 
 transversal), `approvisionnement` (commandes fournisseur + réception avec lots/péremption/mouvements
 de stock, lot 2), `vente-caisse` (session de caisse + vente au comptoir FEFO + annulation, lot 3 —
 voir `docs/metier-officine.md` §16 et §4, § dédiée plus bas), `parametres` (identité de l'officine +
-fiscalité globale, transversal comme `admin`, plus l'écran `/profil` personnel hors `MODULE_ACCESS`)
-et `alertes` (lot 4, première tranche — 8 des 15 types du §11, détection recalculée à chaque
-consultation, pas de planificateur — voir § dédiée).
+fiscalité globale, transversal comme `admin`, plus l'écran `/profil` personnel hors `MODULE_ACCESS`),
+`alertes` (lot 4, première tranche — 8 des 15 types du §11, détection recalculée à chaque
+consultation, pas de planificateur — voir § dédiée) et `ordonnances` (dispensation normale
+seulement — §9.1/§9.2 ; stupéfiants de §9.3 explicitement hors scope, voir § dédiée).
 L'écran de vente a été **maquetté avant d'être codé** (`docs/maquettes-vente.md`, piste « scan
 d'abord » retenue) — seule exception à la règle générale de ce repo de concevoir directement en code,
 parce que c'est le cœur du produit (§8) et qu'une disposition tranchée après coup aurait contredit le
-modèle de données. Pas de NgRx store branché, pas des modules suivants (ordonnances/stupéfiants au-delà
-des garde-fous déjà posés) — ces fondations seront posées au fur et à mesure, pas par anticipation.
+modèle de données. Pas de NgRx store branché, pas de stupéfiants au-delà des garde-fous déjà posés —
+ces fondations seront posées au fur et à mesure, pas par anticipation.
 
 **Quand un store devient nécessaire** : reprendre tel quel le découpage de Totalis plutôt que d'en
 inventer un autre — un dossier `src/store/<feature>/` à la racine (cohérent avec le `baseUrl` ci-dessous),
@@ -89,6 +90,9 @@ src/
 │   │   ├── centre, fiscalite
 │   │   └── parametres.routes.ts
 │   ├── alertes/alerte-list/alerte-list.component.ts  # lot 4, 1re tranche — écran unique (voir § dédiée)
+│   ├── ordonnances/                  # dispensation normale seulement (voir § dédiée)
+│   │   ├── ordonnance-list, ordonnance-form, ordonnance-detail
+│   │   └── ordonnances.routes.ts
 │   ├── profil/profil.component.ts  # mot de passe, thème, langue — personnel, hors MODULE_ACCESS
 │   ├── layout/                     # châssis persistant de l'espace authentifié
 │   │   ├── shell/shell.component.ts   # sidebar + <router-outlet>, collapse/mobile
@@ -117,7 +121,8 @@ src/
 │       ├── TypePaiement.ts, SessionCaisse.ts, Vente.ts
 │       ├── Parametre.ts                       # Logo + Parametre/ParametreInput (identité officine, TVA par défaut)
 │       ├── Import.ts                          # RapportImport — reflet du rapport POST /<module>/import
-│       └── Alerte.ts                          # §11, 1re tranche (8 des 15 types) — voir § dédiée
+│       ├── Alerte.ts                          # §11, 1re tranche (8 des 15 types) — voir § dédiée
+│       └── Ordonnance.ts                      # §9.1/§9.2, dispensation normale seulement — voir § dédiée
 ├── services/
 │   ├── core/auth.service.ts, feedback.service.ts, theme.service.ts, profil.service.ts
 │   │   # feedback.service.ts : bandeau de succès, voir § UX transverses ; theme.service.ts : pose/retire
@@ -128,7 +133,8 @@ src/
 │   ├── stock-lots/lot.service.ts, mouvement-stock.service.ts, livraison.service.ts, inventaire.service.ts  # lecture seule (inventaire : + création)
 │   ├── vente-caisse/type-paiement.service.ts, session-caisse.service.ts, vente.service.ts, vente-attente.service.ts
 │   ├── parametres/parametre.service.ts         # get/update + appliquerTauxTVA() (action séparée, voir § dédiée)
-│   └── alertes/alerte.service.ts                 # listPagine (redéclenche la détection), compte/vue/traiter/ignorer
+│   ├── alertes/alerte.service.ts                 # listPagine (redéclenche la détection), compte/vue/traiter/ignorer
+│   └── ordonnances/ordonnance.service.ts          # creer/listPagine/get + delivrer/renouveler
 ├── shared/
 │   ├── module-icon/module-icon.component.ts  # les icônes de module, un seul endroit (dashboard + sidebar)
 │   ├── csv-import/csv-import.component.ts     # bouton import + modèle + rapport, générique (voir § referentiel)
@@ -1590,6 +1596,56 @@ succès avec le nombre réellement mis à jour.
   `GET /alertes/compte?statut=nouvelle` avant/après. **Vérification visuelle en navigateur non faite**
   (Claude-in-Chrome déconnecté) — à confirmer dès que possible, en particulier le rendu des boutons
   bordés dans une colonne Actions à 3-4 actions (alerte-list) et le bandeau de succès interpolé.
+
+## Module `ordonnances` (dispensation normale)
+
+Démarré sur demande explicite ("on va vers les ordonnances"). `docs/metier-officine.md` §9 a deux
+volets très différents en risque : la dispensation normale (§9.1/§9.2 — prescripteur, patient,
+lignes prescrit→délivré, substitution, renouvellement) est buildable directement ; les stupéfiants
+(§9.3 — registre, coffre, balance permanente) sont explicitement marqués "à confirmer avant de
+coder, conséquences pénales". Scope tranché avec l'utilisateur (`AskUserQuestion` avant de coder,
+même démarche que pour `alertes`) : **dispensation normale seulement**, stupéfiants hors scope tant
+que les modalités légales Djibouti ne sont pas confirmées. Voir `molecule-plus-back/CLAUDE.md` §
+module `ordonnances` pour le détail du modèle/contrat HTTP.
+
+- **`ModuleName.ORDONNANCES` existait déjà** dans `module-access.ts` (`ecriture: [TITULAIRE, ADJOINT,
+  PREPARATEUR]`, posé avec la matrice §4 initiale, jamais branché sur un vrai écran jusqu'ici) — même
+  trois rôles que `ROLES_DISPENSATION` (`vente-caisse-roles.ts`), aucune nouvelle règle d'accès à
+  inventer.
+- **`core/types/Ordonnance.ts`** (reflet du modèle backend, `resteADelivrer` et `statut` calculés
+  côté serveur, jamais recalculés côté client) + **`core/structure/ordonnance-labels.ts`**
+  (`STATUT_ORDONNANCE_LABELS`/`BADGE`, même pattern `Record` que les autres fichiers de labels) +
+  **`services/ordonnances/ordonnance.service.ts`** (`creer`/`listPagine`/`get`/`delivrer`/
+  `renouveler`).
+- **Trois écrans** (`app/ordonnances/`, routes `/ordonnances/liste`, `/ordonnances/nouvelle`,
+  `/ordonnances/:id` — pas de route d'édition, une ordonnance déjà créée ne se modifie plus, seule la
+  délivrance la fait évoluer) :
+  - **`ordonnance-list`** : filtres patient (recherche libre)/statut/plage de dates, même convention
+    `filtres-bar`/`search-bar` que tous les autres écrans de liste.
+  - **`ordonnance-form`** : création seulement. Lignes dynamiques (produit prescrit/posologie/durée/
+    quantité prescrite), même pattern `ajouterLigne`/`supprimerLigne` que `commande-form`.
+  - **`ordonnance-detail`** : une carte par ligne avec barre de progression prescrit→délivré
+    (`.progres-delivrance`, même forme que `.progres-reception` de `commande-detail` mais composant-
+    locale comme chaque écran de détail de ce repo), historique des délivrances par cycle, formulaire
+    de délivrance inline (quantité + produit délivré, avec un `<select>` de substitution limité aux
+    produits du même `groupeGenerique` — jamais un texte libre, même principe que le rapprochement
+    Excel de la réception : choisir parmi des références réelles, pas taper n'importe quoi) + motif
+    obligatoire si substitution. Bouton « Renouveler » affiché seulement si `statut === 'soldee'` ET
+    un renouvellement reste disponible — garde-fou d'écran, le serveur revérifie lui-même l'épuisement
+    et la précocité (l'écran n'est que de l'UX, pas la sécurité, même rappel que partout ailleurs dans
+    ce repo).
+- **Pas de lien avec `vente-comptoir` dans cette tranche** — l'ancien mécanisme `motifOrdonnance`
+  (texte libre sur une ligne de vente, voir `vente-caisse-motifs.ts`) reste en place tel quel ;
+  relier une délivrance d'ordonnance à une vraie vente (champ `vente` du modèle backend, déjà prévu
+  mais non branché) est la suite naturelle, pas faite ici — fondations posées au fur et à mesure, pas
+  par anticipation, même principe déjà appliqué à chaque lot précédent.
+- Vérifié en conditions réelles (pas seulement `ng build`) : création d'une ordonnance à 2 lignes,
+  délivrance complète avec substitution tracée sur une ligne, délivrance complète de l'autre (statut
+  → soldée), renouvellement (cycle → 1, reste revenu à la quantité prescrite, historique du cycle 0
+  conservé) — directement contre `POST`/`GET /api/ordonnances*`. **Vérification visuelle en
+  navigateur non faite** (Claude-in-Chrome déconnecté) — à confirmer dès que possible, en particulier
+  la saisie de délivrance inline (apparition conditionnelle du `<select>` de substitution/motif) et le
+  rendu de la barre de progression.
 
 ## Filtres de liste — tous les écrans à tableau
 

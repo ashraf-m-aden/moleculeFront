@@ -822,5 +822,81 @@
       "P1": "This screen gathers what needs your attention: stock ruptures and low-stock thresholds, upcoming expiries, inventory or cash discrepancies, unclosed sessions, late orders.",
       "P2": "Each alert is Resolved or Dismissed (a reason is required) — an explicit action, never automatic."
     }
+  },
+  "ORDONNANCES": {
+    "TITLE": "Prescriptions",
+    "NEW_BUTTON": "New prescription",
+    "SEARCH_PLACEHOLDER": "Search a patient…",
+    "SEARCH_BUTTON": "Search",
+    "FILTER_STATUT_TOUS": "All statuses",
+    "EMPTY": "No prescriptions",
+    "ERREUR_CHARGEMENT": "Could not load prescriptions",
+    "ERREUR_ENREGISTREMENT": "Could not save the prescription",
+    "COL_PATIENT": "Patient",
+    "COL_PRESCRIPTEUR": "Prescriber",
+    "COL_DATE": "Date",
+    "COL_LIGNES": "Lines",
+    "COL_STATUT": "Status",
+    "COL_ACTIONS": "Actions",
+    "VOIR": "View",
+    "AIDE": {
+      "TITRE": "Prescriptions",
+      "P1": "Each prescription records the prescriber, the patient, and the prescribed products — dispensing can be partial and resumed on a later visit.",
+      "P2": "A \"filled\" prescription has been fully dispensed for its current cycle; a renewal opens it again, within the allowed limit."
+    },
+    "FORM": {
+      "TITLE_NEW": "New prescription",
+      "SECTION_PRESCRIPTEUR": "Prescriber",
+      "PRESCRIPTEUR_NOM": "Name",
+      "PRESCRIPTEUR_SPECIALITE": "Specialty",
+      "PRESCRIPTEUR_ETABLISSEMENT": "Institution",
+      "PRESCRIPTEUR_NUMERO_ORDRE": "License no.",
+      "SECTION_PATIENT": "Patient",
+      "PATIENT_NOM": "Name",
+      "PATIENT_AGE": "Age",
+      "PATIENT_POIDS": "Weight (kg)",
+      "SECTION_ORDONNANCE": "Prescription",
+      "DATE_PRESCRIPTION": "Prescription date",
+      "DUREE_TRAITEMENT": "Treatment duration (days)",
+      "RENOUVELLEMENTS_AUTORISES": "Renewals allowed",
+      "LIGNES_TITLE": "Prescribed products",
+      "COL_PRODUIT": "Product",
+      "COL_POSOLOGIE": "Dosage",
+      "COL_DUREE_JOURS": "Duration (d)",
+      "COL_QUANTITE_PRESCRITE": "Qty prescribed",
+      "POSOLOGIE_PLACEHOLDER": "e.g. 1 tablet morning and evening",
+      "ADD_LIGNE": "Add a product",
+      "REMOVE_LIGNE": "Remove",
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "SUCCES_CREATION": "Prescription saved",
+      "AIDE": {
+        "TITRE": "New prescription",
+        "P1": "Prescriber, patient, then each prescribed product with its dosage and prescribed quantity — dispensing happens afterwards, from the prescription's detail screen.",
+        "P2": "Treatment duration and allowed renewals drive the renewal rules (too early, exhausted)."
+      }
+    },
+    "DETAIL": {
+      "EYEBROW": "Prescription detail",
+      "PATIENT": "Patient",
+      "PRESCRIPTEUR": "Prescriber",
+      "RENOUVELLEMENTS": "Renewals",
+      "ACTION_RENOUVELER": "Renew",
+      "ERREUR_RENOUVELLEMENT": "Could not renew this prescription",
+      "SECTION_LIGNES": "Prescribed products",
+      "PROGRES": "{{delivre}} / {{prescrit}} dispensed — {{reste}} remaining",
+      "CYCLE": "Cycle {{n}}",
+      "SUBSTITUTION": "Substitution",
+      "QUANTITE_A_DELIVRER": "Quantity to dispense",
+      "PRODUIT_DELIVRE": "Product dispensed",
+      "SUBSTITUTION_MOTIF": "Reason for substitution",
+      "ACTION_DELIVRER": "Dispense",
+      "ERREUR_DELIVRANCE": "Could not save this dispensing",
+      "AIDE": {
+        "TITRE": "Prescription detail",
+        "P1": "Each line shows what has already been dispensed and what remains — dispensing can happen in several steps, across several visits.",
+        "P2": "Dispensing a product other than the one prescribed (substitution) requires a reason, always recorded."
+      }
+    }
   }
 }

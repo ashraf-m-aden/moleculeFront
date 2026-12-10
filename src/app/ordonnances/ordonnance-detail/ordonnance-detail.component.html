@@ -1,0 +1,163 @@
+<div class="page">
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state-message">…</p>
+  } @else if (ordonnance()) {
+    @let o = ordonnance()!;
+    <div class="page-header">
+      <div class="page-header__title-group">
+        <app-retour-bouton vers="/ordonnances/liste" />
+        <div class="ordonnance-titre">
+          <span class="ordonnance-titre__eyebrow">{{ 'ORDONNANCES.DETAIL.EYEBROW' | translate }}</span>
+          <h1>
+            {{ o.patientNom }}
+            <app-aide-bouton
+              [titre]="'ORDONNANCES.DETAIL.AIDE.TITRE' | translate"
+              [paragraphes]="['ORDONNANCES.DETAIL.AIDE.P1' | translate, 'ORDONNANCES.DETAIL.AIDE.P2' | translate]"
+            />
+          </h1>
+          <p class="ordonnance-titre__sous">
+            {{ o.prescripteurNom }}
+            @if (o.prescripteurSpecialite) {
+              <span class="sep">·</span> {{ o.prescripteurSpecialite }}
+            }
+            <span class="sep">·</span> {{ o.datePrescription | date: 'dd/MM/yyyy' }}
+          </p>
+        </div>
+      </div>
+      <div class="page-header__actions">
+        <span class="badge" [ngClass]="statutBadge[o.statut]">{{ statutLabels[o.statut] }}</span>
+      </div>
+    </div>
+
+    <div class="carte ordonnance-infos">
+      @if (o.patientAge != null || o.patientPoidsKg != null) {
+        <div class="ordonnance-info">
+          <span class="ordonnance-info__label">{{ 'ORDONNANCES.DETAIL.PATIENT' | translate }}</span>
+          <span class="ordonnance-info__valeur">
+            @if (o.patientAge != null) {
+              {{ 'ORDONNANCES.FORM.PATIENT_AGE' | translate }} : {{ o.patientAge }}
+            }
+            @if (o.patientPoidsKg != null) {
+              <span class="sep">·</span> {{ 'ORDONNANCES.FORM.PATIENT_POIDS' | translate }} : {{ o.patientPoidsKg }} kg
+            }
+          </span>
+        </div>
+      }
+      @if (o.prescripteurEtablissement || o.prescripteurNumeroOrdre) {
+        <div class="ordonnance-info">
+          <span class="ordonnance-info__label">{{ 'ORDONNANCES.DETAIL.PRESCRIPTEUR' | translate }}</span>
+          <span class="ordonnance-info__valeur">
+            {{ o.prescripteurEtablissement }}
+            @if (o.prescripteurNumeroOrdre) {
+              <span class="sep">·</span> {{ 'ORDONNANCES.FORM.PRESCRIPTEUR_NUMERO_ORDRE' | translate }} {{ o.prescripteurNumeroOrdre }}
+            }
+          </span>
+        </div>
+      }
+      <div class="ordonnance-info">
+        <span class="ordonnance-info__label">{{ 'ORDONNANCES.DETAIL.RENOUVELLEMENTS' | translate }}</span>
+        <span class="ordonnance-info__valeur">{{ o.renouvellementsEffectues }} / {{ o.renouvellementsAutorises }}</span>
+      </div>
+      @if (o.dureeTraitementJours) {
+        <div class="ordonnance-info">
+          <span class="ordonnance-info__label">{{ 'ORDONNANCES.FORM.DUREE_TRAITEMENT' | translate }}</span>
+          <span class="ordonnance-info__valeur">{{ o.dureeTraitementJours }} j</span>
+        </div>
+      }
+    </div>
+
+    @if (erreurRenouvellement()) {
+      <p class="state-message state-message--error">{{ erreurRenouvellement() | translate }}</p>
+    }
+
+    @if (peutRenouveler(o)) {
+      <div class="form-actions ordonnance-renouveler">
+        <button type="button" class="btn-secondary" [disabled]="working()" (click)="renouveler()">
+          <app-action-icon nom="check" />{{ 'ORDONNANCES.DETAIL.ACTION_RENOUVELER' | translate }}
+        </button>
+      </div>
+    }
+
+    <div class="carte">
+      <div class="section-titre">
+        <h2>{{ 'ORDONNANCES.DETAIL.SECTION_LIGNES' | translate }}</h2>
+      </div>
+
+      <div class="lignes-liste">
+        @for (ligne of o.lignes; track ligne._id) {
+          <div class="ligne-produit">
+            <div class="ligne-produit__entete">
+              <span class="ligne-produit__nom">{{ nomProduit(ligne.produitPrescrit) }}</span>
+            </div>
+            <div class="ligne-produit__posologie">{{ ligne.posologie }}</div>
+
+            <div class="progres-delivrance">
+              <div class="progres-delivrance__barre">
+                <div
+                  class="progres-delivrance__remplissage"
+                  [style.width.%]="((ligne.quantitePrescrite - ligne.resteADelivrer) / ligne.quantitePrescrite) * 100"
+                ></div>
+              </div>
+              <span class="progres-delivrance__texte">
+                {{ 'ORDONNANCES.DETAIL.PROGRES' | translate: { delivre: ligne.quantitePrescrite - ligne.resteADelivrer, prescrit: ligne.quantitePrescrite, reste: ligne.resteADelivrer } }}
+              </span>
+            </div>
+
+            @if (ligne.delivrances.length > 0) {
+              <ul class="ordonnance-delivrances">
+                @for (delivrance of ligne.delivrances; track delivrance._id) {
+                  <li>
+                    <span class="badge badge--muted">{{ 'ORDONNANCES.DETAIL.CYCLE' | translate: { n: delivrance.cycle } }}</span>
+                    {{ delivrance.quantite }} × {{ nomProduit(delivrance.produitDelivre) }}
+                    @if (estSubstitution(delivrance, ligne)) {
+                      <span class="badge badge--warning">{{ 'ORDONNANCES.DETAIL.SUBSTITUTION' | translate }}</span>
+                    }
+                    <span class="ordonnance-delivrances__meta">
+                      {{ delivrance.date | date: 'dd/MM/yyyy' }} · {{ nomUtilisateur(delivrance.utilisateur) }}
+                    </span>
+                    @if (delivrance.substitutionMotif) {
+                      <div class="ordonnance-delivrances__motif">{{ delivrance.substitutionMotif }}</div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (ligne.resteADelivrer > 0) {
+              <div class="ordonnance-saisie">
+                <label>
+                  {{ 'ORDONNANCES.DETAIL.QUANTITE_A_DELIVRER' | translate }}
+                  <input type="number" min="1" [max]="ligne.resteADelivrer" [(ngModel)]="saisies[ligne._id].quantite" />
+                </label>
+                @if (candidatsSubstitution(ligne).length > 0) {
+                  <label>
+                    {{ 'ORDONNANCES.DETAIL.PRODUIT_DELIVRE' | translate }}
+                    <select [(ngModel)]="saisies[ligne._id].produitDelivre">
+                      <option [value]="idProduit(ligne.produitPrescrit)">{{ nomProduit(ligne.produitPrescrit) }}</option>
+                      @for (candidat of candidatsSubstitution(ligne); track candidat._id) {
+                        <option [value]="candidat._id">{{ candidat.nom }} ({{ candidat.codeInterne }})</option>
+                      }
+                    </select>
+                  </label>
+                  @if (saisies[ligne._id].produitDelivre !== idProduit(ligne.produitPrescrit)) {
+                    <label>
+                      {{ 'ORDONNANCES.DETAIL.SUBSTITUTION_MOTIF' | translate }}
+                      <input type="text" [(ngModel)]="saisies[ligne._id].substitutionMotif" />
+                    </label>
+                  }
+                }
+                <button type="button" class="btn-primary" [disabled]="working() || !saisies[ligne._id].quantite" (click)="delivrer(ligne)">
+                  <app-action-icon nom="check" />{{ 'ORDONNANCES.DETAIL.ACTION_DELIVRER' | translate }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
