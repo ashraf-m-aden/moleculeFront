@@ -16,6 +16,7 @@
           (fichierChoisi)="surFichierCsv($event)"
         />
         <a class="btn-primary" routerLink="/referentiel/fournisseurs/nouveau">
+          <app-action-icon nom="plus" />
           {{ 'REFERENTIEL.FOURNISSEURS.NEW_BUTTON' | translate }}
         </a>
       </div>
@@ -30,8 +31,22 @@
       [(ngModel)]="recherche"
       [placeholder]="'REFERENTIEL.FOURNISSEURS.SEARCH_PLACEHOLDER' | translate"
     />
-    <button class="btn-secondary" type="submit">{{ 'REFERENTIEL.FOURNISSEURS.SEARCH_BUTTON' | translate }}</button>
+    <button class="btn-secondary" type="submit"><app-action-icon nom="search" />{{ 'REFERENTIEL.FOURNISSEURS.SEARCH_BUTTON' | translate }}</button>
   </form>
+
+  <div class="filtres-bar">
+    <select name="filtreType" [(ngModel)]="filtreType" (change)="rechercher()">
+      <option value="">{{ 'REFERENTIEL.FOURNISSEURS.FILTER_TYPE_TOUS' | translate }}</option>
+      @for (option of typeOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+    <select name="filtreEnabled" [(ngModel)]="filtreEnabled" (change)="rechercher()">
+      <option value="">{{ 'REFERENTIEL.FOURNISSEURS.FILTER_STATUT_TOUS' | translate }}</option>
+      <option value="true">{{ 'REFERENTIEL.FOURNISSEURS.ACTIVE' | translate }}</option>
+      <option value="false">{{ 'REFERENTIEL.FOURNISSEURS.INACTIVE' | translate }}</option>
+    </select>
+  </div>
 
   @if (error()) {
     <p class="state-message state-message--error">{{ error() | translate }}</p>
@@ -79,10 +94,10 @@
               @if (peutEcrire()) {
                 <td class="data-table__actions">
                   <a [routerLink]="['/referentiel/fournisseurs', fournisseur._id]">
-                    {{ 'REFERENTIEL.FOURNISSEURS.EDIT' | translate }}
+                    <app-action-icon nom="edit" />{{ 'REFERENTIEL.FOURNISSEURS.EDIT' | translate }}
                   </a>
                   <button type="button" (click)="basculerActivation(fournisseur)">
-                    {{ (fournisseur.enabled ? 'REFERENTIEL.FOURNISSEURS.DISABLE' : 'REFERENTIEL.FOURNISSEURS.ENABLE') | translate }}
+                    <app-action-icon nom="power" />{{ (fournisseur.enabled ? 'REFERENTIEL.FOURNISSEURS.DISABLE' : 'REFERENTIEL.FOURNISSEURS.ENABLE') | translate }}
                   </button>
                 </td>
               }

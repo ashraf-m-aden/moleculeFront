@@ -5,13 +5,10 @@
   [class.sidebar--mobile-open]="isSmallScreen && mobileOpen"
 >
   <a class="sidebar__logo" routerLink="/dashboard" (click)="onNavigate()" [title]="'DASHBOARD.HOME_LINK' | translate">
-    <span class="sidebar__mark">M+</span>
-    <div class="sidebar__logo-text">
-      <span class="sidebar__logo-title">Molecule+</span>
-      @if (user()?.siteId; as site) {
-        <span class="sidebar__logo-subtitle">{{ site }}</span>
-      }
-    </div>
+    <app-logo variant="monochrome" [avecNom]="!iconOnly" [taille]="36" />
+    @if (!iconOnly && user()?.siteId; as site) {
+      <span class="sidebar__logo-subtitle">{{ site }}</span>
+    }
   </a>
 
   <nav class="sidebar__nav">

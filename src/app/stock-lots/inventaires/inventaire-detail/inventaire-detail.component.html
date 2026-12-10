@@ -10,62 +10,82 @@
     <div class="page-header">
       <div class="page-header__title-group">
         <app-retour-bouton vers="/stock-lots/inventaires" />
-        <h1>
-          {{ 'STOCK_LOTS.INVENTAIRES.DETAIL.TITLE' | translate }} — {{ inv.dateComptage | date: 'dd/MM/yyyy HH:mm' }}
-          <app-aide-bouton
-            [titre]="'STOCK_LOTS.INVENTAIRES.DETAIL.AIDE.TITRE' | translate"
-            [paragraphes]="['STOCK_LOTS.INVENTAIRES.DETAIL.AIDE.P1' | translate, 'STOCK_LOTS.INVENTAIRES.DETAIL.AIDE.P2' | translate]"
-          />
-        </h1>
+        <div class="inventaire-titre">
+          <span class="inventaire-titre__eyebrow">{{ 'STOCK_LOTS.INVENTAIRES.DETAIL.EYEBROW' | translate }}</span>
+          <h1>
+            {{ 'STOCK_LOTS.INVENTAIRES.DETAIL.TITLE' | translate }}
+            <app-aide-bouton
+              [titre]="'STOCK_LOTS.INVENTAIRES.DETAIL.AIDE.TITRE' | translate"
+              [paragraphes]="['STOCK_LOTS.INVENTAIRES.DETAIL.AIDE.P1' | translate, 'STOCK_LOTS.INVENTAIRES.DETAIL.AIDE.P2' | translate]"
+            />
+          </h1>
+          <p class="inventaire-titre__sous">
+            <time>{{ inv.dateComptage | date: 'dd/MM/yyyy HH:mm' }}</time>
+            <span class="sep">·</span>
+            {{ nomUtilisateur(inv) }}
+          </p>
+        </div>
       </div>
     </div>
 
-    <p class="state-message">{{ 'STOCK_LOTS.LIVRAISONS.COL_UTILISATEUR' | translate }} : {{ nomUtilisateur(inv) }}</p>
+    @let ecarts = nombreEcarts(inv);
+    <div class="ecart-resume" [class.ecart-resume--ok]="ecarts === 0" [class.ecart-resume--probleme]="ecarts > 0">
+      <span class="ecart-resume__icone">
+        @if (ecarts === 0) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9L2.5 17a1.5 1.5 0 001.3 2.2h16.4a1.5 1.5 0 001.3-2.2L13.7 3.9a1.5 1.5 0 00-2.6 0z" /></svg>
+        }
+      </span>
+      <span class="ecart-resume__texte">
+        {{ (ecarts === 0 ? 'STOCK_LOTS.INVENTAIRES.DETAIL.RESUME_SANS_ECART' : 'STOCK_LOTS.INVENTAIRES.DETAIL.RESUME_AVEC_ECARTS') | translate: { n: ecarts, total: inv.lignes.length } }}
+      </span>
+    </div>
 
-    <div class="form-card form-card--wide">
-      <fieldset class="form-section">
-        <legend>{{ 'STOCK_LOTS.INVENTAIRES.DETAIL.SECTION_LIGNES' | translate }}</legend>
-        <div class="data-table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>{{ 'STOCK_LOTS.LOTS.COL_PRODUIT' | translate }}</th>
-                <th>{{ 'STOCK_LOTS.LOTS.COL_NUMERO_LOT' | translate }}</th>
-                <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_QUANTITE_COMPTEE' | translate }}</th>
-                <th>{{ 'STOCK_LOTS.INVENTAIRES.DETAIL.COL_QUANTITE_SYSTEME' | translate }}</th>
-                <th>{{ 'STOCK_LOTS.INVENTAIRES.DETAIL.COL_ECART' | translate }}</th>
-                <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_ACTIONS' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (ligne of inv.lignes; track $index) {
-                <tr>
-                  <td>{{ nomProduit(ligne) }}</td>
-                  <td>{{ ligne.texteLot }}</td>
-                  <td>{{ ligne.quantiteComptee }}</td>
-                  <td>{{ ligne.quantiteSysteme }}</td>
-                  <td>
-                    <span class="badge" [ngClass]="classeBadgeEcart(ligne)">
-                      @if (!ligne.lot) {
-                        {{ 'STOCK_LOTS.INVENTAIRES.DETAIL.LOT_INCONNU' | translate }}
-                      } @else {
-                        {{ ligne.ecart > 0 ? '+' : '' }}{{ ligne.ecart }}
-                      }
-                    </span>
-                  </td>
-                  <td class="data-table__actions">
-                    @if (lienLot(ligne); as lien) {
-                      <a [routerLink]="lien">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
-                    } @else {
-                      —
-                    }
-                  </td>
-                </tr>
+    <div class="carte">
+      <div class="section-titre">
+        <h2>{{ 'STOCK_LOTS.INVENTAIRES.DETAIL.SECTION_LIGNES' | translate }}</h2>
+      </div>
+
+      <div class="lignes-liste">
+        @for (ligne of inv.lignes; track $index) {
+          <div class="ligne-comptage" [class.ligne-comptage--non-rapprochee]="estNonRapprochee(ligne)">
+            <div class="ligne-comptage__principal">
+              <div class="ligne-comptage__nom">{{ nomProduit(ligne) }}</div>
+              <div class="ligne-comptage__meta">{{ ligne.texteLot }}</div>
+              @if (estNonRapprochee(ligne)) {
+                <div class="alerte-non-rapprochee">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9L2.5 17a1.5 1.5 0 001.3 2.2h16.4a1.5 1.5 0 001.3-2.2L13.7 3.9a1.5 1.5 0 00-2.6 0z" /></svg>
+                  {{ 'STOCK_LOTS.INVENTAIRES.DETAIL.ALERTE_NON_RAPPROCHEE' | translate }}
+                </div>
               }
-            </tbody>
-          </table>
-        </div>
-      </fieldset>
+            </div>
+            <div class="ligne-comptage__comparaison">
+              <div class="ligne-comptage__nombre">
+                <div class="ligne-comptage__nombre-label">{{ 'STOCK_LOTS.INVENTAIRES.COL_QUANTITE_COMPTEE' | translate }}</div>
+                <div class="ligne-comptage__nombre-valeur">{{ ligne.quantiteComptee }}</div>
+              </div>
+              <span class="ligne-comptage__fleche">→</span>
+              <div class="ligne-comptage__nombre">
+                <div class="ligne-comptage__nombre-label">{{ 'STOCK_LOTS.INVENTAIRES.DETAIL.COL_QUANTITE_SYSTEME' | translate }}</div>
+                <div class="ligne-comptage__nombre-valeur">{{ ligne.quantiteSysteme }}</div>
+              </div>
+            </div>
+            <span class="badge ligne-comptage__ecart-badge" [ngClass]="classeBadgeEcart(ligne)">
+              @if (estNonRapprochee(ligne)) {
+                {{ 'STOCK_LOTS.INVENTAIRES.DETAIL.LOT_INCONNU' | translate }}
+              } @else {
+                {{ ligne.ecart > 0 ? '+' : '' }}{{ ligne.ecart }}
+              }
+            </span>
+            @if (lienLot(ligne); as lien) {
+              <a class="ligne-comptage__lien" [routerLink]="lien">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }} →</a>
+            } @else {
+              <span class="ligne-comptage__lien-vide"></span>
+            }
+          </div>
+        }
+      </div>
     </div>
   }
 </div>

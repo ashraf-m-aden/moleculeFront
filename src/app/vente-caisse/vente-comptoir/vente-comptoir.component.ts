@@ -20,6 +20,7 @@ import { hasAnyRole } from 'core/structure/role';
 import { ROLES_DISPENSATION } from 'core/structure/vente-caisse-roles';
 import { MOTIFS_LEVEE_ORDONNANCE } from 'core/structure/vente-caisse-motifs';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 interface LignePaiementCaisse {
   typePaiement: string;
@@ -41,7 +42,7 @@ interface LignePaiementCaisse {
 @Component({
   selector: 'app-vente-comptoir',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, ActionIconComponent],
   templateUrl: './vente-comptoir.component.html',
   styleUrl: './vente-comptoir.component.scss',
 })
@@ -229,31 +230,53 @@ export class VenteComptoirComponent {
     return type?.code === CODE_ESPECES;
   }
 
-  /** Rendu à donner au client pour une ligne espèces — null tant que montantRecu n'a pas de sens ou est insuffisant. */
-  rendu(ligne: LignePaiementCaisse): number | null {
-    if (!this.estEspeces(ligne.typePaiement) || ligne.montantRecu == null || ligne.montant == null) return null;
-    const diff = ligne.montantRecu - ligne.montant;
-    return diff >= 0 ? diff : null;
+  /**
+   * Montant réellement crédité sur le total pour une ligne. Pour un moyen non-espèces, c'est le
+   * montant saisi tel quel (aucune notion de "reçu" n'a de sens pour une carte). Pour les espèces,
+   * aucun champ "montant" n'est saisi par l'opérateur — seul "montant reçu" l'est — donc ce montant
+   * est calculé : le reçu plafonné à ce qu'il reste à couvrir une fois les lignes précédentes du
+   * tableau décomptées (ordre d'ajout = ordre d'encaissement réel), l'éventuel surplus devenant de
+   * la monnaie à rendre plutôt qu'un montant à saisir séparément.
+   */
+  montantApplique(index: number): number {
+    const ligne = this.paiements[index];
+    if (!this.estEspeces(ligne.typePaiement)) return ligne.montant ?? 0;
+    const dejaCouvert = this.paiements.slice(0, index).reduce((s, _p, i) => s + this.montantApplique(i), 0);
+    const resteAvant = Math.max(this.total() - dejaCouvert, 0);
+    return Math.min(ligne.montantRecu ?? 0, resteAvant);
+  }
+
+  /** Monnaie à rendre pour une ligne espèces précise — jamais négatif, le montant appliqué est déjà plafonné au reçu. */
+  renduLigne(index: number): number {
+    const ligne = this.paiements[index];
+    if (!this.estEspeces(ligne.typePaiement) || ligne.montantRecu == null) return 0;
+    return Math.max(ligne.montantRecu - this.montantApplique(index), 0);
   }
 
   totalPaiements(): number {
-    return Math.round(this.paiements.reduce((somme, p) => somme + (p.montant ?? 0), 0));
+    return Math.round(this.paiements.reduce((somme, _p, index) => somme + this.montantApplique(index), 0));
   }
 
   resteAPayer(): number {
     return this.total() - this.totalPaiements();
   }
 
+  /** Monnaie à rendre, tous moyens espèces confondus — affichée en bas une fois le dû couvert. */
+  renduTotal(): number {
+    return this.paiements.reduce((somme, _p, index) => somme + this.renduLigne(index), 0);
+  }
+
   /**
    * Remplit automatiquement le montant restant à payer dans la dernière ligne ajoutée — simple
    * confort de saisie, pas une validation. Ne s'applique qu'à la dernière ligne elle-même (`index`
    * vérifié) : sinon, focuser n'importe quelle ligne pour la corriger réécrirait silencieusement le
-   * montant d'une AUTRE ligne (la dernière) que le caissier n'a pas touchée.
+   * montant d'une AUTRE ligne (la dernière) que le caissier n'a pas touchée. Sans objet pour les
+   * espèces, qui n'ont pas de champ "montant" éditable (voir `montantApplique`).
    */
   completerDernierMontant(index: number): void {
     if (this.paiements.length === 0 || index !== this.paiements.length - 1) return;
     const derniere = this.paiements[this.paiements.length - 1];
-    const resteAvant = this.paiements.slice(0, -1).reduce((s, p) => s + (p.montant ?? 0), 0);
+    const resteAvant = this.paiements.slice(0, -1).reduce((s, _p, i) => s + this.montantApplique(i), 0);
     derniere.montant = Math.max(this.total() - resteAvant, 0);
   }
 
@@ -264,12 +287,16 @@ export class VenteComptoirComponent {
     );
   }
 
+  /**
+   * Ouvre le panneau d'encaissement avec une première ligne vide — jamais de moyen de paiement
+   * présélectionné (espèces ou autre) : l'opérateur choisit toujours lui-même, même pour un
+   * paiement simple à un seul moyen.
+   */
   ouvrirPaiement(): void {
     if (this.confirmationAbandonOuverte || this.ligneOrdonnanceCiblee() != null || this.panneauAttente()) return;
     if (!this.lignesValides() || this.saving()) return;
     if (this.paiements.length === 0) {
-      const especes = this.typesPaiement().find((t) => t.code === CODE_ESPECES);
-      this.paiements.push({ typePaiement: especes?._id ?? '', montant: this.total(), montantRecu: null });
+      this.paiements.push({ typePaiement: '', montant: null, montantRecu: null });
     }
     this.panneauPaiement.set(true);
   }
@@ -278,7 +305,7 @@ export class VenteComptoirComponent {
     return (
       this.lignesValides() &&
       this.paiements.length > 0 &&
-      this.paiements.every((p) => p.typePaiement && p.montant != null && p.montant >= 0) &&
+      this.paiements.every((p) => p.typePaiement && (this.estEspeces(p.typePaiement) ? p.montantRecu != null && p.montantRecu >= 0 : p.montant != null && p.montant >= 0)) &&
       this.totalPaiements() === this.total() &&
       !this.saving()
     );
@@ -291,9 +318,9 @@ export class VenteComptoirComponent {
         quantite: l.quantite,
         ...(l.produit.ordonnanceObligatoire ? { motifOrdonnance: l.motifOrdonnance } : {}),
       })),
-      paiements: this.paiements.map((p) => ({
+      paiements: this.paiements.map((p, index) => ({
         typePaiement: p.typePaiement,
-        montant: Number(p.montant),
+        montant: Number(this.montantApplique(index)),
         ...(p.montantRecu != null ? { montantRecu: Number(p.montantRecu) } : {}),
       })),
     };

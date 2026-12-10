@@ -41,7 +41,7 @@
 
       <div class="form-actions">
         <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
-          {{ 'VENTE_CAISSE.ACCUEIL.SUBMIT' | translate }}
+          <app-action-icon nom="lock" />{{ 'VENTE_CAISSE.ACCUEIL.SUBMIT' | translate }}
         </button>
       </div>
     </form>

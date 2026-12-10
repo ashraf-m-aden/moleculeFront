@@ -1,11 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ReassortService } from 'services/approvisionnement/reassort.service';
 import { LigneReassort } from 'core/types/Reassort';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 const LIMITE_PAR_PAGE_DEFAUT = 50;
 
@@ -16,7 +18,7 @@ const LIMITE_PAR_PAGE_DEFAUT = 50;
 @Component({
   selector: 'app-reassort-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './reassort-list.component.html',
 })
 export class ReassortListComponent {
@@ -28,6 +30,7 @@ export class ReassortListComponent {
   readonly page = signal(1);
   readonly totalPages = signal(1);
   readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
+  filtreCriticite = '';
 
   constructor() {
     this.charger();
@@ -44,6 +47,11 @@ export class ReassortListComponent {
     this.charger();
   }
 
+  rechercher(): void {
+    this.page.set(1);
+    this.charger();
+  }
+
   nomFournisseur(ligne: LigneReassort): string {
     return ligne.fournisseurPrefere?.raisonSociale ?? '—';
   }
@@ -52,7 +60,7 @@ export class ReassortListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.reassortService.listPagine({ page: this.page(), limite: this.limite() }).subscribe({
+    this.reassortService.listPagine({ criticite: this.filtreCriticite || undefined, page: this.page(), limite: this.limite() }).subscribe({
       next: ({ items, total }) => {
         this.lignes.set(items);
         this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));

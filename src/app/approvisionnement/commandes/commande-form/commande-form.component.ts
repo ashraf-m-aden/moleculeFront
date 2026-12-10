@@ -12,6 +12,7 @@ import { Produit } from 'core/types/Produit';
 import { Fournisseur } from 'core/types/Fournisseur';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 function modeleVide(): CommandeFournisseurInput {
   return {
@@ -25,7 +26,7 @@ function modeleVide(): CommandeFournisseurInput {
 @Component({
   selector: 'app-commande-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
   templateUrl: './commande-form.component.html',
 })
 export class CommandeFormComponent {

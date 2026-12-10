@@ -7,6 +7,7 @@ import { ProfilService } from 'services/core/profil.service';
 import { FeedbackService } from 'services/core/feedback.service';
 import { THEME_OPTIONS, Theme } from 'services/core/theme.service';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 // Libre-service : mot de passe, thème, langue. Nom et identifiant restent en
 // lecture seule (§CLAUDE.md "Mon profil & Paramètres") — seul un Titulaire/
@@ -15,7 +16,7 @@ import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 @Component({
   selector: 'app-profil',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, ActionIconComponent],
   templateUrl: './profil.component.html',
   styleUrl: './profil.component.scss',
 })

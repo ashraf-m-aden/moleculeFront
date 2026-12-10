@@ -1,0 +1,365 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+// ======================================================================
+// Vue normale (écran) — même langage visuel que les autres écrans de détail
+// (commande-detail, lot-detail) : bandeau d'identité, cartes de section.
+// Jamais imprimée (voir @media print plus bas) — le reçu imprimable est
+// une vue entièrement séparée, voir § Ticket.
+// ======================================================================
+
+.vente-titre {
+  display: flex;
+  flex-direction: column;
+}
+.vente-titre__eyebrow {
+  display: block;
+  font-size: $font-xs;
+  font-weight: $font-semibold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $color-secondary;
+}
+.vente-titre__sous {
+  margin: 0.3rem 0 0;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  font-family: $font-mono;
+}
+
+.bandeau-annulee {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  background: rgba(var(--color-danger-rgb), 0.08);
+  border: 1px solid rgba(var(--color-danger-rgb), 0.25);
+  border-radius: $radius-xl;
+  padding: $spacing-4 $spacing-5;
+  margin-bottom: $spacing-6;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $color-danger-dark;
+    flex: none;
+  }
+}
+.bandeau-annulee__texte {
+  font-size: $font-base;
+  color: $color-danger-dark;
+  font-weight: $font-semibold;
+}
+.bandeau-annulee__sous {
+  font-size: $font-sm;
+  color: $color-text-muted;
+  margin-top: 0.1rem;
+}
+
+.carte {
+  @include card-base;
+  padding: $spacing-6;
+  max-width: 820px;
+  margin-bottom: $spacing-5;
+}
+
+.section-titre {
+  margin-bottom: $spacing-4;
+
+  h2 {
+    font-family: $font-display;
+    font-weight: $font-medium;
+    font-size: $font-lg;
+    margin: 0;
+  }
+}
+
+.lignes-liste {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+.ligne-produit {
+  border: 1px solid $color-border-medium;
+  border-radius: $radius-lg;
+  padding: $spacing-4 $spacing-5;
+}
+.ligne-produit__entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $spacing-3;
+}
+.ligne-produit__nom {
+  font-weight: $font-semibold;
+  font-size: $font-md;
+  color: $color-text-primary;
+}
+.ligne-produit__prix {
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+  font-weight: $font-semibold;
+  color: $color-text-secondary;
+  white-space: nowrap;
+}
+.ligne-produit__qte {
+  font-size: $font-sm;
+  color: $color-text-muted;
+  font-family: $font-mono;
+  margin-top: 0.15rem;
+}
+.ligne-produit__motif {
+  font-size: $font-xs;
+  color: $color-warning-dark;
+  margin-top: $spacing-2;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+}
+.ligne-produit__lots {
+  margin-top: $spacing-2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+}
+.ligne-produit__lot {
+  font-size: $font-xs;
+  color: $color-text-muted;
+  padding: 2px $spacing-2;
+  border: 1px solid $color-border-medium;
+  border-radius: $radius-full;
+
+  a {
+    color: $color-primary;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.paiement-liste {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+.paiement-ligne {
+  display: flex;
+  justify-content: space-between;
+  font-size: $font-sm;
+}
+.paiement-ligne__nom {
+  color: $color-text-secondary;
+}
+.paiement-ligne__montant {
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+  font-weight: $font-medium;
+}
+.paiement-ligne__rendu {
+  font-size: $font-xs;
+  color: $color-text-muted;
+  margin-top: -2px;
+}
+
+.form-actions button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.total-ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: $spacing-4;
+  padding-top: $spacing-4;
+  border-top: 1px solid $color-border-medium;
+  font-weight: $font-semibold;
+
+  strong {
+    font-family: $font-mono;
+    font-size: $font-lg;
+    color: $color-primary-dark;
+  }
+}
+
+// ======================================================================
+// Ticket — reçu imprimable uniquement, jamais affiché à l'écran (voir
+// .ticket { display:none } plus bas). Dense, tout en mono, une vraie bande
+// de papier plutôt qu'une carte boutique : pas de lot, pas de statut, pas
+// de motif (réservés à la vue normale ci-dessus) — en-tête d'enseigne (logo
+// + nom) et pied (téléphone/adresse) à la place.
+// ======================================================================
+
+.ticket {
+  display: none;
+  max-width: 380px;
+  margin: 0 auto;
+  background: $color-bg-secondary;
+  border: 1px solid $color-border-medium;
+  border-radius: $radius-md;
+  font-family: $font-mono;
+}
+
+.ticket__entete {
+  padding: $spacing-5 $spacing-5 $spacing-4;
+  text-align: center;
+  border-bottom: 3px dashed $color-border-dark;
+}
+.ticket__logo {
+  display: block;
+  max-height: 48px;
+  max-width: 180px;
+  margin: 0 auto $spacing-2;
+}
+.ticket__enseigne {
+  font-weight: $font-bold;
+  font-size: $font-md;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $color-text-primary;
+}
+.ticket__separateur {
+  border-top: 1px dashed $color-border-medium;
+  margin: $spacing-3 0;
+}
+.ticket__numero {
+  font-weight: $font-bold;
+  font-size: $font-lg;
+  letter-spacing: 0.03em;
+  color: $color-text-primary;
+}
+.ticket__meta {
+  font-size: $font-xs;
+  color: $color-text-muted;
+  margin-top: 0.3rem;
+}
+
+.ticket__corps {
+  padding: $spacing-4 $spacing-5;
+}
+.ticket-ligne {
+  padding: $spacing-2 0;
+  border-bottom: 1px solid $color-border-light;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+.ticket-ligne__principale {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-2;
+  font-size: $font-sm;
+}
+.ticket-ligne__nom {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: $color-text-primary;
+}
+.ticket-ligne__leader {
+  flex: 1 1 12px;
+  min-width: 12px;
+  border-bottom: 1px dotted $color-border-dark;
+  margin-bottom: 0.25em;
+}
+.ticket-ligne__total {
+  flex-shrink: 0;
+  font-weight: $font-semibold;
+  font-variant-numeric: tabular-nums;
+  color: $color-text-primary;
+  white-space: nowrap;
+}
+.ticket-ligne__qte {
+  font-size: $font-xs;
+  color: $color-text-muted;
+  margin-top: 0.15rem;
+}
+
+.ticket__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: $spacing-4 $spacing-5;
+  background: $color-primary-lighter;
+  border-top: 3px dashed $color-border-dark;
+  border-bottom: 3px dashed $color-border-dark;
+}
+.ticket__total-label {
+  font-weight: $font-bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $color-primary-dark;
+  font-size: $font-sm;
+}
+.ticket__total-valeur {
+  font-weight: $font-bold;
+  font-size: $font-xl;
+  color: $color-primary-dark;
+}
+
+.ticket__paiements {
+  padding: $spacing-4 $spacing-5;
+}
+.ticket__paiements-titre {
+  font-size: 0.6875rem;
+  font-weight: $font-semibold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: $color-text-muted;
+  margin-bottom: $spacing-2;
+}
+.ticket-paiement {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-2;
+  font-size: $font-sm;
+  padding: $spacing-1 0;
+}
+.ticket-paiement__nom {
+  color: $color-text-secondary;
+}
+.ticket-paiement__leader {
+  flex: 1 1 12px;
+  min-width: 12px;
+  border-bottom: 1px dotted $color-border-dark;
+  margin-bottom: 0.25em;
+}
+.ticket-paiement__montant {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: $color-text-primary;
+  font-weight: $font-medium;
+}
+.ticket-paiement__rendu {
+  font-size: $font-xs;
+  color: $color-text-muted;
+  text-align: right;
+  margin-top: -0.15rem;
+}
+
+.ticket__pied {
+  padding: $spacing-4 $spacing-5 $spacing-5;
+  text-align: center;
+  border-top: 1px dashed $color-border-medium;
+}
+.ticket__coord {
+  font-size: $font-xs;
+  color: $color-text-muted;
+  margin-top: 0.15rem;
+}
+
+@media print {
+  .vente-ecran {
+    display: none;
+  }
+  .ticket {
+    display: block;
+  }
+}

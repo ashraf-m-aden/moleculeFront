@@ -86,7 +86,7 @@
         <p class="state-message">{{ 'STOCK_LOTS.INVENTAIRES.FORM.IMPORT.AIDE_RESTANTES' | translate }}</p>
         <div class="form-actions">
           <button class="btn-primary" type="button" (click)="validerImport()">
-            {{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.VALIDER' | translate }}
+            <app-action-icon nom="check" />{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.VALIDER' | translate }}
           </button>
         </div>
       </fieldset>
@@ -125,7 +125,7 @@
                 </td>
                 <td class="data-table__col-actions data-table__actions">
                   <button type="button" (click)="supprimerLigne(index)" [disabled]="lignes.length <= 1">
-                    {{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
+                    <app-action-icon nom="x" />{{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
                   </button>
                 </td>
               </tr>
@@ -134,14 +134,14 @@
         </table>
       </div>
       <button class="btn-secondary" type="button" (click)="ajouterLigne()">
-        {{ 'STOCK_LOTS.INVENTAIRES.FORM.ADD_LIGNE' | translate }}
+        <app-action-icon nom="plus" />{{ 'STOCK_LOTS.INVENTAIRES.FORM.ADD_LIGNE' | translate }}
       </button>
     </fieldset>
 
     <div class="form-actions">
-      <a class="btn-secondary" routerLink="/stock-lots/inventaires">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.CANCEL' | translate }}</a>
+      <a class="btn-secondary" routerLink="/stock-lots/inventaires"><app-action-icon nom="x" />{{ 'APPROVISIONNEMENT.COMMANDES.FORM.CANCEL' | translate }}</a>
       <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
-        {{ 'STOCK_LOTS.INVENTAIRES.FORM.SUBMIT' | translate }}
+        <app-action-icon nom="check" />{{ 'STOCK_LOTS.INVENTAIRES.FORM.SUBMIT' | translate }}
       </button>
     </div>
   </form>

@@ -1,0 +1,220 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+.inventaire-titre {
+  display: flex;
+  flex-direction: column;
+}
+
+.inventaire-titre__eyebrow {
+  display: block;
+  font-size: $font-xs;
+  font-weight: $font-semibold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $color-secondary;
+  margin-bottom: $spacing-1;
+}
+
+.inventaire-titre__sous {
+  margin: 0.3rem 0 0;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  display: flex;
+  gap: $spacing-2;
+  flex-wrap: wrap;
+  align-items: center;
+
+  time {
+    font-family: $font-mono;
+  }
+
+  .sep {
+    opacity: 0.5;
+  }
+}
+
+// ---------- bandeau résumé ----------
+.ecart-resume {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-4;
+  border-radius: $radius-xl;
+  border: 1px solid $color-border-medium;
+  background: $color-white;
+  margin-bottom: $spacing-6;
+}
+
+.ecart-resume__icone {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-full;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.ecart-resume__texte {
+  font-weight: $font-semibold;
+  font-size: $font-md;
+}
+
+.ecart-resume--ok {
+  background: $color-primary-lighter;
+  border-color: transparent;
+
+  .ecart-resume__icone {
+    background: $color-primary;
+    color: $color-white;
+  }
+
+  .ecart-resume__texte {
+    color: $color-primary-dark;
+  }
+}
+
+.ecart-resume--probleme {
+  background: rgba(var(--color-warning-rgb), 0.1);
+  border-color: rgba(var(--color-warning-rgb), 0.3);
+
+  .ecart-resume__icone {
+    background: $color-warning;
+    color: $color-white;
+  }
+
+  .ecart-resume__texte {
+    color: $color-warning-dark;
+  }
+}
+
+// ---------- carte / section ----------
+.carte {
+  @include card-base;
+  padding: $spacing-6;
+}
+
+.section-titre {
+  margin-bottom: $spacing-4;
+
+  h2 {
+    font-family: $font-display;
+    font-weight: $font-medium;
+    font-size: $font-lg;
+    margin: 0;
+    color: $color-text-primary;
+  }
+}
+
+// ---------- lignes de comptage ----------
+.lignes-liste {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+}
+
+.ligne-comptage {
+  border: 1px solid $color-border-medium;
+  border-radius: $radius-lg;
+  padding: $spacing-4 $spacing-5;
+  display: flex;
+  align-items: center;
+  gap: $spacing-5;
+  flex-wrap: wrap;
+}
+
+.ligne-comptage--non-rapprochee {
+  border-color: rgba(var(--color-warning-rgb), 0.4);
+  background: rgba(var(--color-warning-rgb), 0.05);
+}
+
+.ligne-comptage__principal {
+  flex: 1;
+  min-width: 200px;
+}
+
+.ligne-comptage__nom {
+  font-weight: $font-semibold;
+  font-size: $font-md;
+  color: $color-text-primary;
+}
+
+.ligne-comptage__meta {
+  font-size: $font-sm;
+  color: $color-text-muted;
+  margin-top: 0.2rem;
+  font-family: $font-mono;
+}
+
+.alerte-non-rapprochee {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: $font-xs;
+  font-weight: $font-semibold;
+  color: $color-warning-dark;
+  margin-top: 0.3rem;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.ligne-comptage__comparaison {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+}
+
+.ligne-comptage__nombre {
+  text-align: center;
+}
+
+.ligne-comptage__nombre-label {
+  font-size: 0.6875rem;
+  color: $color-text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ligne-comptage__nombre-valeur {
+  font-family: $font-mono;
+  font-weight: $font-bold;
+  font-size: $font-md;
+  font-variant-numeric: tabular-nums;
+  color: $color-text-primary;
+}
+
+.ligne-comptage__fleche {
+  color: $color-text-muted;
+}
+
+.ligne-comptage__ecart-badge {
+  min-width: 64px;
+  text-align: center;
+  justify-content: center;
+}
+
+.ligne-comptage__lien {
+  font-size: $font-sm;
+  font-weight: $font-semibold;
+  color: $color-primary;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.ligne-comptage__lien-vide {
+  display: inline-block;
+  width: 1px;
+}

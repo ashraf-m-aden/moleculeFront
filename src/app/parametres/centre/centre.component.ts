@@ -6,6 +6,7 @@ import { ParametreService } from 'services/parametres/parametre.service';
 import { FeedbackService } from 'services/core/feedback.service';
 import { Logo, MAX_LOGO_BYTES, MIME_LOGO_AUTORISES } from 'core/types/Parametre';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 // Identité de l'officine — nom/adresse/téléphone + logo. Logo en base64
 // stocké tel quel côté backend (même pattern que Totalis branding.service.ts,
@@ -14,7 +15,7 @@ import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 @Component({
   selector: 'app-centre',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, ActionIconComponent],
   templateUrl: './centre.component.html',
   styleUrl: './centre.component.scss',
 })

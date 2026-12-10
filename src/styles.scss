@@ -30,3 +30,36 @@ body {
   color: $color-text-primary;
   background: $color-bg-base;
 }
+
+// Impression (ticket de vente, `vente-detail.component.scss` — seul usage de
+// `window.print()` dans l'app à ce jour) : la règle `@media print` posée côté
+// composant ne peut cacher que ce que CE composant rend lui-même
+// (`.page-header`/`.ticket__actions`, bien dans son propre template) —
+// l'encapsulation de vue Angular l'empêche structurellement d'atteindre la
+// sidebar/topbar du châssis, qui vivent dans `ShellComponent`/
+// `SidebarComponent`, deux composants différents. Seul le fichier global
+// (jamais scoping-é) peut le faire — même raison que `_theme-vars.scss` plus
+// haut. Sans ceci, imprimer un ticket imprime aussi la sidebar verte pleine
+// hauteur à côté. `height:auto`/`overflow:visible` en plus : le châssis est
+// pensé pour une fenêtre (sidebar + contenu défilant sur 100dvh), ce qui
+// couperait tout contenu plus haut que l'écran au moment de l'impression
+// sans ce correctif — le papier n'a pas de défilement, seulement des pages.
+@media print {
+  app-sidebar,
+  .shell__toolbar,
+  .shell__bandeau-succes,
+  .shell__backdrop {
+    display: none !important;
+  }
+
+  html,
+  body,
+  app-root,
+  app-shell,
+  .shell,
+  .shell__main,
+  .shell__content {
+    height: auto !important;
+    overflow: visible !important;
+  }
+}

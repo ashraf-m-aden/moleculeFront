@@ -9,9 +9,11 @@
       (change)="onFichier($event)"
     />
     <button type="button" class="btn-secondary" [disabled]="enCours" (click)="entreeFichier.click()">
+      <app-action-icon nom="upload" />
       {{ (enCours ? 'SHARED.CSV_IMPORT.EN_COURS' : 'SHARED.CSV_IMPORT.BUTTON') | translate }}
     </button>
     <button type="button" class="csv-import__modele" (click)="telechargerModele()">
+      <app-action-icon nom="download" />
       {{ 'SHARED.CSV_IMPORT.MODELE' | translate }}
     </button>
   </div>

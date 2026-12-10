@@ -20,9 +20,13 @@ export class FournisseurService {
   }
 
   /** Variante paginée pour l'écran de liste principal — voir ProduitService.listPagine pour le détail du contrat. */
-  listPagine(query: { q?: string; page?: number; limite?: number } = {}): Observable<Page<Fournisseur>> {
+  listPagine(
+    query: { q?: string; type?: string; enabled?: boolean; page?: number; limite?: number } = {},
+  ): Observable<Page<Fournisseur>> {
     let params = new HttpParams();
     if (query.q) params = params.set('q', query.q);
+    if (query.type) params = params.set('type', query.type);
+    if (query.enabled !== undefined) params = params.set('enabled', String(query.enabled));
     params = params.set('page', String(query.page ?? 1));
     params = params.set('limite', String(query.limite ?? 50));
 

@@ -1,0 +1,299 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+// ---------- identité (titre) ----------
+.session-titre {
+  display: flex;
+  flex-direction: column;
+}
+
+.session-titre__eyebrow {
+  display: block;
+  font-size: $font-xs;
+  font-weight: $font-semibold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $color-secondary;
+  margin-bottom: $spacing-1;
+}
+
+.session-titre__sous {
+  margin: 0.3rem 0 0;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  display: flex;
+  gap: $spacing-2;
+  flex-wrap: wrap;
+  align-items: center;
+
+  time {
+    font-family: $font-mono;
+  }
+
+  .sep {
+    opacity: 0.5;
+  }
+}
+
+// ---------- fond de caisse ----------
+.fond-caisse {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3 $spacing-4;
+  border-radius: $radius-xl;
+  border: 1px solid $color-border-medium;
+  background: $color-white;
+  margin-bottom: $spacing-6;
+}
+
+.fond-caisse__icone {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-full;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // Pas de --color-secondary-rgb défini dans _theme-vars.scss — réutilise la
+  // teinte "warning" (même famille chaude que $color-secondary) plutôt que
+  // d'ajouter un token pour ce seul usage.
+  background: rgba(var(--color-warning-rgb), 0.15);
+  color: $color-secondary-dark;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+.fond-caisse__label {
+  flex: 1;
+  font-size: $font-sm;
+  color: $color-text-muted;
+}
+
+.fond-caisse__valeur {
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+  font-weight: $font-semibold;
+  font-size: $font-md;
+  color: $color-text-primary;
+}
+
+// ---------- carte générique (rapprochement / fermeture) ----------
+.carte {
+  @include card-base;
+  padding: $spacing-6;
+  margin-bottom: $spacing-6;
+  max-width: 820px;
+}
+
+.section-titre {
+  margin-bottom: $spacing-4;
+
+  h2 {
+    font-family: $font-display;
+    font-weight: $font-medium;
+    font-size: $font-lg;
+    margin: 0;
+    color: $color-text-primary;
+  }
+
+  p {
+    margin: 0.2rem 0 0;
+    font-size: $font-sm;
+    color: $color-text-muted;
+    max-width: 56ch;
+  }
+}
+
+// ---------- bandeau d'écart (session fermée) ----------
+.ecart-bandeau {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  padding: $spacing-4 $spacing-5;
+  border-radius: $radius-xl;
+  border: 1px solid $color-border-medium;
+  background: $color-white;
+  margin-bottom: $spacing-5;
+}
+
+.ecart-bandeau__icone {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: $radius-full;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.ecart-bandeau__montant {
+  font-weight: $font-bold;
+  font-size: $font-md;
+  font-family: $font-mono;
+}
+
+.ecart-bandeau__sub {
+  font-size: $font-sm;
+  color: $color-text-muted;
+  margin-top: 0.1rem;
+}
+
+.ecart-bandeau--ok {
+  background: $color-primary-lighter;
+  border-color: transparent;
+
+  .ecart-bandeau__icone {
+    background: $color-primary;
+    color: $color-white;
+  }
+
+  .ecart-bandeau__montant {
+    color: $color-primary-dark;
+  }
+}
+
+.ecart-bandeau--probleme {
+  background: rgba(var(--color-danger-rgb), 0.1);
+  border-color: rgba(var(--color-danger-rgb), 0.3);
+
+  .ecart-bandeau__icone {
+    background: $color-danger;
+    color: $color-white;
+  }
+
+  .ecart-bandeau__montant {
+    color: $color-danger-dark;
+  }
+}
+
+.ecart-valeur {
+  font-weight: $font-semibold;
+}
+
+.ecart-valeur--ok {
+  color: $color-text-muted;
+}
+
+.ecart-valeur--pos {
+  color: $color-primary-dark;
+}
+
+.ecart-valeur--neg {
+  color: $color-danger-dark;
+}
+
+// ---------- comptage de fermeture, groupé ----------
+.groupe {
+  margin-bottom: $spacing-6;
+
+  &:last-of-type {
+    margin-bottom: $spacing-5;
+  }
+}
+
+.groupe__entete {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin-bottom: $spacing-3;
+  font-size: $font-sm;
+  font-weight: $font-semibold;
+  color: $color-text-secondary;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    color: $color-text-muted;
+  }
+}
+
+.grille-moyens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: $spacing-3;
+}
+
+.moyen-carte {
+  border: 1.5px solid $color-border-medium;
+  border-radius: $radius-lg;
+  padding: $spacing-3 $spacing-4;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  transition: $transition-fast;
+
+  &:focus-within {
+    border-color: $color-primary;
+  }
+}
+
+.moyen-carte__nom {
+  font-size: $font-sm;
+  font-weight: $font-medium;
+  color: $color-text-secondary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    vertical-align: -3px;
+    margin-right: $spacing-2;
+  }
+}
+
+.moyen-carte input {
+  font-family: $font-mono;
+  font-size: $font-md;
+  font-weight: $font-semibold;
+  color: $color-text-primary;
+  background: $color-gray-50;
+  border: none;
+  border-radius: $radius-md;
+  padding: $spacing-2 $spacing-3;
+  width: 100%;
+
+  &:focus {
+    outline: 2px solid $color-primary;
+    outline-offset: 1px;
+  }
+
+  &::placeholder {
+    color: $color-text-muted;
+    font-weight: $font-normal;
+  }
+}
+
+.moyen-carte--especes {
+  background: $color-primary-lighter;
+  border: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-4 $spacing-5;
+  margin-bottom: $spacing-6;
+
+  .moyen-carte__nom {
+    font-size: $font-md;
+    font-weight: $font-semibold;
+    color: $color-primary-dark;
+    white-space: normal;
+  }
+
+  input {
+    background: $color-white;
+    width: 160px;
+    font-size: $font-lg;
+  }
+}

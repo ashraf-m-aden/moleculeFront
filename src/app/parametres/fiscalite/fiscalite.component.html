@@ -24,7 +24,7 @@
         <p class="state-message">{{ 'PARAMETRES.FISCALITE.HINT_DEFAUT' | translate }}</p>
         <div class="form-actions">
           <button class="btn-primary" type="button" [disabled]="saving()" (click)="enregistrer()">
-            {{ 'PARAMETRES.FISCALITE.SUBMIT' | translate }}
+            <app-action-icon nom="check" />{{ 'PARAMETRES.FISCALITE.SUBMIT' | translate }}
           </button>
         </div>
       </fieldset>
@@ -37,7 +37,7 @@
         }
         <div class="form-actions">
           <button class="btn-danger" type="button" [disabled]="applying()" (click)="appliquerATous()">
-            {{ 'PARAMETRES.FISCALITE.SUBMIT_APPLIQUER' | translate }}
+            <app-action-icon nom="check" />{{ 'PARAMETRES.FISCALITE.SUBMIT_APPLIQUER' | translate }}
           </button>
         </div>
       </fieldset>

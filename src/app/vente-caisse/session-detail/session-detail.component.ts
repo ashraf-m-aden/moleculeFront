@@ -5,28 +5,43 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { SessionCaisseService } from 'services/vente-caisse/session-caisse.service';
 import { TypePaiementService } from 'services/vente-caisse/type-paiement.service';
+import { VenteService } from 'services/vente-caisse/vente.service';
 import { AuthService } from 'services/core/auth.service';
 import { hasAnyRole } from 'core/structure/role';
 import { ROLES_FERMETURE_SESSION_AUTRUI } from 'core/structure/vente-caisse-roles';
+import { groupePaiement, ORDRE_GROUPES, LIBELLE_GROUPE, GroupePaiement } from 'core/structure/type-paiement-groupes';
 import { SessionCaisse, LigneComptage } from 'core/types/SessionCaisse';
-import { TypePaiement } from 'core/types/TypePaiement';
+import { TypePaiement, CODE_ESPECES } from 'core/types/TypePaiement';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 interface LigneComptageFormulaire {
   typePaiement: string;
+  nom: string;
   montant: number | null;
+}
+
+/** Une ligne de rapprochement enrichie — théorique/compté déjà rapprochés par id, plus l'écart propre à cette ligne (pas seulement le total global). */
+interface LigneRapprochement {
+  nom: string;
+  code: string;
+  theorique: number;
+  compte: number;
+  ecart: number;
 }
 
 @Component({
   selector: 'app-session-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
   templateUrl: './session-detail.component.html',
+  styleUrl: './session-detail.component.scss',
 })
 export class SessionDetailComponent {
   private readonly sessionService = inject(SessionCaisseService);
   private readonly typePaiementService = inject(TypePaiementService);
+  private readonly venteService = inject(VenteService);
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
 
@@ -36,16 +51,16 @@ export class SessionDetailComponent {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
+  readonly ORDRE_GROUPES = ORDRE_GROUPES;
+  readonly LIBELLE_GROUPE = LIBELLE_GROUPE;
+
   comptage: LigneComptageFormulaire[] = [];
 
   private readonly id: string;
 
   constructor() {
     this.id = this.route.snapshot.paramMap.get('id')!;
-    this.typePaiementService.list().subscribe((types) => {
-      this.typesPaiement.set(types);
-      this.comptage = types.map((t) => ({ typePaiement: t._id, montant: null }));
-    });
+    this.typePaiementService.list().subscribe((types) => this.typesPaiement.set(types));
     this.charger();
   }
 
@@ -53,18 +68,44 @@ export class SessionDetailComponent {
     return typeof session.utilisateur === 'string' ? session.utilisateur : session.utilisateur.name;
   }
 
-  nomTypePaiement(ligne: LigneComptage): string {
-    return typeof ligne.typePaiement === 'string' ? ligne.typePaiement : (ligne.typePaiement as TypePaiement).nom;
+  groupeDe(code: string): GroupePaiement {
+    return groupePaiement(code);
+  }
+
+  /** Lignes de comptage groupées (hors espèces, affiché à part) — un groupe vide ne s'affiche pas. */
+  comptageParGroupe(groupe: GroupePaiement): LigneComptageFormulaire[] {
+    return this.comptage.filter((l) => {
+      const type = this.typesPaiement().find((t) => t._id === l.typePaiement);
+      return type?.code !== CODE_ESPECES && this.groupeDe(type?.code ?? '') === groupe;
+    });
+  }
+
+  ligneEspeces(): LigneComptageFormulaire | undefined {
+    return this.comptage.find((l) => {
+      const type = this.typesPaiement().find((t) => t._id === l.typePaiement);
+      return type?.code === CODE_ESPECES;
+    });
+  }
+
+  /** Rapprochement théorique/compté par id (pas par position, les deux tableaux ne sont pas garantis dans le même ordre), avec l'écart calculé ligne par ligne. */
+  lignesRapprochement(session: SessionCaisse): LigneRapprochement[] {
+    const comptageParId = new Map(session.comptageFermeture.map((c) => [this.idDe(c), c.montant]));
+    return session.theoriqueFermeture.map((ligne) => {
+      const id = this.idDe(ligne);
+      const type = typeof ligne.typePaiement === 'string' ? this.typesPaiement().find((t) => t._id === id) : (ligne.typePaiement as TypePaiement);
+      const compte = comptageParId.get(id) ?? 0;
+      return {
+        nom: type?.nom ?? '—',
+        code: type?.code ?? '',
+        theorique: ligne.montant,
+        compte,
+        ecart: compte - ligne.montant,
+      };
+    });
   }
 
   private idDe(ligne: LigneComptage): string {
     return typeof ligne.typePaiement === 'string' ? ligne.typePaiement : ligne.typePaiement._id;
-  }
-
-  /** Montant compté pour le même type de paiement qu'une ligne théorique donnée — les deux tableaux ne sont pas garantis dans le même ordre. */
-  comptePourLigne(session: SessionCaisse, ligneTheorique: LigneComptage): number {
-    const match = session.comptageFermeture.find((c) => this.idDe(c) === this.idDe(ligneTheorique));
-    return match?.montant ?? 0;
   }
 
   peutFermer(): boolean {
@@ -103,11 +144,37 @@ export class SessionDetailComponent {
       next: (session) => {
         this.session.set(session);
         this.loading.set(false);
+        if (session.statut === 'ouverte') this.chargerComptageInitial(session);
       },
       error: () => {
         this.error.set('VENTE_CAISSE.SESSIONS.ERREUR_CHARGEMENT');
         this.loading.set(false);
       },
+    });
+  }
+
+  /**
+   * Avant la fermeture, on ne propose de compter que les espèces (toujours,
+   * puisqu'un tiroir reste physiquement rempli même sans vente en espèces
+   * pendant la session) et les moyens réellement utilisés dans une vente
+   * finalisée de cette session — plutôt que les 18 moyens du catalogue à
+   * chaque fermeture. Dérivé ici des ventes de la session plutôt que d'un
+   * nouvel endpoint : la même somme sera recalculée côté serveur à la
+   * fermeture (théoriqueFermeture), ceci ne sert qu'à décider quoi afficher.
+   */
+  private chargerComptageInitial(session: SessionCaisse): void {
+    this.venteService.listPagine({ sessionCaisse: session._id, limite: 1000 }).subscribe(({ items }) => {
+      const totalParType = new Map<string, number>();
+      for (const vente of items) {
+        if (vente.statut !== 'finalisee') continue;
+        for (const paiement of vente.paiements) {
+          const id = typeof paiement.typePaiement === 'string' ? paiement.typePaiement : paiement.typePaiement._id;
+          totalParType.set(id, (totalParType.get(id) ?? 0) + paiement.montant);
+        }
+      }
+
+      const utilises = this.typesPaiement().filter((t) => t.code === CODE_ESPECES || (totalParType.get(t._id) ?? 0) > 0);
+      this.comptage = utilises.map((t) => ({ typePaiement: t._id, nom: t.nom, montant: null }));
     });
   }
 }

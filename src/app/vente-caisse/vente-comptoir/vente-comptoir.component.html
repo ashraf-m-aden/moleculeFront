@@ -32,7 +32,7 @@
         </span>
       }
       <a class="btn-secondary" [routerLink]="['/vente-caisse/sessions', session()!._id]">
-        {{ 'VENTE_CAISSE.COMPTOIR.CLOTURER' | translate }}
+        <app-action-icon nom="lock" />{{ 'VENTE_CAISSE.COMPTOIR.CLOTURER' | translate }}
       </a>
     </div>
   }
@@ -65,14 +65,16 @@
       <table class="data-table">
         <tbody>
           @for (produit of resultatsRecherche(); track produit._id) {
-            <tr>
+            <tr
+              class="comptoir__candidat-row"
+              tabindex="0"
+              [attr.aria-label]="('VENTE_CAISSE.COMPTOIR.AJOUTER' | translate) + ' ' + produit.nom"
+              (click)="ajouterProduit(produit)"
+              (keydown.enter)="ajouterProduit(produit)"
+            >
               <td>{{ produit.nom }} <span class="state-message">({{ produit.codeInterne }})</span></td>
               <td class="data-table__col-prix">{{ produit.prixVenteTTC ?? '—' }}</td>
-              <td class="data-table__col-actions">
-                <button type="button" class="btn-secondary" (click)="ajouterProduit(produit)">
-                  {{ 'VENTE_CAISSE.COMPTOIR.AJOUTER' | translate }}
-                </button>
-              </td>
+              <td class="comptoir__candidat-plus" aria-hidden="true">+</td>
             </tr>
           }
         </tbody>
@@ -187,9 +189,9 @@
       <label>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.PRECISION' | translate }}</label>
       <input type="text" [(ngModel)]="precisionMotif" />
       <div class="comptoir-pfoot">
-        <button type="button" class="btn-secondary" (click)="echap()">{{ 'VENTE_CAISSE.COMPTOIR.ANNULER' | translate }}</button>
+        <button type="button" class="btn-secondary" (click)="echap()"><app-action-icon nom="x" />{{ 'VENTE_CAISSE.COMPTOIR.ANNULER' | translate }}</button>
         <button type="button" class="btn-primary" [disabled]="!motifChoisi" (click)="confirmerMotifOrdonnance()">
-          {{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.CONFIRMER' | translate }}
+          <app-action-icon nom="check" />{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.CONFIRMER' | translate }}
         </button>
       </div>
     </div>
@@ -198,47 +200,73 @@
   @if (panneauPaiement()) {
     <div class="comptoir-scrim" (click)="panneauPaiement.set(false)"></div>
     <div class="comptoir-panel comptoir-panel--pay">
-      <h2>{{ 'VENTE_CAISSE.COMPTOIR.PAIEMENT.TITRE_PANEL' | translate }}</h2>
-      @for (paiement of paiements; track $index; let index = $index) {
-        <div class="comptoir-prow">
-          <select [name]="'typePaiement' + index" [(ngModel)]="paiement.typePaiement">
-            <option value="" disabled>—</option>
-            @for (type of typesPaiement(); track type._id) {
-              <option [value]="type._id">{{ type.nom }}</option>
-            }
-          </select>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            [name]="'montant' + index"
-            [(ngModel)]="paiement.montant"
-            (focus)="completerDernierMontant(index)"
-            [title]="'VENTE_CAISSE.COMPTOIR.COL_MONTANT' | translate"
-          />
-          @if (estEspeces(paiement.typePaiement)) {
-            <input
-              type="number"
-              min="0"
-              step="1"
-              [name]="'montantRecu' + index"
-              [(ngModel)]="paiement.montantRecu"
-              [title]="'VENTE_CAISSE.COMPTOIR.COL_MONTANT_RECU' | translate"
-            />
-            <span class="comptoir-prow__rendu">{{ 'VENTE_CAISSE.COMPTOIR.COL_RENDU' | translate }} {{ rendu(paiement) ?? '—' }}</span>
-          }
-          <button type="button" class="comptoir__ln-suppr" (click)="supprimerPaiement(index)">×</button>
-        </div>
-      }
-      <button type="button" class="btn-secondary" (click)="ajouterPaiement()">{{ 'VENTE_CAISSE.COMPTOIR.ADD_PAIEMENT' | translate }}</button>
-      <div class="comptoir-reste" [class.comptoir-reste--ok]="resteAPayer() === 0" [class.comptoir-reste--due]="resteAPayer() > 0">
-        <span>{{ 'VENTE_CAISSE.COMPTOIR.PAIEMENT.RESTE' | translate }}</span>
-        <strong>{{ resteAPayer() | number }}</strong>
+      <div class="comptoir-pay__entete">
+        <h2>{{ 'VENTE_CAISSE.COMPTOIR.PAIEMENT.TITRE_PANEL' | translate }}</h2>
+        <p class="comptoir-pay__total-du">
+          {{ 'VENTE_CAISSE.COMPTOIR.A_PAYER' | translate }} <strong>{{ total() | number }}</strong>&nbsp;DJF
+        </p>
+      </div>
+
+      <div class="comptoir-paylist">
+        @for (paiement of paiements; track $index; let index = $index) {
+          <div class="comptoir-paycard" [class.comptoir-paycard--especes]="estEspeces(paiement.typePaiement)">
+            <div class="comptoir-paycard__champs">
+              <select [name]="'typePaiement' + index" [(ngModel)]="paiement.typePaiement">
+                <option value="" disabled>—</option>
+                @for (type of typesPaiement(); track type._id) {
+                  <option [value]="type._id">{{ type.nom }}</option>
+                }
+              </select>
+              <div class="comptoir-paycard__montants">
+                @if (estEspeces(paiement.typePaiement)) {
+                  <label class="comptoir-paycard__champ">
+                    <span>{{ 'VENTE_CAISSE.COMPTOIR.COL_MONTANT_RECU' | translate }}</span>
+                    <input type="number" min="0" step="1" [name]="'montantRecu' + index" [(ngModel)]="paiement.montantRecu" />
+                  </label>
+                } @else {
+                  <label class="comptoir-paycard__champ">
+                    <span>{{ 'VENTE_CAISSE.COMPTOIR.COL_MONTANT' | translate }}</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      [name]="'montant' + index"
+                      [(ngModel)]="paiement.montant"
+                      (focus)="completerDernierMontant(index)"
+                    />
+                  </label>
+                }
+              </div>
+            </div>
+            <button
+              type="button"
+              class="comptoir__ln-suppr"
+              (click)="supprimerPaiement(index)"
+              [attr.aria-label]="'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate"
+            >
+              ×
+            </button>
+          </div>
+        }
+      </div>
+
+      <button type="button" class="comptoir-pay__ajouter" (click)="ajouterPaiement()">
+        <span>+</span> {{ 'VENTE_CAISSE.COMPTOIR.ADD_PAIEMENT' | translate }}
+      </button>
+
+      <div class="comptoir-reste" [class.comptoir-reste--ok]="resteAPayer() <= 0" [class.comptoir-reste--due]="resteAPayer() > 0">
+        @if (resteAPayer() > 0) {
+          <span>{{ 'VENTE_CAISSE.COMPTOIR.PAIEMENT.RESTE' | translate }}</span>
+          <strong>{{ resteAPayer() | number }}</strong>
+        } @else {
+          <span>{{ 'VENTE_CAISSE.COMPTOIR.PAIEMENT.MONNAIE_A_RENDRE' | translate }}</span>
+          <strong>{{ renduTotal() | number }}</strong>
+        }
       </div>
       <div class="comptoir-pfoot">
-        <button type="button" class="btn-secondary" (click)="panneauPaiement.set(false)">{{ 'VENTE_CAISSE.COMPTOIR.ANNULER' | translate }}</button>
+        <button type="button" class="btn-secondary" (click)="panneauPaiement.set(false)"><app-action-icon nom="x" />{{ 'VENTE_CAISSE.COMPTOIR.ANNULER' | translate }}</button>
         <button type="button" class="btn-primary" [disabled]="!peutValider()" (click)="valider()">
-          {{ 'VENTE_CAISSE.COMPTOIR.SUBMIT' | translate }}
+          <app-action-icon nom="check" />{{ 'VENTE_CAISSE.COMPTOIR.SUBMIT' | translate }}
         </button>
       </div>
     </div>

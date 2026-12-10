@@ -6,6 +6,7 @@ import { ParametreService } from 'services/parametres/parametre.service';
 import { FeedbackService } from 'services/core/feedback.service';
 import { ConfirmService } from 'shared/confirm/confirm.service';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 // Taux de TVA par défaut — pré-remplit seulement un NOUVEAU produit
 // (molecule-plus-back/app/routes/produit.js), ne touche jamais les produits
@@ -17,7 +18,7 @@ import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 @Component({
   selector: 'app-fiscalite',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, ActionIconComponent],
   templateUrl: './fiscalite.component.html',
   styleUrl: './fiscalite.component.scss',
 })

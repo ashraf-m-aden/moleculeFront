@@ -28,10 +28,23 @@ export class ProduitService {
    * `X-Total-Count`, posé par le backend seulement quand `limite` est fourni
    * (voir `routes/produit.js`) — absent sinon, jamais recalculé ici.
    */
-  listPagine(query: { q?: string; rayon?: string; page?: number; limite?: number } = {}): Observable<Page<Produit>> {
+  listPagine(
+    query: {
+      q?: string;
+      rayon?: string;
+      listeReglementaire?: string;
+      ordonnanceObligatoire?: boolean;
+      indispensable?: boolean;
+      page?: number;
+      limite?: number;
+    } = {},
+  ): Observable<Page<Produit>> {
     let params = new HttpParams();
     if (query.q) params = params.set('q', query.q);
     if (query.rayon) params = params.set('rayon', query.rayon);
+    if (query.listeReglementaire) params = params.set('listeReglementaire', query.listeReglementaire);
+    if (query.ordonnanceObligatoire !== undefined) params = params.set('ordonnanceObligatoire', String(query.ordonnanceObligatoire));
+    if (query.indispensable !== undefined) params = params.set('indispensable', String(query.indispensable));
     params = params.set('page', String(query.page ?? 1));
     params = params.set('limite', String(query.limite ?? 50));
 

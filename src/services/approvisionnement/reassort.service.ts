@@ -11,8 +11,9 @@ export class ReassortService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/commandes-fournisseur/reassort`;
 
-  listPagine(query: { page?: number; limite?: number } = {}): Observable<Page<LigneReassort>> {
+  listPagine(query: { criticite?: string; page?: number; limite?: number } = {}): Observable<Page<LigneReassort>> {
     let params = new HttpParams();
+    if (query.criticite) params = params.set('criticite', query.criticite);
     params = params.set('page', String(query.page ?? 1));
     params = params.set('limite', String(query.limite ?? 50));
 

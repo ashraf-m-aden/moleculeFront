@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output, ViewChild, ElementRef } from '@
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { RapportImport } from 'core/types/Import';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 // Composant générique : il ne connaît ni produit ni fournisseur, juste un
 // fichier à lire et une liste de noms de colonnes pour le modèle à
@@ -11,7 +12,7 @@ import { RapportImport } from 'core/types/Import';
 @Component({
   selector: 'app-csv-import',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, ActionIconComponent],
   templateUrl: './csv-import.component.html',
 })
 export class CsvImportComponent {

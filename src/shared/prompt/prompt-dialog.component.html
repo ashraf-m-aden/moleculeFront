@@ -1,0 +1,19 @@
+<div class="prompt-dialog">
+  <h2 class="prompt-dialog__titre">{{ data.titre ?? ('SHARED.CONFIRM.TITRE_DEFAUT' | translate) }}</h2>
+  <p class="prompt-dialog__message">{{ data.message }}</p>
+  <input
+    class="prompt-dialog__input"
+    type="text"
+    [(ngModel)]="valeur"
+    [placeholder]="data.placeholder ?? ''"
+    (keydown.enter)="confirmer()"
+  />
+  <div class="prompt-dialog__actions">
+    <button class="btn-secondary" type="button" (click)="annuler()">
+      {{ data.annulerLabel ?? ('SHARED.CONFIRM.ANNULER' | translate) }}
+    </button>
+    <button class="btn-primary" type="button" [disabled]="!peutConfirmer()" (click)="confirmer()">
+      {{ data.confirmerLabel ?? ('SHARED.CONFIRM.CONFIRMER' | translate) }}
+    </button>
+  </div>
+</div>

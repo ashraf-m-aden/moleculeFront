@@ -10,14 +10,23 @@
   </div>
 
   <form class="search-bar" (ngSubmit)="rechercher()">
-    <select name="filtreFournisseur" [(ngModel)]="filtreFournisseur">
+    <select class="search-bar__input" name="filtreFournisseur" [(ngModel)]="filtreFournisseur">
       <option value="">{{ 'STOCK_LOTS.LIVRAISONS.FILTER_FOURNISSEUR_TOUS' | translate }}</option>
       @for (fournisseur of fournisseurs(); track fournisseur._id) {
         <option [value]="fournisseur._id">{{ fournisseur.raisonSociale }}</option>
       }
     </select>
-    <button class="btn-secondary" type="submit">{{ 'STOCK_LOTS.LOTS.SEARCH_BUTTON' | translate }}</button>
+    <button class="btn-secondary" type="submit"><app-action-icon nom="search" />{{ 'STOCK_LOTS.LOTS.SEARCH_BUTTON' | translate }}</button>
   </form>
+
+  <div class="filtres-bar">
+    <span class="filtres-bar__plage">
+      {{ 'SHARED.FILTRES.DATE_DU' | translate }}
+      <input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" />
+      {{ 'SHARED.FILTRES.DATE_AU' | translate }}
+      <input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" />
+    </span>
+  </div>
 
   @if (error()) {
     <p class="state-message state-message--error">{{ error() | translate }}</p>
@@ -47,7 +56,7 @@
               <td>{{ livraison.lots.length }}</td>
               <td>{{ nomUtilisateur(livraison) }}</td>
               <td class="data-table__actions">
-                <a [routerLink]="['/stock-lots/livraisons', livraison._id]">{{ 'STOCK_LOTS.LIVRAISONS.VOIR' | translate }}</a>
+                <a [routerLink]="['/stock-lots/livraisons', livraison._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LIVRAISONS.VOIR' | translate }}</a>
               </td>
             </tr>
           }

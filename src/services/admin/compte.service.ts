@@ -16,8 +16,10 @@ export class CompteService {
   }
 
   /** Variante paginée pour l'écran de liste — voir ProduitService.listPagine pour le détail du contrat. */
-  listPagine(query: { page?: number; limite?: number } = {}): Observable<Page<UserLoad>> {
+  listPagine(query: { role?: string; enabled?: boolean; page?: number; limite?: number } = {}): Observable<Page<UserLoad>> {
     let params = new HttpParams();
+    if (query.role) params = params.set('role', query.role);
+    if (query.enabled !== undefined) params = params.set('enabled', String(query.enabled));
     params = params.set('page', String(query.page ?? 1));
     params = params.set('limite', String(query.limite ?? 50));
 

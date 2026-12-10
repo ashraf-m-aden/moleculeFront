@@ -16,8 +16,13 @@ export class InventaireService {
   }
 
   /** Variante paginée pour l'écran de liste — voir ProduitService.listPagine pour le détail du contrat. */
-  listPagine(query: { page?: number; limite?: number } = {}): Observable<Page<InventaireResume>> {
+  listPagine(
+    query: { dateDebut?: string; dateFin?: string; avecEcarts?: boolean; page?: number; limite?: number } = {},
+  ): Observable<Page<InventaireResume>> {
     let params = new HttpParams();
+    if (query.dateDebut) params = params.set('dateDebut', query.dateDebut);
+    if (query.dateFin) params = params.set('dateFin', query.dateFin);
+    if (query.avecEcarts) params = params.set('avecEcarts', String(query.avecEcarts));
     params = params.set('page', String(query.page ?? 1));
     params = params.set('limite', String(query.limite ?? 50));
 

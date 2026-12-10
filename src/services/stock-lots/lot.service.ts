@@ -21,11 +21,23 @@ export class LotService {
   }
 
   /** Variante paginée pour l'écran de liste — voir ProduitService.listPagine pour le détail du contrat. */
-  listPagine(query: { q?: string; produit?: string; statut?: string; page?: number; limite?: number } = {}): Observable<Page<Lot>> {
+  listPagine(
+    query: {
+      q?: string;
+      produit?: string;
+      statut?: string;
+      fournisseur?: string;
+      peremption?: 'bientot' | 'urgent';
+      page?: number;
+      limite?: number;
+    } = {},
+  ): Observable<Page<Lot>> {
     let params = new HttpParams();
     if (query.q) params = params.set('q', query.q);
     if (query.produit) params = params.set('produit', query.produit);
     if (query.statut) params = params.set('statut', query.statut);
+    if (query.fournisseur) params = params.set('fournisseur', query.fournisseur);
+    if (query.peremption) params = params.set('peremption', query.peremption);
     params = params.set('page', String(query.page ?? 1));
     params = params.set('limite', String(query.limite ?? 50));
 

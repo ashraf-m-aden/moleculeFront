@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LivraisonService } from 'services/stock-lots/livraison.service';
 import { EMPLACEMENT_LABELS } from 'core/structure/emplacement-labels';
+import { joursAvantPeremption, classeBadgePeremption } from 'core/structure/peremption';
 import { Livraison, LigneLivraison } from 'core/types/Livraison';
 import { ProduitLot } from 'core/types/Lot';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
@@ -14,6 +15,7 @@ import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
   standalone: true,
   imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
   templateUrl: './livraison-detail.component.html',
+  styleUrl: './livraison-detail.component.scss',
 })
 export class LivraisonDetailComponent {
   private readonly livraisonService = inject(LivraisonService);
@@ -42,6 +44,11 @@ export class LivraisonDetailComponent {
 
   produitDe(ligne: LigneLivraison): ProduitLot {
     return ligne.produit as ProduitLot;
+  }
+
+  /** Classe de badge de proximité de péremption — même paliers/logique que `lot-list`/`lot-detail`. */
+  classeBadgePeremption(ligne: LigneLivraison): string | null {
+    return classeBadgePeremption(joursAvantPeremption(ligne.datePeremption));
   }
 
   private charger(): void {

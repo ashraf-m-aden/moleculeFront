@@ -9,6 +9,7 @@ import { FournisseurInput } from 'core/types/Fournisseur';
 import { TYPE_FOURNISSEUR_OPTIONS } from 'core/structure/fournisseur-labels';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 function modeleVide(): FournisseurInput {
   return {
@@ -27,7 +28,7 @@ function modeleVide(): FournisseurInput {
 @Component({
   selector: 'app-fournisseur-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
   templateUrl: './fournisseur-form.component.html',
 })
 export class FournisseurFormComponent {

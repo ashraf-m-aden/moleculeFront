@@ -24,8 +24,14 @@ export class SessionCaisseService {
     return this.http.get<SessionCaisse>(`${this.baseUrl}/${id}`);
   }
 
-  listPagine(query: { page?: number; limite?: number } = {}): Observable<Page<SessionCaisse>> {
+  listPagine(
+    query: { statut?: string; poste?: string; dateDebut?: string; dateFin?: string; page?: number; limite?: number } = {},
+  ): Observable<Page<SessionCaisse>> {
     let params = new HttpParams();
+    if (query.statut) params = params.set('statut', query.statut);
+    if (query.poste) params = params.set('poste', query.poste);
+    if (query.dateDebut) params = params.set('dateDebut', query.dateDebut);
+    if (query.dateFin) params = params.set('dateFin', query.dateFin);
     params = params.set('page', String(query.page ?? 1));
     params = params.set('limite', String(query.limite ?? 50));
 

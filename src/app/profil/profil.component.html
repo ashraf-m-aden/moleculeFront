@@ -45,7 +45,7 @@
       <p class="state-message">{{ 'PROFIL.MOT_DE_PASSE.HINT' | translate }}</p>
       <div class="form-actions">
         <button class="btn-primary" type="button" [disabled]="!peutSoumettreMotDePasse()" (click)="changerMotDePasse()">
-          {{ 'PROFIL.MOT_DE_PASSE.SUBMIT' | translate }}
+          <app-action-icon nom="lock" />{{ 'PROFIL.MOT_DE_PASSE.SUBMIT' | translate }}
         </button>
       </div>
     </fieldset>

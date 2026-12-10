@@ -9,9 +9,22 @@
     </h1>
     @if (peutCompter()) {
       <div class="page-header__actions">
-        <a class="btn-primary" routerLink="/stock-lots/inventaires/nouveau">{{ 'STOCK_LOTS.INVENTAIRES.NOUVEAU' | translate }}</a>
+        <a class="btn-primary" routerLink="/stock-lots/inventaires/nouveau"><app-action-icon nom="plus" />{{ 'STOCK_LOTS.INVENTAIRES.NOUVEAU' | translate }}</a>
       </div>
     }
+  </div>
+
+  <div class="filtres-bar">
+    <span class="filtres-bar__plage">
+      {{ 'SHARED.FILTRES.DATE_DU' | translate }}
+      <input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" />
+      {{ 'SHARED.FILTRES.DATE_AU' | translate }}
+      <input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" />
+    </span>
+    <label class="filtres-bar__case">
+      <input type="checkbox" name="filtreAvecEcarts" [(ngModel)]="filtreAvecEcarts" (change)="rechercher()" />
+      {{ 'STOCK_LOTS.INVENTAIRES.FILTER_AVEC_ECARTS' | translate }}
+    </label>
   </div>
 
   @if (error()) {
@@ -48,7 +61,7 @@
                 }
               </td>
               <td class="data-table__actions">
-                <a [routerLink]="['/stock-lots/inventaires', inventaire._id]">{{ 'STOCK_LOTS.LIVRAISONS.VOIR' | translate }}</a>
+                <a [routerLink]="['/stock-lots/inventaires', inventaire._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LIVRAISONS.VOIR' | translate }}</a>
               </td>
             </tr>
           }

@@ -6,6 +6,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { SessionCaisseService } from 'services/vente-caisse/session-caisse.service';
 import { FeedbackService } from 'services/core/feedback.service';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 // Point d'entrée du module : vérifie s'il existe déjà une session ouverte
 // pour l'utilisateur courant (redirige directement vers le comptoir si oui)
@@ -15,7 +16,7 @@ import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 @Component({
   selector: 'app-vente-accueil',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, ActionIconComponent],
   templateUrl: './vente-accueil.component.html',
 })
 export class VenteAccueilComponent {

@@ -1,0 +1,144 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+// ---------- identité (titre) ----------
+.produit-titre {
+  display: flex;
+  flex-direction: column;
+}
+
+.produit-titre__eyebrow {
+  display: block;
+  font-size: $font-xs;
+  font-weight: $font-semibold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $color-secondary;
+  margin-bottom: $spacing-1;
+}
+
+.produit-titre__sous {
+  margin: 0.3rem 0 0;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  font-family: $font-mono;
+}
+
+// ---------- chips réglementaires ----------
+.produit-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  margin-bottom: $spacing-6;
+}
+
+// ---------- mise en page à deux colonnes ----------
+.produit-atelier {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: $spacing-6;
+  align-items: start;
+  max-width: 1100px;
+}
+
+@include respond(desktop) {
+  .produit-atelier {
+    grid-template-columns: 1fr;
+  }
+}
+
+.produit-rail {
+  background: $color-white;
+  border-radius: $radius-2xl;
+  box-shadow: $shadow-md;
+  border: 1px solid $color-border-light;
+  padding: $spacing-2;
+  position: sticky;
+  top: $spacing-5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+
+  @include respond(desktop) {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: $spacing-3;
+    padding: $spacing-3 $spacing-3;
+    border: none;
+    background: none;
+    border-radius: $radius-md;
+    font-family: $font-primary;
+    font-size: $font-sm;
+    font-weight: $font-medium;
+    color: $color-text-secondary;
+    cursor: pointer;
+    text-align: left;
+    white-space: nowrap;
+    transition: $transition-fast;
+
+    svg {
+      width: 17px;
+      height: 17px;
+      flex: none;
+      opacity: 0.8;
+    }
+
+    &:hover {
+      background: $color-gray-50;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+    }
+
+    &[aria-current='true'] {
+      background: $color-primary-lighter;
+      color: $color-primary-dark;
+      font-weight: $font-semibold;
+
+      svg {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+// ---------- panneau de contenu (réutilise .form-card, juste sans plafond propre) ----------
+.produit-panneau {
+  max-width: none;
+}
+
+.produit-section__desc {
+  margin: calc(-1 * $spacing-3) 0 $spacing-4;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  max-width: 60ch;
+}
+
+.produit-champ-coche__aide {
+  display: block;
+  font-size: $font-xs;
+  font-weight: $font-normal;
+  text-transform: none;
+  letter-spacing: normal;
+  color: $color-text-muted;
+  margin-top: 0.15rem;
+}
+
+.produit-prix-repere {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: $spacing-3 $spacing-4;
+  background: $color-gray-50;
+  border-radius: $radius-md;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  font-family: $font-mono;
+}

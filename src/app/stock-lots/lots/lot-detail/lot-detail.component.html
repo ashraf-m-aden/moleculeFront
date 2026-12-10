@@ -10,87 +10,140 @@
     <div class="page-header">
       <div class="page-header__title-group">
         <app-retour-bouton vers="/stock-lots/lots" />
-        <h1>
-          {{ produitDe(l).nom }} — {{ l.numeroLot }}
-          <app-aide-bouton
-            [titre]="'STOCK_LOTS.LOTS.DETAIL.AIDE.TITRE' | translate"
-            [paragraphes]="['STOCK_LOTS.LOTS.DETAIL.AIDE.P1' | translate, 'STOCK_LOTS.LOTS.DETAIL.AIDE.P2' | translate]"
-          />
-        </h1>
+        <div class="lot-titre">
+          <span class="lot-titre__eyebrow">{{ 'STOCK_LOTS.LOTS.DETAIL.EYEBROW' | translate }}</span>
+          <h1>
+            {{ produitDe(l).nom }}<span class="lot-titre__numero">{{ l.numeroLot }}</span>
+            <app-aide-bouton
+              [titre]="'STOCK_LOTS.LOTS.DETAIL.AIDE.TITRE' | translate"
+              [paragraphes]="['STOCK_LOTS.LOTS.DETAIL.AIDE.P1' | translate, 'STOCK_LOTS.LOTS.DETAIL.AIDE.P2' | translate]"
+            />
+          </h1>
+        </div>
       </div>
       <div class="page-header__actions">
         <span class="badge" [ngClass]="statutBadge[l.statut]">{{ statutLabels[l.statut] }}</span>
       </div>
     </div>
 
-    <div class="form-card">
-      <fieldset class="form-section">
-        <legend>{{ 'STOCK_LOTS.LOTS.DETAIL.SECTION_IDENTITE' | translate }}</legend>
-        <div class="form-grid">
-          <div class="form-field">
-            <label>{{ 'STOCK_LOTS.LOTS.COL_PEREMPTION' | translate }}</label>
-            <span>{{ l.datePeremption ? (l.datePeremption | date: 'dd/MM/yyyy') : '—' }}</span>
+    @if (l.datePeremption) {
+      @let jours = joursAvantPeremption(l)!;
+      @let classe = classeBandeauPeremption(jours)!;
+      <div class="lot-peremption" [ngClass]="'lot-peremption--' + classe">
+        <span class="lot-peremption__icone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </span>
+        <div class="lot-peremption__texte">
+          <div class="lot-peremption__jours">
+            {{ clePeremption(jours) | translate: { jours: joursAffiches(jours) } }}
           </div>
-          <div class="form-field">
-            <label>{{ 'STOCK_LOTS.LOTS.COL_QUANTITE' | translate }}</label>
-            <span>{{ l.quantite }}</span>
-          </div>
-          <div class="form-field">
-            <label>{{ 'STOCK_LOTS.LOTS.DETAIL.PRIX_ACHAT_REEL' | translate }}</label>
-            <span>{{ l.prixAchatReel }}</span>
-          </div>
-          <div class="form-field">
-            <label>{{ 'STOCK_LOTS.LOTS.COL_FOURNISSEUR' | translate }}</label>
-            <span>{{ nomFournisseur(l) }}</span>
-          </div>
-          <div class="form-field">
-            <label>{{ 'STOCK_LOTS.LOTS.DETAIL.DATE_RECEPTION' | translate }}</label>
-            <span>{{ l.dateReception | date: 'dd/MM/yyyy' }}</span>
+          <div class="lot-peremption__date">
+            {{ 'STOCK_LOTS.LOTS.DETAIL.DATE_PEREMPTION' | translate }}
+            <span>{{ l.datePeremption | date: 'dd/MM/yyyy' }}</span>
           </div>
         </div>
-      </fieldset>
-    </div>
+      </div>
+    }
 
-    <div class="form-card form-card--wide">
-      <fieldset class="form-section">
-        <legend>{{ 'STOCK_LOTS.LOTS.DETAIL.SECTION_MOUVEMENTS' | translate }}</legend>
+    <div class="lot-grille">
+      <aside class="carte lot-stats">
+        <p class="lot-stats__titre">{{ 'STOCK_LOTS.LOTS.DETAIL.SECTION_IDENTITE' | translate }}</p>
+        <div class="lot-stat">
+          <div class="lot-stat__label">{{ 'STOCK_LOTS.LOTS.COL_QUANTITE' | translate }}</div>
+          <div class="lot-stat__valeur">{{ l.quantite }}</div>
+        </div>
+        <div class="lot-stat">
+          <div class="lot-stat__label">{{ 'STOCK_LOTS.LOTS.DETAIL.PRIX_ACHAT_REEL' | translate }}</div>
+          <div class="lot-stat__valeur">{{ l.prixAchatReel }}</div>
+        </div>
+        <div class="lot-stat">
+          <div class="lot-stat__label">{{ 'STOCK_LOTS.LOTS.COL_FOURNISSEUR' | translate }}</div>
+          <div class="lot-stat__valeur lot-stat__valeur--texte">{{ nomFournisseur(l) }}</div>
+        </div>
+        <div class="lot-stat">
+          <div class="lot-stat__label">{{ 'STOCK_LOTS.LOTS.DETAIL.DATE_RECEPTION' | translate }}</div>
+          <div class="lot-stat__valeur lot-stat__valeur--texte lot-stat__valeur--mono">
+            {{ l.dateReception | date: 'dd/MM/yyyy' }}
+          </div>
+        </div>
+      </aside>
+
+      <section class="carte lot-historique">
+        <div class="lot-historique__entete">
+          <h2>{{ 'STOCK_LOTS.LOTS.DETAIL.SECTION_MOUVEMENTS' | translate }}</h2>
+          @if (totalMouvements() > 0) {
+            <span class="lot-historique__compte">
+              {{ 'STOCK_LOTS.LOTS.DETAIL.COMPTE_MOUVEMENTS' | translate: { n: totalMouvements() } }}
+            </span>
+          }
+        </div>
+
         @if (mouvements().length === 0) {
           <p class="state-message">{{ 'STOCK_LOTS.LOTS.DETAIL.AUCUN_MOUVEMENT' | translate }}</p>
         } @else {
-          <div class="data-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>{{ 'STOCK_LOTS.LOTS.DETAIL.COL_DATE' | translate }}</th>
-                  <th>{{ 'STOCK_LOTS.LOTS.DETAIL.COL_TYPE' | translate }}</th>
-                  <th>{{ 'STOCK_LOTS.LOTS.DETAIL.COL_QUANTITE_MOUVEMENT' | translate }}</th>
-                  <th>{{ 'APPROVISIONNEMENT.RECEPTION.EMPLACEMENT' | translate }}</th>
-                  <th>{{ 'STOCK_LOTS.LOTS.DETAIL.COL_UTILISATEUR' | translate }}</th>
-                  <th>{{ 'STOCK_LOTS.LOTS.DETAIL.COL_DOCUMENT' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (mouvement of mouvements(); track mouvement._id) {
-                  <tr>
-                    <td>{{ mouvement.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
-                    <td>{{ typeMouvementLabels[mouvement.type] }}</td>
-                    <td>{{ mouvement.quantite > 0 ? '+' : '' }}{{ mouvement.quantite }}</td>
-                    <td>{{ emplacementLabels[mouvement.emplacement] }}</td>
-                    <td>{{ nomUtilisateur(mouvement) }}</td>
-                    <td>
-                      @if (lienDocument(mouvement); as lien) {
-                        <a [routerLink]="lien">{{ 'STOCK_LOTS.LOTS.DETAIL.VOIR_COMMANDE' | translate }}</a>
-                      } @else {
-                        —
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <ul class="lot-timeline">
+            @for (mouvement of mouvements(); track mouvement._id) {
+              @let categorie = categorieMouvement(mouvement);
+              <li class="lot-mouvement" [ngClass]="'lot-mouvement--' + categorie">
+                <span class="lot-mouvement__pastille">
+                  @switch (categorie) {
+                    @case ('entree') {
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12H8M13 6l-6 6 6 6" />
+                      </svg>
+                    }
+                    @case ('sortie') {
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12h13M11 6l6 6-6 6" />
+                      </svg>
+                    }
+                    @default {
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5" />
+                      </svg>
+                    }
+                  }
+                </span>
+                <div class="lot-mouvement__corps">
+                  <div class="lot-mouvement__ligne1">
+                    <span class="lot-mouvement__type">{{ typeMouvementLabels[mouvement.type] }}</span>
+                    <span class="lot-mouvement__quantite">{{ mouvement.quantite > 0 ? '+' : '' }}{{ mouvement.quantite }}</span>
+                  </div>
+                  <div class="lot-mouvement__meta">
+                    <time>{{ mouvement.createdAt | date: 'dd/MM/yyyy HH:mm' }}</time>
+                    <span class="lot-mouvement__sep">·</span>
+                    <span>{{ emplacementLabels[mouvement.emplacement] }}</span>
+                    <span class="lot-mouvement__sep">·</span>
+                    <span>{{ nomUtilisateur(mouvement) }}</span>
+                  </div>
+                  @if (mouvement.motif) {
+                    <div class="lot-mouvement__ref">{{ mouvement.motif }}</div>
+                  }
+                  @if (lienDocument(mouvement); as lien) {
+                    <a class="lot-mouvement__doc" [routerLink]="lien">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 3h7v7M21 3L10 14M21 14v7H3V3h7" />
+                      </svg>
+                      {{ (mouvement.documentType === 'Vente' ? 'STOCK_LOTS.LOTS.DETAIL.VOIR_VENTE' : 'STOCK_LOTS.LOTS.DETAIL.VOIR_COMMANDE') | translate }}
+                    </a>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+
+          <app-pagination
+            [page]="page()"
+            [totalPages]="totalPages()"
+            [limite]="limite()"
+            (pageChange)="changerPage($event)"
+            (limiteChange)="changerLimite($event)"
+          />
         }
-      </fieldset>
+      </section>
     </div>
   }
 </div>

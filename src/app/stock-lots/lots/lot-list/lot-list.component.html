@@ -17,14 +17,28 @@
       [(ngModel)]="recherche"
       [placeholder]="'STOCK_LOTS.LOTS.SEARCH_PLACEHOLDER' | translate"
     />
-    <select name="filtreStatut" [(ngModel)]="filtreStatut">
+    <select class="search-bar__input" name="filtreStatut" [(ngModel)]="filtreStatut">
       <option value="">{{ 'STOCK_LOTS.LOTS.FILTER_STATUT_TOUS' | translate }}</option>
       @for (option of statutOptions; track option.value) {
         <option [value]="option.value">{{ option.label }}</option>
       }
     </select>
-    <button class="btn-secondary" type="submit">{{ 'STOCK_LOTS.LOTS.SEARCH_BUTTON' | translate }}</button>
+    <button class="btn-secondary" type="submit"><app-action-icon nom="search" />{{ 'STOCK_LOTS.LOTS.SEARCH_BUTTON' | translate }}</button>
   </form>
+
+  <div class="filtres-bar">
+    <select name="filtreFournisseur" [(ngModel)]="filtreFournisseur" (change)="rechercher()">
+      <option value="">{{ 'STOCK_LOTS.LOTS.FILTER_FOURNISSEUR_TOUS' | translate }}</option>
+      @for (fournisseur of fournisseurs(); track fournisseur._id) {
+        <option [value]="fournisseur._id">{{ fournisseur.raisonSociale }}</option>
+      }
+    </select>
+    <select name="filtrePeremption" [(ngModel)]="filtrePeremption" (change)="rechercher()">
+      <option value="">{{ 'STOCK_LOTS.LOTS.FILTER_PEREMPTION_TOUS' | translate }}</option>
+      <option value="bientot">{{ 'STOCK_LOTS.LOTS.FILTER_PEREMPTION_BIENTOT' | translate }}</option>
+      <option value="urgent">{{ 'STOCK_LOTS.LOTS.FILTER_PEREMPTION_URGENT' | translate }}</option>
+    </select>
+  </div>
 
   @if (error()) {
     <p class="state-message state-message--error">{{ error() | translate }}</p>
@@ -69,7 +83,7 @@
                 <span class="badge" [ngClass]="statutBadge[lot.statut]">{{ statutLabels[lot.statut] }}</span>
               </td>
               <td class="data-table__actions">
-                <a [routerLink]="['/stock-lots/lots', lot._id]">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
+                <a [routerLink]="['/stock-lots/lots', lot._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
               </td>
             </tr>
           }

@@ -8,9 +8,10 @@ import { FournisseurService } from 'services/referentiel/fournisseur.service';
 import { FeedbackService } from 'services/core/feedback.service';
 import { ProduitInput } from 'core/types/Produit';
 import { Fournisseur } from 'core/types/Fournisseur';
-import { RAYON_OPTIONS, LISTE_REGLEMENTAIRE_OPTIONS } from 'core/structure/produit-labels';
+import { RAYON_OPTIONS, RAYON_LABELS, LISTE_REGLEMENTAIRE_OPTIONS, LISTE_REGLEMENTAIRE_LABELS } from 'core/structure/produit-labels';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 function modeleVide(): ProduitInput {
   return {
@@ -45,11 +46,15 @@ function modeleVide(): ProduitInput {
   };
 }
 
+/** Les 6 sections du formulaire — voir produit-form.component.html pour le rail de navigation qui s'appuie dessus. */
+type SectionId = 'identification' | 'classement' | 'reglementaire' | 'conservation' | 'economie' | 'gestion';
+
 @Component({
   selector: 'app-produit-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
   templateUrl: './produit-form.component.html',
+  styleUrl: './produit-form.component.scss',
 })
 export class ProduitFormComponent {
   private readonly produitService = inject(ProduitService);
@@ -59,12 +64,15 @@ export class ProduitFormComponent {
   private readonly router = inject(Router);
 
   readonly rayonOptions = RAYON_OPTIONS;
+  readonly rayonLabels = RAYON_LABELS;
   readonly listeOptions = LISTE_REGLEMENTAIRE_OPTIONS;
+  readonly listeLabels = LISTE_REGLEMENTAIRE_LABELS;
 
   readonly fournisseurs = signal<Fournisseur[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
+  readonly sectionActive = signal<SectionId>('identification');
 
   idEdition: string | null = null;
   modele: ProduitInput = modeleVide();
@@ -88,6 +96,27 @@ export class ProduitFormComponent {
         },
       });
     }
+  }
+
+  activerSection(section: SectionId): void {
+    this.sectionActive.set(section);
+  }
+
+  /** Sous-titre mono sous le nom (code interne · dosage · forme galénique) — omet les parties vides, jamais de séparateur orphelin. */
+  sousTitreIdentite(): string {
+    return [this.modele.codeInterne, this.modele.dosage, this.modele.formeGalenique].filter((v) => !!v).join(' · ');
+  }
+
+  classeChipListe(): string {
+    if (this.modele.listeReglementaire === 'stupefiant') return 'badge--danger';
+    if (this.modele.listeReglementaire === 'liste_I' || this.modele.listeReglementaire === 'liste_II') return 'badge--warning';
+    return 'badge--muted';
+  }
+
+  /** Repère de calcul affiché en section Économie — jamais utilisé pour écraser le prix de vente saisi, juste une aide visuelle. */
+  prixSuggere(): number | null {
+    if (!this.modele.prixAchatHT || !this.modele.coefficient) return null;
+    return Math.round(this.modele.prixAchatHT * this.modele.coefficient * 100) / 100;
   }
 
   submit(): void {

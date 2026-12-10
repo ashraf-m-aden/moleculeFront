@@ -11,6 +11,7 @@ import { LigneComptageInput } from 'core/types/Inventaire';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 import { ImportFichierComponent, LigneFichier } from 'shared/import-fichier/import-fichier.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 interface LigneComptageFormulaire {
   produitId: string;
@@ -33,7 +34,7 @@ interface LigneImporteeInventaire {
 @Component({
   selector: 'app-inventaire-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ImportFichierComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ImportFichierComponent, ActionIconComponent],
   templateUrl: './inventaire-form.component.html',
 })
 export class InventaireFormComponent {

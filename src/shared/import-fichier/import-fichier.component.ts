@@ -2,6 +2,7 @@ import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { Workbook } from 'exceljs';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 /** Une ligne de fichier Excel lue : valeur brute par en-tête de colonne. */
 export type LigneFichier = Record<string, string | number | Date>;
@@ -17,7 +18,7 @@ export type LigneFichier = Record<string, string | number | Date>;
 @Component({
   selector: 'app-import-fichier',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, ActionIconComponent],
   templateUrl: './import-fichier.component.html',
 })
 export class ImportFichierComponent {

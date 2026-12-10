@@ -9,9 +9,19 @@
     </h1>
     <div class="page-header__actions">
       <a class="btn-primary" routerLink="/approvisionnement/commandes/nouvelle">
+        <app-action-icon nom="plus" />
         {{ 'APPROVISIONNEMENT.COMMANDES.NEW_BUTTON' | translate }}
       </a>
     </div>
+  </div>
+
+  <div class="filtres-bar">
+    <select name="filtreCriticite" [(ngModel)]="filtreCriticite" (change)="rechercher()">
+      <option value="">{{ 'APPROVISIONNEMENT.REASSORT.FILTER_CRITICITE_TOUS' | translate }}</option>
+      <option value="rupture">{{ 'APPROVISIONNEMENT.REASSORT.RUPTURE' | translate }}</option>
+      <option value="indispensable">{{ 'APPROVISIONNEMENT.REASSORT.INDISPENSABLE' | translate }}</option>
+      <option value="sous_seuil">{{ 'APPROVISIONNEMENT.REASSORT.SOUS_SEUIL' | translate }}</option>
+    </select>
   </div>
 
   @if (error()) {

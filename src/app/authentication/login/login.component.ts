@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from 'services/core/auth.service';
 import { environment } from 'environments/environment';
 import { ROLE_OPTIONS, RoleOption } from 'core/structure/role';
+import { LogoComponent } from 'shared/logo/logo.component';
 
 // Mot de passe des comptes créés par `npm run seed:dev-roles` côté backend
 // (molecule-plus-back/app/scripts/seed-dev-roles.js) — voir ce fichier pour
@@ -17,7 +17,7 @@ const MOT_DE_PASSE_DEV = 'dev1234';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MatIconModule],
+  imports: [CommonModule, FormsModule, TranslateModule, LogoComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })

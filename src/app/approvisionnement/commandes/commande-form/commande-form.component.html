@@ -103,7 +103,7 @@
                     <td class="data-table__col-total">{{ totalLigne(ligne) | number }}</td>
                     <td class="data-table__col-actions data-table__actions">
                       <button type="button" (click)="supprimerLigne($index)" [disabled]="modele.lignes.length <= 1">
-                        {{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
+                        <app-action-icon nom="x" />{{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
                       </button>
                     </td>
                   </tr>
@@ -119,15 +119,15 @@
             </table>
           </div>
           <button class="btn-secondary" type="button" (click)="ajouterLigne()">
-            {{ 'APPROVISIONNEMENT.COMMANDES.FORM.ADD_LIGNE' | translate }}
+            <app-action-icon nom="plus" />{{ 'APPROVISIONNEMENT.COMMANDES.FORM.ADD_LIGNE' | translate }}
           </button>
         </fieldset>
       </div>
 
       <div class="form-actions">
-        <a class="btn-secondary" routerLink="/approvisionnement/commandes">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.CANCEL' | translate }}</a>
+        <a class="btn-secondary" routerLink="/approvisionnement/commandes"><app-action-icon nom="x" />{{ 'APPROVISIONNEMENT.COMMANDES.FORM.CANCEL' | translate }}</a>
         <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
-          {{ 'APPROVISIONNEMENT.COMMANDES.FORM.SAVE' | translate }}
+          <app-action-icon nom="check" />{{ 'APPROVISIONNEMENT.COMMANDES.FORM.SAVE' | translate }}
         </button>
       </div>
     </form>

@@ -6,13 +6,14 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ProduitService } from 'services/referentiel/produit.service';
 import { AuthService } from 'services/core/auth.service';
 import { ModuleName, hasModuleAccess } from 'core/structure/module-access';
-import { RAYON_LABELS } from 'core/structure/produit-labels';
+import { RAYON_LABELS, RAYON_OPTIONS, LISTE_REGLEMENTAIRE_OPTIONS } from 'core/structure/produit-labels';
 import { Produit } from 'core/types/Produit';
 import { RapportImport } from 'core/types/Import';
 import { CsvImportComponent } from 'shared/csv-import/csv-import.component';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
 import { ConfirmService } from 'shared/confirm/confirm.service';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 const LIMITE_PAR_PAGE_DEFAUT = 50;
 
@@ -52,7 +53,7 @@ const COLONNES_MODELE_PRODUITS = [
 @Component({
   selector: 'app-produit-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './produit-list.component.html',
 })
 export class ProduitListComponent {
@@ -62,6 +63,8 @@ export class ProduitListComponent {
   private readonly confirmService = inject(ConfirmService);
 
   readonly rayonLabels = RAYON_LABELS;
+  readonly rayonOptions = RAYON_OPTIONS;
+  readonly listeOptions = LISTE_REGLEMENTAIRE_OPTIONS;
   readonly colonnesModeleImport = COLONNES_MODELE_PRODUITS;
 
   readonly produits = signal<Produit[]>([]);
@@ -73,6 +76,10 @@ export class ProduitListComponent {
   readonly totalPages = signal(1);
   readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   recherche = '';
+  filtreRayon = '';
+  filtreListe = '';
+  filtreOrdonnance = false;
+  filtreIndispensable = false;
 
   constructor() {
     this.charger();
@@ -110,17 +117,27 @@ export class ProduitListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.produitService.listPagine({ q: this.recherche || undefined, page: this.page(), limite: this.limite() }).subscribe({
-      next: ({ items, total }) => {
-        this.produits.set(items);
-        this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('REFERENTIEL.PRODUITS.ERREUR_CHARGEMENT');
-        this.loading.set(false);
-      },
-    });
+    this.produitService
+      .listPagine({
+        q: this.recherche || undefined,
+        rayon: this.filtreRayon || undefined,
+        listeReglementaire: this.filtreListe || undefined,
+        ordonnanceObligatoire: this.filtreOrdonnance || undefined,
+        indispensable: this.filtreIndispensable || undefined,
+        page: this.page(),
+        limite: this.limite(),
+      })
+      .subscribe({
+        next: ({ items, total }) => {
+          this.produits.set(items);
+          this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('REFERENTIEL.PRODUITS.ERREUR_CHARGEMENT');
+          this.loading.set(false);
+        },
+      });
   }
 
   basculerActivation(produit: Produit): void {

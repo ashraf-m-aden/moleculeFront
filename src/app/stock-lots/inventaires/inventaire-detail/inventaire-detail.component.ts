@@ -13,6 +13,7 @@ import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
   standalone: true,
   imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
   templateUrl: './inventaire-detail.component.html',
+  styleUrl: './inventaire-detail.component.scss',
 })
 export class InventaireDetailComponent {
   private readonly inventaireService = inject(InventaireService);
@@ -48,6 +49,15 @@ export class InventaireDetailComponent {
   classeBadgeEcart(ligne: LigneInventaire): string {
     if (!ligne.lot) return 'badge--danger';
     return ligne.ecart === 0 ? 'badge--success' : 'badge--warning';
+  }
+
+  /** Non rapprochée = lot non reconnu par le système (ligne.lot null) — distinct d'un simple écart numérique, voir metier-officine.md §6.4 ("souvent une erreur de saisie"). */
+  estNonRapprochee(ligne: LigneInventaire): boolean {
+    return !ligne.lot;
+  }
+
+  nombreEcarts(inventaire: Inventaire): number {
+    return inventaire.lignes.filter((l) => l.ecart !== 0 || this.estNonRapprochee(l)).length;
   }
 
   private charger(): void {

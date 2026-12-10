@@ -9,11 +9,12 @@ import { UserCreateInput, UserUpdateInput } from 'core/types/User';
 import { ROLE_OPTIONS } from 'core/structure/role';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 @Component({
   selector: 'app-compte-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
   templateUrl: './compte-form.component.html',
 })
 export class CompteFormComponent {

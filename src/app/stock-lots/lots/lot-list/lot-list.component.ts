@@ -4,33 +4,33 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LotService } from 'services/stock-lots/lot.service';
+import { FournisseurService } from 'services/referentiel/fournisseur.service';
 import { STATUT_LOT_LABELS, STATUT_LOT_BADGE, STATUT_LOT_OPTIONS } from 'core/structure/lot-labels';
+import { joursAvantPeremption, classeBadgePeremption } from 'core/structure/peremption';
 import { Lot, ProduitLot } from 'core/types/Lot';
+import { Fournisseur } from 'core/types/Fournisseur';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
-// Paliers de surveillance de péremption — molecule-plus-front/docs/
-// metier-officine.md §7.3. Purement informatif à l'affichage : rien ici ne
-// modifie `statut`, qui reste un champ saisi/géré séparément (aucune tâche
-// planifiée ne le fait basculer automatiquement pour l'instant).
-const SEUIL_A_ECOULER_JOURS = 90;
-const SEUIL_A_RETIRER_JOURS = 30;
 const LIMITE_PAR_PAGE_DEFAUT = 50;
 
 @Component({
   selector: 'app-lot-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './lot-list.component.html',
 })
 export class LotListComponent {
   private readonly lotService = inject(LotService);
+  private readonly fournisseurService = inject(FournisseurService);
 
   readonly statutLabels = STATUT_LOT_LABELS;
   readonly statutBadge = STATUT_LOT_BADGE;
   readonly statutOptions = STATUT_LOT_OPTIONS;
 
   readonly lots = signal<Lot[]>([]);
+  readonly fournisseurs = signal<Fournisseur[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly page = signal(1);
@@ -38,8 +38,11 @@ export class LotListComponent {
   readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   recherche = '';
   filtreStatut = '';
+  filtreFournisseur = '';
+  filtrePeremption = '';
 
   constructor() {
+    this.fournisseurService.list().subscribe((fournisseurs) => this.fournisseurs.set(fournisseurs));
     this.charger();
   }
 
@@ -70,18 +73,12 @@ export class LotListComponent {
 
   /** Jours restants avant péremption, ou `null` si le lot n'en porte pas (parapharmacie par ex.). */
   joursAvantPeremption(lot: Lot): number | null {
-    if (!lot.datePeremption) return null;
-    const diff = new Date(lot.datePeremption).getTime() - Date.now();
-    return Math.floor(diff / 86400000);
+    return joursAvantPeremption(lot.datePeremption);
   }
 
   /** Classe de badge informative sur la proximité de péremption — distincte du badge de `statut`. */
   classeBadgePeremption(jours: number | null): string | null {
-    if (jours === null) return null;
-    if (jours < 0) return 'badge--danger';
-    if (jours <= SEUIL_A_RETIRER_JOURS) return 'badge--danger';
-    if (jours <= SEUIL_A_ECOULER_JOURS) return 'badge--warning';
-    return null;
+    return classeBadgePeremption(jours);
   }
 
   charger(): void {
@@ -89,7 +86,14 @@ export class LotListComponent {
     this.error.set(null);
 
     this.lotService
-      .listPagine({ q: this.recherche || undefined, statut: this.filtreStatut || undefined, page: this.page(), limite: this.limite() })
+      .listPagine({
+        q: this.recherche || undefined,
+        statut: this.filtreStatut || undefined,
+        fournisseur: this.filtreFournisseur || undefined,
+        peremption: (this.filtrePeremption as 'bientot' | 'urgent' | '') || undefined,
+        page: this.page(),
+        limite: this.limite(),
+      })
       .subscribe({
         next: ({ items, total }) => {
           this.lots.set(items);

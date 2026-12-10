@@ -10,9 +10,11 @@
     @if (peutGererCommandes()) {
       <div class="page-header__actions">
         <a class="btn-secondary" routerLink="/approvisionnement/reassort">
+          <app-action-icon nom="package" />
           {{ 'APPROVISIONNEMENT.REASSORT.TITLE' | translate }}
         </a>
         <a class="btn-primary" routerLink="/approvisionnement/commandes/nouvelle">
+          <app-action-icon nom="plus" />
           {{ 'APPROVISIONNEMENT.COMMANDES.NEW_BUTTON' | translate }}
         </a>
       </div>
@@ -26,8 +28,23 @@
         <option [value]="option.value">{{ option.label }}</option>
       }
     </select>
-    <button class="btn-secondary" type="submit">{{ 'APPROVISIONNEMENT.COMMANDES.SEARCH_BUTTON' | translate }}</button>
+    <button class="btn-secondary" type="submit"><app-action-icon nom="search" />{{ 'APPROVISIONNEMENT.COMMANDES.SEARCH_BUTTON' | translate }}</button>
   </form>
+
+  <div class="filtres-bar">
+    <select name="filtreFournisseur" [(ngModel)]="filtreFournisseur" (change)="rechercher()">
+      <option value="">{{ 'APPROVISIONNEMENT.COMMANDES.FILTER_FOURNISSEUR_TOUS' | translate }}</option>
+      @for (fournisseur of fournisseurs(); track fournisseur._id) {
+        <option [value]="fournisseur._id">{{ fournisseur.raisonSociale }}</option>
+      }
+    </select>
+    <span class="filtres-bar__plage">
+      {{ 'SHARED.FILTRES.DATE_DU' | translate }}
+      <input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" />
+      {{ 'SHARED.FILTRES.DATE_AU' | translate }}
+      <input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" />
+    </span>
+  </div>
 
   @if (error()) {
     <p class="state-message state-message--error">{{ error() | translate }}</p>
@@ -60,7 +77,7 @@
               </td>
               <td class="data-table__actions">
                 <a [routerLink]="['/approvisionnement/commandes', commande._id]">
-                  {{ 'APPROVISIONNEMENT.COMMANDES.VOIR' | translate }}
+                  <app-action-icon nom="eye" />{{ 'APPROVISIONNEMENT.COMMANDES.VOIR' | translate }}
                 </a>
               </td>
             </tr>

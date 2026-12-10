@@ -7,16 +7,21 @@ import { AuthService } from 'services/core/auth.service';
 import { hasAnyRole } from 'core/structure/role';
 import { ROLES_GESTION_COMMANDES } from 'core/structure/approvisionnement-roles';
 import { STATUT_COMMANDE_LABELS, STATUT_COMMANDE_BADGE } from 'core/structure/commande-fournisseur-labels';
-import { CommandeFournisseur, LigneCommandeFournisseur, ProduitLigneCommande } from 'core/types/CommandeFournisseur';
+import { CommandeFournisseur, LigneCommandeFournisseur, ProduitLigneCommande, StatutCommandeFournisseur } from 'core/types/CommandeFournisseur';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 import { ConfirmService } from 'shared/confirm/confirm.service';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
+
+/** Index de l'étape du stepper — "annulee" n'en fait pas partie, voir le bandeau dédié dans le template. */
+type EtapeId = 0 | 1 | 2 | 3;
 
 @Component({
   selector: 'app-commande-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
   templateUrl: './commande-detail.component.html',
+  styleUrl: './commande-detail.component.scss',
 })
 export class CommandeDetailComponent {
   private readonly commandeService = inject(CommandeFournisseurService);
@@ -48,12 +53,52 @@ export class CommandeDetailComponent {
     return typeof ligne.produit === 'string' ? ligne.produit : (ligne.produit as ProduitLigneCommande).nom;
   }
 
+  /** `null` si le produit n'est pas peuplé (ne devrait pas arriver sur cette route, mais défensif). */
+  produitDe(ligne: LigneCommandeFournisseur): ProduitLigneCommande | null {
+    return typeof ligne.produit === 'string' ? null : (ligne.produit as ProduitLigneCommande);
+  }
+
   nomFournisseur(commande: CommandeFournisseur): string {
     return typeof commande.fournisseur === 'string' ? commande.fournisseur : commande.fournisseur.raisonSociale;
   }
 
   reliquat(ligne: LigneCommandeFournisseur): number {
     return ligne.quantiteCommandee - ligne.quantiteRecue;
+  }
+
+  /** Pourcentage de remplissage de la barre de réception d'une ligne. */
+  progressionLigne(ligne: LigneCommandeFournisseur): number {
+    if (ligne.quantiteCommandee <= 0) return 0;
+    return Math.min(100, Math.round((ligne.quantiteRecue / ligne.quantiteCommandee) * 100));
+  }
+
+  totalCommande(commande: CommandeFournisseur): number {
+    return commande.lignes.reduce((somme, l) => somme + l.quantiteCommandee, 0);
+  }
+
+  totalRecu(commande: CommandeFournisseur): number {
+    return commande.lignes.reduce((somme, l) => somme + l.quantiteRecue, 0);
+  }
+
+  /**
+   * Étape du stepper — "Réception" couvre à la fois partiellement_livree et
+   * livree (passer à "Soldée" reste une action manuelle séparée, voir
+   * peutClore()/clore() : la commande ne quitte pas l'étape Réception tant
+   * que ce geste n'a pas été fait, même une fois tout reçu).
+   */
+  etapeCourante(statut: StatutCommandeFournisseur): EtapeId {
+    switch (statut) {
+      case 'brouillon':
+        return 0;
+      case 'envoyee':
+        return 1;
+      case 'livree':
+        return 2;
+      case 'soldee':
+        return 3;
+      default:
+        return 2; // partiellement_livree
+    }
   }
 
   peutModifier(): boolean {

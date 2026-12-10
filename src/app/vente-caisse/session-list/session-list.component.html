@@ -9,6 +9,31 @@
     </h1>
   </div>
 
+  <form class="search-bar" (ngSubmit)="rechercher()">
+    <input
+      class="search-bar__input"
+      type="text"
+      name="filtrePoste"
+      [(ngModel)]="filtrePoste"
+      [placeholder]="'VENTE_CAISSE.SESSIONS.FILTER_POSTE_PLACEHOLDER' | translate"
+    />
+    <button class="btn-secondary" type="submit"><app-action-icon nom="search" />{{ 'STOCK_LOTS.LOTS.SEARCH_BUTTON' | translate }}</button>
+  </form>
+
+  <div class="filtres-bar">
+    <select name="filtreStatut" [(ngModel)]="filtreStatut" (change)="rechercher()">
+      <option value="">{{ 'VENTE_CAISSE.SESSIONS.FILTER_STATUT_TOUS' | translate }}</option>
+      <option value="ouverte">{{ 'VENTE_CAISSE.SESSIONS.STATUT_OUVERTE' | translate }}</option>
+      <option value="fermee">{{ 'VENTE_CAISSE.SESSIONS.STATUT_FERMEE' | translate }}</option>
+    </select>
+    <span class="filtres-bar__plage">
+      {{ 'SHARED.FILTRES.DATE_DU' | translate }}
+      <input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" />
+      {{ 'SHARED.FILTRES.DATE_AU' | translate }}
+      <input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" />
+    </span>
+  </div>
+
   @if (error()) {
     <p class="state-message state-message--error">{{ error() | translate }}</p>
   }
@@ -55,7 +80,7 @@
                 }
               </td>
               <td class="data-table__actions">
-                <a [routerLink]="['/vente-caisse/sessions', session._id]">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
+                <a [routerLink]="['/vente-caisse/sessions', session._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
               </td>
             </tr>
           }

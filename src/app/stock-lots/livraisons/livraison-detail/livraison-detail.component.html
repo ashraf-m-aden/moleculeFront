@@ -10,70 +10,75 @@
     <div class="page-header">
       <div class="page-header__title-group">
         <app-retour-bouton vers="/stock-lots/livraisons" />
-        <h1>
-          {{ 'STOCK_LOTS.LIVRAISONS.DETAIL.TITLE' | translate }} — {{ l.dateReception | date: 'dd/MM/yyyy HH:mm' }}
-          <app-aide-bouton
-            [titre]="'STOCK_LOTS.LIVRAISONS.DETAIL.AIDE.TITRE' | translate"
-            [paragraphes]="['STOCK_LOTS.LIVRAISONS.DETAIL.AIDE.P1' | translate]"
-          />
-        </h1>
+        <div class="livraison-titre">
+          <span class="livraison-titre__eyebrow">{{ 'STOCK_LOTS.LIVRAISONS.DETAIL.EYEBROW' | translate }}</span>
+          <h1>
+            {{ nomFournisseur(l) }}
+            <app-aide-bouton
+              [titre]="'STOCK_LOTS.LIVRAISONS.DETAIL.AIDE.TITRE' | translate"
+              [paragraphes]="['STOCK_LOTS.LIVRAISONS.DETAIL.AIDE.P1' | translate]"
+            />
+          </h1>
+          <p class="livraison-titre__sous">
+            {{ 'STOCK_LOTS.LIVRAISONS.DETAIL.RECUE_LE' | translate }} <time>{{ l.dateReception | date: 'dd/MM/yyyy HH:mm' }}</time>
+            <span class="sep">·</span>
+            {{ nomUtilisateur(l) }}
+            <span class="sep">·</span>
+            <a [routerLink]="['/approvisionnement/commandes', l.commandeFournisseur]">{{ 'STOCK_LOTS.LIVRAISONS.DETAIL.VOIR_COMMANDE' | translate }}</a>
+          </p>
+        </div>
       </div>
     </div>
 
-    <div class="form-card">
-      <fieldset class="form-section">
-        <legend>{{ 'STOCK_LOTS.LIVRAISONS.DETAIL.SECTION_IDENTITE' | translate }}</legend>
-        <div class="form-grid">
-          <div class="form-field">
-            <label>{{ 'STOCK_LOTS.LIVRAISONS.COL_FOURNISSEUR' | translate }}</label>
-            <span>{{ nomFournisseur(l) }}</span>
-          </div>
-          <div class="form-field">
-            <label>{{ 'STOCK_LOTS.LIVRAISONS.COL_UTILISATEUR' | translate }}</label>
-            <span>{{ nomUtilisateur(l) }}</span>
-          </div>
-          <div class="form-field">
-            <label>{{ 'STOCK_LOTS.LIVRAISONS.DETAIL.COMMANDE' | translate }}</label>
-            <a [routerLink]="['/approvisionnement/commandes', l.commandeFournisseur]">{{ 'STOCK_LOTS.LIVRAISONS.DETAIL.VOIR_COMMANDE' | translate }}</a>
-          </div>
-        </div>
-      </fieldset>
-    </div>
+    <div class="carte">
+      <div class="section-titre">
+        <h2>{{ 'STOCK_LOTS.LIVRAISONS.DETAIL.SECTION_LOTS' | translate }}</h2>
+        <span>{{ 'STOCK_LOTS.LIVRAISONS.DETAIL.COMPTE_LOTS' | translate: { n: l.lots.length } }}</span>
+      </div>
 
-    <div class="form-card form-card--wide">
-      <fieldset class="form-section">
-        <legend>{{ 'STOCK_LOTS.LIVRAISONS.DETAIL.SECTION_LOTS' | translate }}</legend>
-        <div class="data-table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>{{ 'STOCK_LOTS.LOTS.COL_PRODUIT' | translate }}</th>
-                <th>{{ 'STOCK_LOTS.LOTS.COL_NUMERO_LOT' | translate }}</th>
-                <th>{{ 'STOCK_LOTS.LOTS.COL_PEREMPTION' | translate }}</th>
-                <th>{{ 'STOCK_LOTS.LOTS.COL_QUANTITE' | translate }}</th>
-                <th>{{ 'APPROVISIONNEMENT.RECEPTION.PRIX_ACHAT_REEL' | translate }}</th>
-                <th>{{ 'APPROVISIONNEMENT.RECEPTION.EMPLACEMENT' | translate }}</th>
-                <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_ACTIONS' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (ligne of l.lots; track ligne.lot) {
-                <tr>
-                  <td>{{ produitDe(ligne).nom }} <span class="state-message">({{ produitDe(ligne).codeInterne }})</span></td>
-                  <td>{{ ligne.numeroLot }}</td>
-                  <td>{{ ligne.datePeremption ? (ligne.datePeremption | date: 'dd/MM/yyyy') : '—' }}</td>
-                  <td>{{ ligne.quantite }}</td>
-                  <td>{{ ligne.prixAchatReel }}</td>
-                  <td>{{ emplacementLabels[ligne.emplacement] }}</td>
-                  <td class="data-table__actions">
-                    <a [routerLink]="['/stock-lots/lots', ligne.lot]">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </fieldset>
+      <div class="lots-liste">
+        @for (ligne of l.lots; track ligne.lot) {
+          <div class="lot-carte">
+            <div class="lot-carte__principal">
+              <div class="lot-carte__nom">{{ produitDe(ligne).nom }}</div>
+              <div class="lot-carte__meta">
+                <span class="mono">{{ produitDe(ligne).codeInterne }}</span>
+                <span class="sep">·</span>
+                <span class="mono">{{ ligne.numeroLot }}</span>
+                <span class="sep">·</span>
+                <span class="chip-emplacement">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2" /></svg>
+                  {{ emplacementLabels[ligne.emplacement] }}
+                </span>
+              </div>
+            </div>
+            <div class="lot-carte__chiffres">
+              <div class="lot-carte__chiffre">
+                <div class="lot-carte__chiffre-label">{{ 'STOCK_LOTS.LOTS.COL_PEREMPTION' | translate }}</div>
+                <div class="lot-carte__chiffre-valeur lot-carte__chiffre-valeur--date">
+                  @if (ligne.datePeremption) {
+                    {{ ligne.datePeremption | date: 'dd/MM/yyyy' }}
+                    @if (classeBadgePeremption(ligne); as classe) {
+                      <span class="badge" [ngClass]="classe">!</span>
+                    }
+                  } @else {
+                    —
+                  }
+                </div>
+              </div>
+              <div class="lot-carte__chiffre">
+                <div class="lot-carte__chiffre-label">{{ 'STOCK_LOTS.LOTS.COL_QUANTITE' | translate }}</div>
+                <div class="lot-carte__chiffre-valeur">{{ ligne.quantite }}</div>
+              </div>
+              <div class="lot-carte__chiffre">
+                <div class="lot-carte__chiffre-label">{{ 'APPROVISIONNEMENT.RECEPTION.PRIX_ACHAT_REEL' | translate }}</div>
+                <div class="lot-carte__chiffre-valeur">{{ ligne.prixAchatReel | number }}</div>
+              </div>
+            </div>
+            <a class="lot-carte__lien" [routerLink]="['/stock-lots/lots', ligne.lot]">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }} →</a>
+          </div>
+        }
+      </div>
     </div>
   }
 </div>

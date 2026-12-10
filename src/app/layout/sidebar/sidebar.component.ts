@@ -7,11 +7,12 @@ import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from 'services/core/auth.service';
 import { accessibleDashboardModules } from 'core/structure/dashboard-modules';
 import { ModuleIconComponent } from 'shared/module-icon/module-icon.component';
+import { LogoComponent } from 'shared/logo/logo.component';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, TranslateModule, ModuleIconComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive, TranslateModule, ModuleIconComponent, LogoComponent],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
 })

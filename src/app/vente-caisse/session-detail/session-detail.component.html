@@ -10,13 +10,25 @@
     <div class="page-header">
       <div class="page-header__title-group">
         <app-retour-bouton vers="/vente-caisse/sessions" />
-        <h1>
-          {{ s.poste }}
-          <app-aide-bouton
-            [titre]="'VENTE_CAISSE.SESSIONS.DETAIL.AIDE.TITRE' | translate"
-            [paragraphes]="['VENTE_CAISSE.SESSIONS.DETAIL.AIDE.P1' | translate, 'VENTE_CAISSE.SESSIONS.DETAIL.AIDE.P2' | translate]"
-          />
-        </h1>
+        <div class="session-titre">
+          <span class="session-titre__eyebrow">{{ 'VENTE_CAISSE.SESSIONS.DETAIL.EYEBROW' | translate }}</span>
+          <h1>
+            {{ s.poste }}
+            <app-aide-bouton
+              [titre]="'VENTE_CAISSE.SESSIONS.DETAIL.AIDE.TITRE' | translate"
+              [paragraphes]="['VENTE_CAISSE.SESSIONS.DETAIL.AIDE.P1' | translate, 'VENTE_CAISSE.SESSIONS.DETAIL.AIDE.P2' | translate]"
+            />
+          </h1>
+          <p class="session-titre__sous">
+            {{ nomUtilisateur(s) }}
+            <span class="sep">·</span>
+            {{ 'VENTE_CAISSE.SESSIONS.COL_OUVERTURE' | translate }} <time>{{ s.dateOuverture | date: 'dd/MM/yyyy HH:mm' }}</time>
+            @if (s.dateFermeture) {
+              <span class="sep">·</span>
+              {{ 'VENTE_CAISSE.SESSIONS.DETAIL.FERMETURE' | translate }} <time>{{ s.dateFermeture | date: 'dd/MM/yyyy HH:mm' }}</time>
+            }
+          </p>
+        </div>
       </div>
       <div class="page-header__actions">
         @if (s.statut === 'ouverte') {
@@ -27,93 +39,128 @@
       </div>
     </div>
 
-    <div class="form-card">
-      <fieldset class="form-section">
-        <legend>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.SECTION_IDENTITE' | translate }}</legend>
-        <div class="form-grid">
-          <div class="form-field">
-            <label>{{ 'VENTE_CAISSE.VENTES.COL_UTILISATEUR' | translate }}</label>
-            <span>{{ nomUtilisateur(s) }}</span>
-          </div>
-          <div class="form-field">
-            <label>{{ 'VENTE_CAISSE.SESSIONS.COL_OUVERTURE' | translate }}</label>
-            <span>{{ s.dateOuverture | date: 'dd/MM/yyyy HH:mm' }}</span>
-          </div>
-          <div class="form-field">
-            <label>{{ 'VENTE_CAISSE.ACCUEIL.FOND_CAISSE' | translate }}</label>
-            <span>{{ s.fondCaisseOuverture | number }}</span>
-          </div>
-          @if (s.dateFermeture) {
-            <div class="form-field">
-              <label>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.FERMETURE' | translate }}</label>
-              <span>{{ s.dateFermeture | date: 'dd/MM/yyyy HH:mm' }}</span>
-            </div>
-          }
-        </div>
-      </fieldset>
+    <div class="fond-caisse">
+      <span class="fond-caisse__icone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="13" rx="2" /><circle cx="12" cy="12.5" r="2.5" /><path d="M6 6V4a2 2 0 012-2h8a2 2 0 012 2v2" />
+        </svg>
+      </span>
+      <span class="fond-caisse__label">{{ 'VENTE_CAISSE.ACCUEIL.FOND_CAISSE' | translate }}</span>
+      <span class="fond-caisse__valeur">{{ s.fondCaisseOuverture | number }}</span>
     </div>
 
     @if (s.statut === 'fermee') {
-      <div class="form-card form-card--wide">
-        <fieldset class="form-section">
-          <legend>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.SECTION_RAPPROCHEMENT' | translate }}</legend>
-          <div class="data-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MOYEN' | translate }}</th>
-                  <th>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COL_THEORIQUE' | translate }}</th>
-                  <th>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COL_COMPTE' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (ligne of s.theoriqueFermeture; track $index) {
-                  <tr>
-                    <td>{{ nomTypePaiement(ligne) }}</td>
-                    <td>{{ ligne.montant | number }}</td>
-                    <td>{{ comptePourLigne(s, ligne) | number }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+      <div class="carte">
+        <div class="section-titre">
+          <h2>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.SECTION_RAPPROCHEMENT' | translate }}</h2>
+        </div>
+
+        @let ecartTotal = s.ecartTotal ?? 0;
+        <div class="ecart-bandeau" [class.ecart-bandeau--ok]="ecartTotal === 0" [class.ecart-bandeau--probleme]="ecartTotal !== 0">
+          <span class="ecart-bandeau__icone">
+            @if (ecartTotal === 0) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9L2.5 17a1.5 1.5 0 001.3 2.2h16.4a1.5 1.5 0 001.3-2.2L13.7 3.9a1.5 1.5 0 00-2.6 0z" /></svg>
+            }
+          </span>
+          <div class="ecart-bandeau__texte">
+            <div class="ecart-bandeau__montant">
+              {{ 'VENTE_CAISSE.SESSIONS.DETAIL.ECART_TOTAL' | translate }} : {{ ecartTotal > 0 ? '+' : '' }}{{ ecartTotal | number }}
+            </div>
+            <div class="ecart-bandeau__sub">
+              {{ (ecartTotal === 0 ? 'VENTE_CAISSE.SESSIONS.DETAIL.ECART_SOUS_TEXTE_OK' : 'VENTE_CAISSE.SESSIONS.DETAIL.ECART_SOUS_TEXTE_PROBLEME') | translate }}
+            </div>
           </div>
-          <p class="state-message" [class.state-message--error]="s.ecartTotal !== 0">
-            {{ 'VENTE_CAISSE.SESSIONS.DETAIL.ECART_TOTAL' | translate }} :
-            {{ s.ecartTotal! > 0 ? '+' : '' }}{{ s.ecartTotal }}
-          </p>
-        </fieldset>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MOYEN' | translate }}</th>
+                <th>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COL_THEORIQUE' | translate }}</th>
+                <th>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COL_COMPTE' | translate }}</th>
+                <th>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COL_ECART' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ligne of lignesRapprochement(s); track ligne.code) {
+                <tr>
+                  <td>{{ ligne.nom }}</td>
+                  <td>{{ ligne.theorique | number }}</td>
+                  <td>{{ ligne.compte | number }}</td>
+                  <td>
+                    @if (ligne.ecart === 0) {
+                      <span class="ecart-valeur ecart-valeur--ok">0</span>
+                    } @else {
+                      <span class="ecart-valeur" [class.ecart-valeur--pos]="ligne.ecart > 0" [class.ecart-valeur--neg]="ligne.ecart < 0">
+                        {{ ligne.ecart > 0 ? '+' : '' }}{{ ligne.ecart | number }}
+                      </span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     } @else if (peutFermer()) {
-      <div class="form-card form-card--wide">
-        <fieldset class="form-section">
-          <legend>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.SECTION_FERMETURE' | translate }}</legend>
-          <p class="state-message">{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COMPTAGE_INTRO' | translate }}</p>
-          <div class="data-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>{{ 'VENTE_CAISSE.COMPTOIR.COL_MOYEN' | translate }}</th>
-                  <th>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COL_COMPTE' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (ligne of comptage; track ligne.typePaiement; let index = $index) {
-                  <tr>
-                    <td>{{ typesPaiement()[index]?.nom }}</td>
-                    <td>
-                      <input type="number" min="0" step="1" [name]="'comptage' + index" [(ngModel)]="ligne.montant" />
-                    </td>
-                  </tr>
+      <div class="carte">
+        <div class="section-titre">
+          <h2>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.SECTION_FERMETURE' | translate }}</h2>
+          <p>{{ 'VENTE_CAISSE.SESSIONS.DETAIL.COMPTAGE_INTRO' | translate }}</p>
+        </div>
+
+        @if (ligneEspeces(); as especes) {
+          <div class="moyen-carte moyen-carte--especes">
+            <span class="moyen-carte__nom">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="13" rx="2" /><circle cx="12" cy="12.5" r="2.5" />
+              </svg>
+              {{ especes.nom }}
+            </span>
+            <input type="number" min="0" step="1" name="comptageEspeces" [(ngModel)]="especes.montant" placeholder="0" />
+          </div>
+        }
+
+        @for (groupe of ORDRE_GROUPES; track groupe) {
+          @if (comptageParGroupe(groupe).length > 0) {
+            <div class="groupe">
+              <div class="groupe__entete">
+                @switch (groupe) {
+                  @case ('cartes') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg>
+                  }
+                  @case ('mobile') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M10 18h4" /></svg>
+                  }
+                  @case ('international') {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 010 20a15 15 0 010-20" /></svg>
+                  }
+                  @default {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /></svg>
+                  }
                 }
-              </tbody>
-            </table>
-          </div>
-          <div class="form-actions">
-            <button class="btn-primary" type="button" [disabled]="saving()" (click)="fermer()">
-              {{ 'VENTE_CAISSE.SESSIONS.DETAIL.ACTION_FERMER' | translate }}
-            </button>
-          </div>
-        </fieldset>
+                {{ LIBELLE_GROUPE[groupe] | translate }}
+              </div>
+              <div class="grille-moyens">
+                @for (ligne of comptageParGroupe(groupe); track ligne.typePaiement) {
+                  <div class="moyen-carte">
+                    <span class="moyen-carte__nom">{{ ligne.nom }}</span>
+                    <input type="number" min="0" step="1" [name]="'comptage' + ligne.typePaiement" [(ngModel)]="ligne.montant" placeholder="0" />
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+
+        <div class="form-actions">
+          <button class="btn-primary" type="button" [disabled]="saving()" (click)="fermer()">
+            <app-action-icon nom="lock" />{{ 'VENTE_CAISSE.SESSIONS.DETAIL.ACTION_FERMER' | translate }}
+          </button>
+        </div>
       </div>
     }
   }

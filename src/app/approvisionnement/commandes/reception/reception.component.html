@@ -112,7 +112,7 @@
 
       <div class="form-actions">
         <a class="btn-primary" [routerLink]="['/approvisionnement/commandes', r.commande._id]">
-          {{ 'APPROVISIONNEMENT.RECEPTION.TERMINER' | translate }}
+          <app-action-icon nom="check" />{{ 'APPROVISIONNEMENT.RECEPTION.TERMINER' | translate }}
         </a>
       </div>
     </div>
@@ -188,7 +188,7 @@
           </div>
           <div class="form-actions">
             <button class="btn-primary" type="button" (click)="validerImport()">
-              {{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.VALIDER' | translate }}
+              <app-action-icon nom="check" />{{ 'APPROVISIONNEMENT.RECEPTION.IMPORT.VALIDER' | translate }}
             </button>
           </div>
         </fieldset>
@@ -286,7 +286,7 @@
                       </td>
                       <td class="data-table__actions">
                         <button type="button" (click)="supprimerLot(ligne, lotIndex)">
-                          {{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
+                          <app-action-icon nom="x" />{{ 'APPROVISIONNEMENT.COMMANDES.FORM.REMOVE_LIGNE' | translate }}
                         </button>
                       </td>
                     </tr>
@@ -296,15 +296,17 @@
             </div>
           }
           <button class="btn-secondary" type="button" (click)="ajouterLot(ligne)">
-            {{ 'APPROVISIONNEMENT.RECEPTION.ADD_LOT' | translate }}
+            <app-action-icon nom="plus" />{{ 'APPROVISIONNEMENT.RECEPTION.ADD_LOT' | translate }}
           </button>
         </fieldset>
       }
 
       <div class="form-actions">
-        <a class="btn-secondary" [routerLink]="['/approvisionnement/commandes', id]">{{ 'APPROVISIONNEMENT.COMMANDES.FORM.CANCEL' | translate }}</a>
+        <a class="btn-secondary" [routerLink]="['/approvisionnement/commandes', id]">
+          <app-action-icon nom="x" />{{ 'APPROVISIONNEMENT.COMMANDES.FORM.CANCEL' | translate }}
+        </a>
         <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
-          {{ 'APPROVISIONNEMENT.RECEPTION.SUBMIT' | translate }}
+          <app-action-icon nom="check" />{{ 'APPROVISIONNEMENT.RECEPTION.SUBMIT' | translate }}
         </button>
       </div>
     </form>

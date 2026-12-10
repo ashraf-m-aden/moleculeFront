@@ -9,13 +9,14 @@ import { Livraison } from 'core/types/Livraison';
 import { Fournisseur } from 'core/types/Fournisseur';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 const LIMITE_PAR_PAGE_DEFAUT = 50;
 
 @Component({
   selector: 'app-livraison-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './livraison-list.component.html',
 })
 export class LivraisonListComponent {
@@ -30,6 +31,8 @@ export class LivraisonListComponent {
   readonly totalPages = signal(1);
   readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   filtreFournisseur = '';
+  filtreDateDebut = '';
+  filtreDateFin = '';
 
   constructor() {
     this.fournisseurService.list().subscribe((fournisseurs) => this.fournisseurs.set(fournisseurs));
@@ -65,7 +68,13 @@ export class LivraisonListComponent {
     this.error.set(null);
 
     this.livraisonService
-      .listPagine({ fournisseur: this.filtreFournisseur || undefined, page: this.page(), limite: this.limite() })
+      .listPagine({
+        fournisseur: this.filtreFournisseur || undefined,
+        dateDebut: this.filtreDateDebut || undefined,
+        dateFin: this.filtreDateFin || undefined,
+        page: this.page(),
+        limite: this.limite(),
+      })
       .subscribe({
         next: ({ items, total }) => {
           this.livraisons.set(items);

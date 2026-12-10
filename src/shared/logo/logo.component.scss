@@ -1,0 +1,108 @@
+@use 'assets/scss/tokens' as *;
+
+// Couleurs de la charte Molecule+ — volontairement indépendantes de la
+// palette de l'app (_theme-vars.scss), voir le commentaire de logo.component.ts.
+$logo-vert-accent: #0b7a5e;
+$logo-vert-clair: #34d399;
+$logo-bleu-nuit: #0f172a;
+$logo-blanc: #ffffff;
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-3;
+}
+
+.logo__symbole {
+  flex: none;
+  display: block;
+}
+
+.logo__liaison {
+  fill: none;
+}
+
+.logo__nom {
+  font-family: 'Space Grotesk', $font-primary;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.logo__plus {
+  font-weight: 700;
+}
+
+// ---------- principal (fond blanc/clair) ----------
+.logo--principal {
+  .logo__liaison {
+    stroke: $logo-bleu-nuit;
+  }
+  .logo__atome-base {
+    fill: $logo-bleu-nuit;
+  }
+  .logo__atome-central,
+  .logo__atome-accent {
+    fill: $logo-vert-accent;
+  }
+  .logo__nom {
+    color: $logo-bleu-nuit;
+  }
+  .logo__plus {
+    color: $logo-vert-accent;
+  }
+}
+
+// ---------- fond sombre (bleu nuit) ----------
+.logo--sombre {
+  .logo__liaison {
+    stroke: $logo-blanc;
+  }
+  .logo__atome-base {
+    fill: $logo-blanc;
+  }
+  .logo__atome-central,
+  .logo__atome-accent {
+    fill: $logo-vert-clair;
+  }
+  .logo__nom {
+    color: $logo-blanc;
+  }
+  .logo__plus {
+    color: $logo-vert-clair;
+  }
+}
+
+// ---------- icône d'application (carré vert accent) ----------
+.logo--icone {
+  .logo__fond {
+    fill: $logo-vert-accent;
+  }
+  .logo__liaison {
+    stroke: $logo-blanc;
+  }
+  .logo__atome-base,
+  .logo__atome-accent {
+    fill: $logo-blanc;
+  }
+  .logo__atome-central {
+    fill: $logo-bleu-nuit;
+  }
+}
+
+// ---------- monochrome (posé sur un fond vert de la marque) ----------
+.logo--monochrome {
+  .logo__liaison {
+    stroke: $logo-blanc;
+  }
+  .logo__atome-base,
+  .logo__atome-accent,
+  .logo__atome-central {
+    fill: $logo-blanc;
+  }
+  .logo__nom,
+  .logo__plus {
+    color: $logo-blanc;
+  }
+}

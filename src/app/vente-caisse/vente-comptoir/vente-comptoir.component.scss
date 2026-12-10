@@ -68,6 +68,21 @@
 .comptoir__candidats {
   margin-bottom: $spacing-4;
 }
+.comptoir__candidat-row {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: $color-primary-lighter;
+  }
+}
+.comptoir__candidat-plus {
+  width: 32px;
+  text-align: center;
+  font-weight: $font-bold;
+  font-size: $font-md;
+  color: $color-primary;
+}
 
 .comptoir__grid {
   display: grid;
@@ -293,38 +308,100 @@
   }
 }
 
-.comptoir-prow {
-  display: flex;
-  align-items: center;
-  gap: $spacing-2;
-  margin-bottom: $spacing-2;
+.comptoir-pay__entete {
+  margin-bottom: $spacing-4;
 
-  select {
-    flex: 1 1 40%;
-  }
-  input {
-    flex: 1 1 25%;
+  h2 {
+    margin: 0 0 $spacing-1;
   }
 }
-.comptoir-prow__rendu {
-  font-family: $font-mono;
-  color: $color-success-dark;
-  font-weight: $font-semibold;
-  white-space: nowrap;
+.comptoir-pay__total-du {
+  margin: 0;
+  font-size: $font-sm;
+  color: $color-text-muted;
+
+  strong {
+    font-size: $font-md;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+  }
+}
+
+.comptoir-paylist {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  margin-bottom: $spacing-3;
+}
+.comptoir-paycard {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-3;
+  padding: $spacing-3;
+  border: 1.5px solid $color-border-medium;
+  border-radius: $radius-lg;
+  background: $color-bg-secondary;
+}
+.comptoir-paycard--especes {
+  background: rgba(var(--color-success-rgb), 0.07);
+}
+.comptoir-paycard__champs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+.comptoir-paycard__montants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+}
+.comptoir-paycard__champ {
+  flex: 1 1 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  span {
+    font-size: $font-xs;
+    color: $color-text-muted;
+  }
+}
+
+.comptoir-pay__ajouter {
+  width: 100%;
+  padding: $spacing-3;
+  margin-bottom: $spacing-3;
+  border: 1.5px dashed $color-border-dark;
+  border-radius: $radius-lg;
+  background: none;
+  color: $color-text-secondary;
+  font-size: $font-sm;
+  font-weight: $font-medium;
+  cursor: pointer;
+
+  span {
+    font-weight: $font-bold;
+  }
 }
 
 .comptoir-reste {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  padding: $spacing-3 $spacing-4;
+  align-items: center;
+  padding: $spacing-4;
   border-radius: $radius-md;
-  margin-top: $spacing-3;
   background: $color-bg-secondary;
 
+  span {
+    font-size: $font-xs;
+    font-weight: $font-semibold;
+    color: $color-text-muted;
+  }
   strong {
-    font-family: $font-mono;
-    font-size: $font-xl;
+    font-size: $font-2xl;
+    font-weight: $font-bold;
   }
 }
 .comptoir-reste--ok strong {

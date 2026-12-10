@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from 'services/core/auth.service';
@@ -8,13 +9,14 @@ import { ModuleName, hasModuleAccess } from 'core/structure/module-access';
 import { InventaireResume } from 'core/types/Inventaire';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 const LIMITE_PAR_PAGE_DEFAUT = 50;
 
 @Component({
   selector: 'app-inventaire-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './inventaire-list.component.html',
 })
 export class InventaireListComponent {
@@ -27,6 +29,9 @@ export class InventaireListComponent {
   readonly page = signal(1);
   readonly totalPages = signal(1);
   readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
+  filtreDateDebut = '';
+  filtreDateFin = '';
+  filtreAvecEcarts = false;
 
   constructor() {
     this.charger();
@@ -43,6 +48,11 @@ export class InventaireListComponent {
     this.charger();
   }
 
+  rechercher(): void {
+    this.page.set(1);
+    this.charger();
+  }
+
   peutCompter(): boolean {
     return hasModuleAccess(this.authService.user()?.roles ?? [], ModuleName.STOCK_LOTS, 'ecriture');
   }
@@ -55,16 +65,24 @@ export class InventaireListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.inventaireService.listPagine({ page: this.page(), limite: this.limite() }).subscribe({
-      next: ({ items, total }) => {
-        this.inventaires.set(items);
-        this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('STOCK_LOTS.INVENTAIRES.ERREUR_CHARGEMENT');
-        this.loading.set(false);
-      },
-    });
+    this.inventaireService
+      .listPagine({
+        dateDebut: this.filtreDateDebut || undefined,
+        dateFin: this.filtreDateFin || undefined,
+        avecEcarts: this.filtreAvecEcarts || undefined,
+        page: this.page(),
+        limite: this.limite(),
+      })
+      .subscribe({
+        next: ({ items, total }) => {
+          this.inventaires.set(items);
+          this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('STOCK_LOTS.INVENTAIRES.ERREUR_CHARGEMENT');
+          this.loading.set(false);
+        },
+      });
   }
 }

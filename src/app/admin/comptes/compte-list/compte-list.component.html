@@ -7,7 +7,21 @@
         [paragraphes]="['ADMIN.COMPTES.AIDE_LISTE.P1' | translate, 'ADMIN.COMPTES.AIDE_LISTE.P2' | translate]"
       />
     </h1>
-    <a class="btn-primary" routerLink="/admin/comptes/nouveau">{{ 'ADMIN.COMPTES.NEW_BUTTON' | translate }}</a>
+    <a class="btn-primary" routerLink="/admin/comptes/nouveau"><app-action-icon nom="plus" />{{ 'ADMIN.COMPTES.NEW_BUTTON' | translate }}</a>
+  </div>
+
+  <div class="filtres-bar">
+    <select name="filtreRole" [(ngModel)]="filtreRole" (change)="rechercher()">
+      <option value="">{{ 'ADMIN.COMPTES.FILTER_ROLE_TOUS' | translate }}</option>
+      @for (option of roleOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+    <select name="filtreEnabled" [(ngModel)]="filtreEnabled" (change)="rechercher()">
+      <option value="">{{ 'ADMIN.COMPTES.FILTER_STATUT_TOUS' | translate }}</option>
+      <option value="true">{{ 'ADMIN.COMPTES.ACTIVE' | translate }}</option>
+      <option value="false">{{ 'ADMIN.COMPTES.INACTIVE' | translate }}</option>
+    </select>
   </div>
 
   @if (error()) {
@@ -44,9 +58,11 @@
                 }
               </td>
               <td class="data-table__actions">
-                <a [routerLink]="['/admin/comptes', compte._id]">{{ 'ADMIN.COMPTES.EDIT' | translate }}</a>
+                <a [routerLink]="['/admin/comptes', compte._id]">
+                  <app-action-icon nom="edit" />{{ 'ADMIN.COMPTES.EDIT' | translate }}
+                </a>
                 <button type="button" (click)="basculerActivation(compte)">
-                  {{ (compte.enabled ? 'ADMIN.COMPTES.DISABLE' : 'ADMIN.COMPTES.ENABLE') | translate }}
+                  <app-action-icon nom="power" />{{ (compte.enabled ? 'ADMIN.COMPTES.DISABLE' : 'ADMIN.COMPTES.ENABLE') | translate }}
                 </button>
               </td>
             </tr>

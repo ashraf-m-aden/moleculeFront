@@ -6,13 +6,14 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FournisseurService } from 'services/referentiel/fournisseur.service';
 import { AuthService } from 'services/core/auth.service';
 import { ModuleName, hasModuleAccess } from 'core/structure/module-access';
-import { TYPE_FOURNISSEUR_LABELS } from 'core/structure/fournisseur-labels';
+import { TYPE_FOURNISSEUR_LABELS, TYPE_FOURNISSEUR_OPTIONS } from 'core/structure/fournisseur-labels';
 import { Fournisseur } from 'core/types/Fournisseur';
 import { RapportImport } from 'core/types/Import';
 import { CsvImportComponent } from 'shared/csv-import/csv-import.component';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
 import { ConfirmService } from 'shared/confirm/confirm.service';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 const LIMITE_PAR_PAGE_DEFAUT = 50;
 
@@ -33,7 +34,7 @@ const COLONNES_MODELE_FOURNISSEURS = [
 @Component({
   selector: 'app-fournisseur-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent, PaginationComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './fournisseur-list.component.html',
 })
 export class FournisseurListComponent {
@@ -43,6 +44,7 @@ export class FournisseurListComponent {
   private readonly confirmService = inject(ConfirmService);
 
   readonly typeLabels = TYPE_FOURNISSEUR_LABELS;
+  readonly typeOptions = TYPE_FOURNISSEUR_OPTIONS;
   readonly colonnesModeleImport = COLONNES_MODELE_FOURNISSEURS;
 
   readonly fournisseurs = signal<Fournisseur[]>([]);
@@ -54,6 +56,9 @@ export class FournisseurListComponent {
   readonly totalPages = signal(1);
   readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   recherche = '';
+  filtreType = '';
+  /** '' = tous, 'true' = actifs, 'false' = inactifs — converti en booléen avant l'appel au service. */
+  filtreEnabled = '';
 
   constructor() {
     this.charger();
@@ -83,17 +88,25 @@ export class FournisseurListComponent {
     this.loading.set(true);
     this.error.set(null);
 
-    this.fournisseurService.listPagine({ q: this.recherche || undefined, page: this.page(), limite: this.limite() }).subscribe({
-      next: ({ items, total }) => {
-        this.fournisseurs.set(items);
-        this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('REFERENTIEL.FOURNISSEURS.ERREUR_CHARGEMENT');
-        this.loading.set(false);
-      },
-    });
+    this.fournisseurService
+      .listPagine({
+        q: this.recherche || undefined,
+        type: this.filtreType || undefined,
+        enabled: this.filtreEnabled === '' ? undefined : this.filtreEnabled === 'true',
+        page: this.page(),
+        limite: this.limite(),
+      })
+      .subscribe({
+        next: ({ items, total }) => {
+          this.fournisseurs.set(items);
+          this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('REFERENTIEL.FOURNISSEURS.ERREUR_CHARGEMENT');
+          this.loading.set(false);
+        },
+      });
   }
 
   basculerActivation(fournisseur: Fournisseur): void {

@@ -1,0 +1,17 @@
+<span class="logo" [ngClass]="'logo--' + variant">
+  <svg class="logo__symbole" viewBox="0 0 64 64" [style.width.px]="taille" [style.height.px]="taille" aria-hidden="true">
+    @if (variant === 'icone') {
+      <rect x="0" y="0" width="64" height="64" rx="15.36" class="logo__fond" />
+    }
+    <line x1="32" y1="12" x2="32" y2="52" class="logo__liaison" stroke-width="5" stroke-linecap="round" />
+    <line x1="12" y1="32" x2="52" y2="32" class="logo__liaison" stroke-width="5" stroke-linecap="round" />
+    <circle cx="32" cy="11" r="6.5" class="logo__atome-base" />
+    <circle cx="32" cy="53" r="6.5" class="logo__atome-base" />
+    <circle cx="11" cy="32" r="6.5" class="logo__atome-base" />
+    <circle cx="53" cy="32" r="6.5" class="logo__atome-accent" />
+    <circle cx="32" cy="32" r="9" class="logo__atome-central" />
+  </svg>
+  @if (avecNom && variant !== 'icone') {
+    <span class="logo__nom">molecule<span class="logo__plus">+</span></span>
+  }
+</span>

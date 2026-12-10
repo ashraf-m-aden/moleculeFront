@@ -73,9 +73,9 @@
       </fieldset>
 
       <div class="form-actions">
-        <a class="btn-secondary" routerLink="/referentiel/fournisseurs">{{ 'REFERENTIEL.FOURNISSEURS.FORM.CANCEL' | translate }}</a>
+        <a class="btn-secondary" routerLink="/referentiel/fournisseurs"><app-action-icon nom="x" />{{ 'REFERENTIEL.FOURNISSEURS.FORM.CANCEL' | translate }}</a>
         <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
-          {{ 'REFERENTIEL.FOURNISSEURS.FORM.SAVE' | translate }}
+          <app-action-icon nom="check" />{{ 'REFERENTIEL.FOURNISSEURS.FORM.SAVE' | translate }}
         </button>
       </div>
     </form>

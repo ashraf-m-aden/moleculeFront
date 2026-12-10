@@ -1,0 +1,184 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+.livraison-titre {
+  display: flex;
+  flex-direction: column;
+}
+
+.livraison-titre__eyebrow {
+  display: block;
+  font-size: $font-xs;
+  font-weight: $font-semibold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $color-secondary;
+  margin-bottom: $spacing-1;
+}
+
+.livraison-titre__sous {
+  margin: 0.3rem 0 0;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  display: flex;
+  gap: $spacing-2;
+  flex-wrap: wrap;
+  align-items: center;
+
+  time {
+    font-family: $font-mono;
+  }
+
+  .sep {
+    opacity: 0.5;
+  }
+
+  a {
+    color: $color-primary;
+    font-weight: $font-semibold;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.carte {
+  @include card-base;
+  padding: $spacing-6;
+}
+
+.section-titre {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $spacing-3;
+  margin-bottom: $spacing-4;
+
+  h2 {
+    font-family: $font-display;
+    font-weight: $font-medium;
+    font-size: $font-lg;
+    margin: 0;
+    color: $color-text-primary;
+  }
+
+  span {
+    font-size: $font-sm;
+    color: $color-text-muted;
+  }
+}
+
+.lots-liste {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+}
+
+.lot-carte {
+  border: 1px solid $color-border-medium;
+  border-radius: $radius-lg;
+  padding: $spacing-4 $spacing-5;
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  flex-wrap: wrap;
+}
+
+.lot-carte__principal {
+  flex: 1;
+  min-width: 220px;
+}
+
+.lot-carte__nom {
+  font-weight: $font-semibold;
+  font-size: $font-md;
+  color: $color-text-primary;
+}
+
+.lot-carte__meta {
+  font-size: $font-sm;
+  color: $color-text-muted;
+  margin-top: 0.2rem;
+  display: flex;
+  gap: $spacing-2;
+  flex-wrap: wrap;
+  align-items: center;
+
+  .mono {
+    font-family: $font-mono;
+  }
+
+  .sep {
+    opacity: 0.5;
+  }
+}
+
+.chip-emplacement {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: $radius-full;
+  font-size: 0.6875rem;
+  font-weight: $font-semibold;
+  background: $color-gray-50;
+  color: $color-text-secondary;
+  border: 1px solid $color-border-medium;
+
+  svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+.lot-carte__chiffres {
+  display: flex;
+  gap: $spacing-6;
+  align-items: center;
+}
+
+.lot-carte__chiffre {
+  text-align: right;
+}
+
+.lot-carte__chiffre-label {
+  font-size: 0.6875rem;
+  color: $color-text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.lot-carte__chiffre-valeur {
+  font-family: $font-mono;
+  font-weight: $font-semibold;
+  font-variant-numeric: tabular-nums;
+  color: $color-text-primary;
+  font-size: $font-base;
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  justify-content: flex-end;
+
+  .badge {
+    padding: 0.1rem 0.4rem;
+    font-size: 0.6875rem;
+  }
+}
+
+.lot-carte__chiffre-valeur--date {
+  font-size: $font-sm;
+}
+
+.lot-carte__lien {
+  font-size: $font-sm;
+  font-weight: $font-semibold;
+  color: $color-primary;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

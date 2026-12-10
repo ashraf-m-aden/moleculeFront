@@ -140,6 +140,61 @@
   max-width: 480px;
 }
 
+// Rangée de filtres (select/date/case à cocher) distincte de `.search-bar` :
+// contrairement au champ de recherche libre, un filtre s'applique tout de
+// suite au changement (pas de bouton "Rechercher" à cliquer), et il y en a
+// souvent plusieurs à la fois — `.search-bar` à 480px de large serait trop
+// étroite pour ça. Pas de largeur plafonnée : les contrôles gardent leur
+// largeur naturelle et passent à la ligne (`flex-wrap`) plutôt que de
+// s'étirer ou se compresser.
+.filtres-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3;
+  margin-bottom: $spacing-5;
+
+  select,
+  input[type='date'] {
+    @include input-base;
+    // `input-base` pose `width:100%`/padding pour un champ qui remplit sa
+    // ligne — ces deux-là gardent leur largeur naturelle. Enveloppé dans
+    // `& {}` : le mixin pose déjà des règles imbriquées (&:hover, &:focus...),
+    // Sass n'autorise plus de déclaration nue après une règle imbriquée dans
+    // le même bloc.
+    & {
+      width: auto;
+      padding: $spacing-2 $spacing-3;
+    }
+  }
+}
+
+.filtres-bar__case {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  font-size: $font-sm;
+  font-weight: $font-medium;
+  color: $color-text-secondary;
+  cursor: pointer;
+  user-select: none;
+
+  input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    accent-color: $color-primary;
+    cursor: pointer;
+  }
+}
+
+.filtres-bar__plage {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  font-size: $font-sm;
+  color: $color-text-muted;
+}
+
 .search-bar__input {
   @include input-base;
   flex: 1;
@@ -158,13 +213,12 @@
 .data-table-wrap {
   @include card-base;
   overflow-x: auto;
-  // Même logique que .form-card/.search-bar plus haut : une page pleine
-  // largeur ne veut pas dire qu'un tableau à 5-6 colonnes doit s'étirer
-  // jusqu'au bord sur un grand écran. Avec `table-layout: auto` + `width:
-  // 100%` (table-base), l'espace en trop se répartit n'importe comment entre
-  // les colonnes courtes (statut, actions, identifiant) et donne un tableau
-  // creux, pas un tableau qui "utilise bien" la largeur.
-  max-width: 1100px;
+  // Revenu en arrière sur le plafond de 1100px (demande explicite de
+  // l'utilisateur, « toute la largeur partout ») : sur un grand écran, le
+  // vide des deux côtés du tableau gênait plus que les colonnes courtes
+  // élargies n'importe comment par `table-layout: auto`. `.form-card`/
+  // `.search-bar` gardent eux leur largeur de confort — un formulaire à un
+  // seul champ étiré sur 2000px n'a pas le même problème qu'un tableau.
 }
 
 .data-table {
@@ -217,11 +271,24 @@
 }
 
 .data-table__actions {
-  display: flex;
-  gap: $spacing-3;
+  // `display: flex` ici cassait l'alignement de la colonne : comme pour
+  // `label-base` sur un `<th>` (voir plus haut), changer le `display` d'une
+  // cellule de table lui fait perdre son type d'affichage extérieur
+  // "table-cell" — la colonne Actions se décalait par rapport à son
+  // en-tête. Reset explicite, même raisonnement que le `th` ; l'espacement
+  // entre actions passe par une marge sur les enfants plutôt que `gap`
+  // (qui exige flex/grid), `<a>`/`<button>` restant des éléments en ligne.
+  display: table-cell;
   white-space: nowrap;
 
+  > :not(:last-child) {
+    margin-right: $spacing-3;
+  }
+
   a {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-1;
     color: $color-primary;
     font-weight: $font-medium;
     text-decoration: none;
@@ -232,6 +299,9 @@
   }
 
   button {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-1;
     background: none;
     border: none;
     color: $color-text-muted;
@@ -293,6 +363,9 @@
 }
 
 .csv-import__modele {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-1;
   background: none;
   border: none;
   color: $color-text-muted;

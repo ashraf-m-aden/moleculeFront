@@ -27,6 +27,7 @@
           </div>
           <div class="centre-logo__meta">
             <label class="btn-secondary centre-logo__bouton">
+              <app-action-icon nom="upload" />
               {{ 'PARAMETRES.CENTRE.LOGO_CHANGER' | translate }}
               <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" (change)="surFichierLogo($event)" hidden />
             </label>
@@ -60,7 +61,7 @@
 
       <div class="form-actions">
         <button class="btn-primary" type="button" [disabled]="saving()" (click)="enregistrer()">
-          {{ 'PARAMETRES.CENTRE.SUBMIT' | translate }}
+          <app-action-icon nom="check" />{{ 'PARAMETRES.CENTRE.SUBMIT' | translate }}
         </button>
       </div>
     </div>

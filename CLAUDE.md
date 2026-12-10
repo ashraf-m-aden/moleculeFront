@@ -263,11 +263,37 @@ classe `mat-*` dans le rendu, juste `.btn-primary`/`.btn-danger`/`.btn-secondary
 - Posé sur les 6 `confirm()` qui existaient (désactivation produit/fournisseur/compte, annulation/
   clôture de commande fournisseur, abandon d'un ticket en cours sur `vente-comptoir`) — tout nouveau
   besoin de confirmation doit passer par ce service, plus jamais par `confirm()` natif.
-  `vente-detail.component.ts` garde en revanche `prompt()` pour le motif d'annulation d'une vente : ce
-  service ne couvre que oui/non, pas une saisie de texte.
+  `vente-detail.component.ts` gardait en revanche `prompt()` pour le motif d'annulation d'une vente —
+  ce service ne couvrait que oui/non, pas une saisie de texte ; voir `shared/prompt/` plus bas, qui
+  couvre maintenant ce cas et a fait disparaître ce dernier `prompt()` natif du repo.
 - **Vérifié par relecture + `tsc --noEmit`** (compilation propre) — vérification visuelle en
   navigateur non faite dans cette passe (une instance `ng serve` de l'utilisateur tournait déjà en
   parallèle, pour ne pas lancer de deuxième compilation concurrente).
+
+### Saisie de texte avant action destructive — `shared/prompt/`
+
+Demandé explicitement par l'utilisateur : l'annulation d'une vente (`vente-detail.component.ts`) restait
+le seul endroit du repo à utiliser `prompt()` natif (motif d'annulation, obligatoire) — `shared/confirm`
+ne couvre que oui/non, pas une saisie de texte libre, donc insuffisant pour ce cas. Même mécanique que
+`shared/confirm`/`shared/aide` : `MatDialog` réutilisé pour son overlay/fond assombri/piège de focus/
+échap-pour-fermer, jamais pour son thème — `.btn-primary`/`.btn-secondary` déjà existants, pas de classe
+`mat-*` dans le rendu.
+
+- `shared/prompt/prompt-dialog.component.ts` — le contenu du dialogue (`PromptDialogData` : `message`
+  obligatoire, `titre`/`placeholder`/`valeurInitiale`/`confirmerLabel`/`annulerLabel` optionnels,
+  `requis` par défaut `true` qui grise « Confirmer » tant que le champ est vide). Un seul `<input
+  type="text">` (pas de `<textarea>` : un motif d'annulation est une ligne, pas un pavé, et Entrée
+  valide directement comme le ferait `prompt()` natif). Ferme avec la valeur recadrée (`trim()`) ou
+  `undefined` (annuler/Échap/fond assombri) — jamais une chaîne vide.
+- `shared/prompt/prompt.service.ts` — `PromptService.demander(data): Observable<string | null>`,
+  normalise `undefined` en `null` (jamais `string | undefined`), même convention que `ConfirmService`
+  retournant toujours un booléen propre.
+- Posé sur l'unique `prompt()` du repo (motif d'annulation de vente) — tout nouveau besoin de saisie
+  de texte avant une action doit passer par ce service, plus jamais par `prompt()` natif. Recherche
+  globale confirmant qu'aucun autre appel `prompt()` ne subsiste dans `src/`.
+- Vérifié par `ng build` (compilation propre) — **vérification visuelle en navigateur non faite**
+  (Claude-in-Chrome déconnecté), à confirmer dès que possible : en particulier que Entrée dans le champ
+  valide bien le dialogue et que le focus se pose automatiquement dans l'input à l'ouverture.
 
 ### Module `referentiel` (lot 1 — produits & fournisseurs)
 
@@ -318,6 +344,34 @@ formulaire n'est pas réaliste pour peupler l'officine au démarrage — voir
   message explicite, `CAISSIER` → `403`, corps sans `csv` → `400`. Rendu visuel du bouton/rapport dans
   le navigateur **non vérifié** — Claude-in-Chrome restait déconnecté au moment de cette implémentation
   (voir la note équivalente plus bas sur le châssis sidebar) ; à confirmer par un test manuel.
+
+**Refonte de `produit-form` — maquettée en artifact avant d'être codée**, même séquence que
+`lot-detail`/`vente-caisse`/`profil`. L'ancien formulaire empilait 6 `<fieldset>` (24 champs) dans une
+seule carte à défiler — modifier le prix de vente obligeait à faire défiler Identification/Classement/
+Réglementaire d'abord. Remplacé par :
+
+- **Rail de navigation à gauche** (6 sections, icône + libellé) qui affiche une seule section à la
+  fois — tous les champs restent dans le même `<form>`/`#form="ngForm"` (juste masqués via `[hidden]`,
+  jamais retirés du DOM avec `@if`), donc `form.invalid` continue de porter sur l'ensemble des champs
+  requis (`nom`/`codeInterne`/`facteurConversion`, tous dans la section Identification) exactement
+  comme avant — changer de section ne perd ni ne contourne aucune validation.
+- **Bandeau d'identité enrichi** (nom en `$font-display`, sous-titre mono code interne · dosage · forme
+  galénique, chips réglementaires) **seulement en modification** — en création, le titre reste le
+  simple `TITLE_NEW` d'avant : rien à résumer tant que le produit n'existe pas. Chips réutilisant les
+  classes `.badge` déjà existantes (pas un système parallèle) : rayon et liste réglementaire toujours
+  affichés (identité), ordonnance obligatoire/chaîne du froid/indispensable seulement si vrais (sinon
+  silence plutôt qu'un chip « non applicable » bruyant) — `liste_I`/`liste_II` en `badge--warning`,
+  `stupefiant` en `badge--danger`, cohérent avec la sévérité déjà utilisée pour les statuts de lot.
+- **Case à cocher avec sa consigne réelle en une ligne** (`ordonnanceObligatoire` → « Bloque la vente
+  au comptoir sans motif tracé », `chaineDuFroid` → « Ajoute un contrôle obligatoire à la réception »)
+  plutôt qu'un libellé seul — ces deux cases ont un effet concret ailleurs dans l'app (vente-comptoir,
+  réception) qu'un intitulé seul ne rend pas évident.
+- **Repère de calcul en section Économie** (`prixAchatHT × coefficient = suggéré`, affiché seulement si
+  les deux sont renseignés) — purement informatif, ne réécrit jamais `prixVenteTTC` saisi, même esprit
+  que l'avertissement de marge négative déjà existant côté réception.
+- Vérifié par `ng build` (compilation propre) — **vérification visuelle non faite** (Claude-in-Chrome
+  déconnecté), à confirmer dès que possible, notamment le comportement du rail en-dessous de 992px
+  (bascule en rangée horizontale scrollable plutôt qu'empilé verticalement, pas encore testé au doigt).
 
 ### Module `admin` (comptes & rôles — transversal)
 
@@ -481,6 +535,37 @@ partiellement construits :
   du contournement confirmée en base ; réception entièrement refusée → commande et stock strictement
   inchangés (vérifié directement, aucune `Livraison` créée).
 
+**Refonte de `commande-detail` — maquettée en artifact avant d'être codée**, même séquence que
+`lot-detail`/`produit-form`/`session-detail`. L'ancien écran n'avait qu'un badge de statut + un
+tableau plat (produit/commandée/reçue/reliquat/prix) — il fallait connaître les 6 statuts par cœur
+pour savoir où en est une commande dans son cycle de vie :
+
+- **Stepper de progression** (Brouillon → Envoyée → Réception → Soldée) remplace le badge seul.
+  « Réception » couvre volontairement `partiellement_livree` ET `livree` au même index : passer à
+  « Soldée » reste un geste manuel séparé (`peutClore()`/`clore()`), la commande ne saute pas
+  d'étape juste parce que tout est arrivé. Le total reçu/commandé (toutes lignes confondues) s'affiche
+  sur l'étape courante.
+- **`annulee` sort du stepper** — bandeau rouge à part plutôt qu'une étape barrée dans la séquence :
+  une annulation n'est pas une étape de progression, c'est un abandon. Le sous-texte affirme qu'aucun
+  lot n'était encore reçu (vrai par construction : `commande-fournisseur.js` refuse déjà l'annulation
+  dès qu'un lot est arrivé, donc ce cas ne peut pas se produire — pas une supposition optimiste).
+- **Chaque ligne devient une carte avec une barre de progression de réception** (reçu/commandée +
+  reliquat) à la place d'une ligne de tableau plate, plus le chip "Chaîne du froid" déjà vu sur
+  `lot-detail`/`produit-form` quand `ligne.produit.chaineDuFroid` est vrai.
+- **`dateLivraisonAttendue` affichée pour la première fois** — chargée par l'API depuis le début
+  (`CommandeFournisseur.dateLivraisonAttendue`) mais jamais montrée à l'écran ; remarqué en relisant
+  le composant pour cette refonte, pas un changement de contrat.
+- **5 clés i18n devenues mortes retirées** (`COL_PRODUIT`/`COL_QUANTITE_COMMANDEE`/
+  `COL_QUANTITE_RECUE`/`COL_RELIQUAT`/`COL_PRIX` sous `COMMANDES.DETAIL`) — n'avaient plus aucun
+  appelant une fois le tableau remplacé par les cartes, vérifié par recherche globale avant
+  suppression.
+- Vérifié par `ng build` (compilation propre) et par appel API direct contre les commandes réelles en
+  base : les 4 statuts non-brouillon/non-annulée présents (`envoyee`, `partiellement_livree`,
+  `livree`, `soldee`) retombent chacun sur l'étape de stepper attendue — **vérification visuelle en
+  navigateur non faite** (Claude-in-Chrome déconnecté), à confirmer dès que possible, notamment le
+  rendu du stepper sur un statut `brouillon` ou `annulee` (aucune commande dans ces deux statuts
+  n'existe actuellement en base de dev pour une vérification en conditions réelles).
+
 ### Module `stock-lots` (écran de consultation)
 
 Contrairement aux modules précédents, `stock-lots` n'a **pas de « lot » dédié** dans le découpage de
@@ -514,6 +599,76 @@ voir ce qui existait en base sans passer par l'API directement.
   produit filtrant bien, détail d'un lot affichant son historique avec nom d'utilisateur résolu et lien
   fonctionnel vers la commande d'origine, rôle `CAISSIER` (absent de `MODULE_ACCESS.stock-lots`)
   redirigé vers `/dashboard` et sans entrée dans la sidebar.
+
+**Refonte de `lot-detail` — maquettée en artifact avant d'être codée** (même séquence que `vente-caisse`/
+`profil`/`parametres`, voir ces sections). L'ancien écran traitait un lot comme une fiche générique
+(grille label/valeur + tableau plat des mouvements) ; `metier-officine.md` §14 attend plutôt une vraie
+fiche de traçabilité (« qu'est-ce qu'il me reste, par quels mouvements ce lot est-il passé ») — la
+refonte répond directement à ça :
+
+- **Bandeau de péremption** en tête d'écran (3 états — `ok`/`warning`/`danger`, mêmes seuils J-90/J-30
+  que `lot-list`, désormais centralisés dans `core/structure/peremption.ts` plutôt que dupliqués dans
+  les deux écrans), remplace la ligne « Péremption » noyée dans la grille d'identité.
+- **Colonne d'identité compacte** (quantité, prix d'achat réel, fournisseur, date de réception) à la
+  place de la grille `form-card` à 5 champs.
+- **Historique des mouvements en timeline verticale**, pas un tableau : une pastille par mouvement
+  (icône entrée/sortie/ajustement — `categorieMouvement()` suit le signe de la quantité, sauf
+  `ajustement_inventaire` toujours catégorisé « ajustement » quel que soit son signe), quantité signée
+  colorée, et le document d'origine en lien inline plutôt qu'en colonne.
+- **Bug corrigé au passage** : le lien vers le document d'origine (`lienDocument()`) ne résolvait que
+  `CommandeFournisseur` — une vente (`documentType: 'Vente'`, posé par `vente.js` depuis le début)
+  n'affichait jamais de lien. Étendu aux deux types (`/vente-caisse/ventes/:id` en plus de
+  `/approvisionnement/commandes/:id`).
+- **Pagination ajoutée au journal des mouvements** (demande explicite de l'utilisateur) — jusqu'ici
+  `GET /mouvements-stock` renvoyait tout le journal d'un lot sans limite. `utils/pagination.js` (déjà
+  utilisé par lots/livraisons/inventaires/commandes/comptes) appliqué ici aussi, **plus un changement
+  de tri** (`createdAt: -1`, plus récent en premier — la timeline se lit comme un fil d'activité, pas
+  un historique ascendant) : seul consommateur de cette route, donc sûr à changer sans casser un autre
+  écran. `MouvementStockService.list()` (non paginé) remplacé par `listPagine()` plutôt que gardé à
+  côté — rien d'autre ne l'utilisait, le garder aurait laissé du code mort.
+- Vérifié par `ng build` (compilation propre) et relecture ligne à ligne du template — **vérification
+  visuelle en navigateur non faite** (Claude-in-Chrome déconnecté au moment de cette implémentation),
+  à confirmer dès que possible.
+
+**Refonte de `livraison-detail`, `inventaire-detail` et `vente-detail`** — maquettées ensemble en un
+seul artifact (3 onglets) avant d'être codées, même séquence que les refontes précédentes. Les trois
+partageaient le même symptôme : des tableaux plats pour des données qui se comparent naturellement
+(compté/système, reçu/attendu) ou qui décrivent un document déjà figé (reçu de livraison, ticket de
+caisse) — remplacés par des cartes, cohérent avec `lot-detail`/`commande-detail`.
+
+- **`livraison-detail`** : chaque lot reçu devient une carte (produit, n° de lot, emplacement en chip)
+  avec péremption/quantité/prix en colonnes à droite — le badge de proximité de péremption réutilise
+  `classeBadgePeremption()` de `core/structure/peremption.ts`, mêmes seuils J-90/J-30 que `lot-list`/
+  `lot-detail`, pas une nouvelle logique.
+- **`inventaire-detail`** : un bandeau de résumé en tête (« Aucun écart sur N ligne(s) » vert, ou « N
+  écart(s) sur M » orange) — nouveau, n'existait pas avant (il fallait parcourir tout le tableau pour
+  savoir si un comptage était propre). Chaque ligne compare compté→système côte à côte au lieu de deux
+  colonnes séparées. **Cas limite couvert explicitement par `nombreEcarts()`** : une ligne non
+  rapprochée (`lot: null`) a `quantiteSysteme: 0` côté serveur (`inventaire.js`, lot non trouvé), donc
+  `ecart = quantiteComptee - 0` — non nul dans la quasi-totalité des cas réels, sauf le cas limite
+  d'un comptage à 0 sur un numéro de lot inconnu (ecart = 0 malgré un lot jamais rapproché, qui reste
+  pourtant « à vérifier en priorité » d'après `metier-officine.md` §6.4). `nombreEcarts()`/
+  `estNonRapprochee()` comptent ce cas comme un écart indépendamment de sa valeur numérique, pour que
+  le bandeau n'affiche jamais "Aucun écart" sur un comptage contenant une ligne non reconnue par le
+  système.
+- **`vente-detail`** : reskinné en ticket de caisse — **repris une deuxième fois ensuite** (voir
+  § dédiée plus bas, « Reçu de caisse, dialogue d'encaissement, recherche cliquable », la première
+  passe lisait encore trop comme une carte boutique). `window.print()` déjà existant, une règle
+  `@media print` ajoutée pour que l'impression n'inclue ni la flèche de retour ni les boutons d'action,
+  seulement le ticket. **La répartition FEFO par lot est enfin affichée** (`ligne.lots[]`, avec lien
+  vers chaque lot) — cette donnée existe depuis le début (`Vente.lignes[].lots`) mais n'apparaissait
+  jamais nulle part à l'écran, remarqué en relisant le composant pour cette refonte, pas un changement
+  de contrat.
+- **Clés i18n mortes retirées** sur les trois écrans (`LIVRAISONS.DETAIL.TITLE`/`SECTION_IDENTITE`,
+  `VENTES.DETAIL.SECTION_IDENTITE`/`SECTION_LIGNES`) — plus aucun appelant une fois les anciens
+  `<fieldset>`/tableaux remplacés par les cartes, vérifié par recherche globale avant suppression.
+- Vérifié par `ng build` (compilation propre) et en rejouant à la main, par appel API direct, chaque
+  règle d'affichage contre les trois documents réels utilisés pour construire la maquette : seuil de
+  péremption du lot de livraison (386 jours restants → aucun badge, correct), compte d'écarts de
+  l'inventaire (0 sur 1 ligne → bandeau vert, correct), répartition FEFO et rendu de paiement de la
+  vente (2 lots, rendu calculé à 0 sur un paiement espèces reçu=montant). **Vérification visuelle en
+  navigateur non faite** (Claude-in-Chrome déconnecté), à confirmer dès que possible — en particulier
+  le rendu `@media print` du ticket, qui ne peut pas être vérifié autrement qu'à l'œil.
 
 **Extension : `/stock-lots/livraisons` et `/stock-lots/inventaires`.** Demandés directement par
 l'utilisateur après une critique côté client des écrans existants — deux besoins distincts, tous deux
@@ -592,11 +747,10 @@ greenfield côté Totalis (aucun modèle de session de caisse là-bas).
   `CODE_ESPECES`) conditionne l'affichage de la colonne « Montant reçu »/rendu — ce champ ne sert
   qu'à l'affichage, jamais validé contre `montant` côté serveur. `peutValider()` exige un panier non
   vide et `totalPaiements() === total()` exactement.
-- **`vente-list`/`vente-detail`** : historique paginé + vue ticket (produits, paiements, rendu,
+- **`vente-list`/`vente-detail`** : historique paginé + vue détail (produits, paiements, rendu,
   `window.print()`). `peutAnnuler()` = vente `finalisee` ET rôle dans `ROLES_ANNULATION_VENTE` ;
-  `annuler()` utilise `prompt()` natif (motif obligatoire) plutôt qu'un formulaire dédié — cohérent
-  avec l'usage déjà fait d'un `confirm()` natif pour les désactivations (§UX transverses), un motif
-  d'annulation étant tout aussi ponctuel.
+  `annuler()` utilisait `prompt()` natif (motif obligatoire) — remplacé depuis par `shared/prompt/`,
+  voir § dédiée plus bas, dernier `prompt()` natif du repo à disparaître.
 - **`session-list`/`session-detail`** : historique paginé (badge d'écart succès/avertissement/neutre
   selon `ecartTotal`) + détail avec formulaire de fermeture (une ligne par `TypePaiement`, montant
   laissé vide = non utilisé, filtré avant l'envoi) et, une fois fermée, le tableau de rapprochement
@@ -751,16 +905,203 @@ HTML eux-mêmes — ces deux fichiers ne sont pas du code Angular, donc pas reto
     silencieusement à la validation (`404` serveur peu clair pour l'opérateur). Le composant récupère
     maintenant la session courante dès l'ouverture et redirige vers `/vente-caisse` (l'écran
     d'ouverture) si aucune n'existe.
-  - **L'écran de clôture (état 7 de la maquette, comptage par moyen de paiement + justification
-    d'écart dans une liste fermée) n'a PAS été repris** — `session-detail.component` garde son
-    rapprochement théorique/compté déjà existant (§ dédiée plus haut), sans le reskin visuel ni la
-    liste fermée de motifs d'écart (§17 entrée 21, deuxième moitié, non traitée). Reporté, pas oublié.
+  - **L'écran de clôture (état 7 de la maquette)** — le reskin visuel a été fait dans une passe
+    séparée (voir § dédiée « Refonte de `session-detail` » plus bas), **mais pas la justification
+    d'écart par liste fermée** : §17 entrée 21 (deuxième moitié) reste non tranchée par un
+    pharmacien, donc toujours absente. Reporté, pas oublié.
 - Vérifié par relecture du code et des deux templates (TS + HTML) après écriture — **build/navigateur
   non revérifiés dans cette passe** (une instance `ng serve` de l'utilisateur tournait déjà en
   parallèle au moment d'écrire ceci ; éviter de lancer une deuxième compilation concurrente). Un
   dernier `ng build` avant cette note a confirmé une compilation propre avec un unique avertissement
   de budget CSS (8,83 Ko contre 8 Ko, sous le seuil d'erreur de 10 Ko) — réduit en retirant une règle
   devenue redondante, à reconfirmer après le build suivant.
+
+### Refonte de `session-detail` — comptage de fermeture groupé
+
+Maquettée en artifact avant d'être codée (même séquence que `lot-detail`/`produit-form`), à la
+demande explicite de l'utilisateur. Le vrai problème de l'ancien écran : `GET /types-paiement`
+renvoie **18 moyens de paiement** (espèces + 17 réels de Djibouti, `seed-types-paiement.js`), tous
+affichés en une colonne de table à chaque fermeture — long à parcourir pour trouver celui qu'on veut
+compter, alors qu'une session donnée n'en utilise typiquement que 1 à 3.
+
+- **N'affiche, pour le comptage, que les espèces (toujours) et les moyens réellement utilisés dans
+  une vente finalisée de cette session** — demande explicite de l'utilisateur. « Toujours » pour les
+  espèces : un tiroir reste physiquement rempli du fond de caisse même sans aucune vente en espèces
+  pendant la session, il faut pouvoir le compter quand même. Calculé côté front
+  (`chargerComptageInitial()`, `SessionDetailComponent`) en sommant `GET /ventes?sessionCaisse=...`
+  par type de paiement — **aucune nouvelle route backend** : c'est le même calcul que
+  `theoriqueFermeture` que le serveur refera de toute façon à la fermeture, ceci ne sert qu'à décider
+  quoi afficher avant de soumettre.
+- **Les 17 moyens non espèces regroupés visuellement** (Cartes bancaires / Mobile money & portefeuilles
+  / Transferts internationaux), par code dans `core/structure/type-paiement-groupes.ts` — purement
+  côté front, `TypePaiement` ne porte aucun champ catégorie. Un moyen futur non reconnu retombe dans
+  un groupe "Autres", jamais masqué silencieusement.
+- **Écart calculé ligne par ligne dans le rapprochement** (session fermée), pas seulement le total
+  global comme avant — repère plus vite quel moyen précis a un problème plutôt que de devoir
+  recompter les lignes une par une pour le trouver.
+- **Pas ajouté** : une liste fermée de motifs d'écart (état 7 de la maquette-vente) — §17 entrée 21
+  n'a toujours pas été tranchée par un pharmacien, l'inventer ici aurait dépassé le périmètre d'une
+  refonte visuelle. Voir la note dans § « Écran de vente » plus haut.
+- Vérifié en conditions réelles (pas seulement `ng build`) : reproduit à la main en PowerShell la
+  logique exacte de `chargerComptageInitial()` contre la session réellement ouverte au moment de la
+  refonte (`GET /ventes?sessionCaisse=...`, 0 vente enregistrée) — confirme que seules les « Espèces »
+  s'affichent, les 17 autres moyens masqués comme prévu. Rejoué aussi le calcul d'écart par ligne
+  contre une session déjà fermée en base (Espèces théorique=1000/compté=1000/écart=0, BCIMR Connect
+  théorique=0/compté=300/écart=+300, somme = écart total déjà stocké) — correspond exactement.
+  **Rendu visuel non confirmé en navigateur** (Claude-in-Chrome déconnecté), à faire dès que possible.
+
+### Impression — correctif global (`styles.scss`)
+
+Revue de toutes les fonctions d'impression du repo (une seule à ce jour : `window.print()` sur
+`vente-detail`) sur demande explicite de l'utilisateur. Le `@media print` posé dans
+`vente-detail.component.scss` ne peut cacher que ce que CE composant rend lui-même
+(`.page-header`/`.ticket__actions`) — l'encapsulation de vue Angular (`ViewEncapsulation.Emulated` par
+défaut) l'empêche structurellement d'atteindre la sidebar/topbar du châssis, qui vivent dans
+`ShellComponent`/`SidebarComponent`, deux composants différents. Sans correctif, imprimer un ticket
+imprimait aussi la sidebar verte pleine hauteur à côté, et le châssis (pensé pour une fenêtre,
+`height:100dvh` + défilement interne) coupait tout contenu plus haut que l'écran au moment de
+l'impression (le papier n'a pas de défilement, seulement des pages).
+
+- **Règle ajoutée dans `src/styles.scss`** (le seul fichier jamais scoping-é par Angular, même
+  raison que `_theme-vars.scss` plus haut) : `app-sidebar`/`.shell__toolbar`/`.shell__bandeau-succes`/
+  `.shell__backdrop` passent en `display:none` à l'impression, et `html`/`body`/`app-root`/
+  `app-shell`/`.shell`/`.shell__main`/`.shell__content` repassent en `height:auto`/`overflow:visible`.
+- Vérifié en récupérant le CSS compilé depuis le serveur de dev (`http://localhost:4300/styles.css`)
+  et en confirmant que la règle apparaît bien non scoping-ée (aucun attribut `_ngcontent-*` sur les
+  sélecteurs) — pas une vérification visuelle à l'œil, mais la bonne façon de vérifier qu'une règle
+  CSS globale a été correctement injectée là où l'encapsulation ne peut pas l'atteindre.
+
+### Reçu de caisse, dialogue d'encaissement, recherche cliquable
+
+Trois demandes groupées après la refonte précédente (§ ci-dessus) : le ticket de `vente-detail`
+« ne ressemble pas du tout à un vrai ticket de caisse » (confirmé par l'utilisateur via question à
+choix multiples : à la fois un problème de style — trop élégant, carte boutique en `$font-display` —
+et un problème d'affichage concret), le dialogue d'encaissement de `vente-comptoir` méritait un
+meilleur design, et chercher un produit au comptoir devait permettre de l'ajouter d'un clic sur sa
+ligne plutôt que sur un bouton séparé.
+
+- **`vente-detail` repris en véritable reçu thermique** : tout en `$font-mono` (plus de
+  `$font-display` — règle « jamais sur un titre de carte » de `_tokens.scss`, ignorée par la première
+  passe), fond `$color-bg-secondary` (teinte « papier » pâle, et accessoirement theme-safe — contraste
+  avec `card-base`/`$color-white` utilisé ailleurs pour les cartes, qui reste un blanc fixe dans les 3
+  thèmes et donc un risque de contraste non vérifié en thème sombre, voir § Identité visuelle),
+  largeur resserrée à 380px, séparateurs en pointillés épais façon découpe de bande de caisse, et un
+  **pointillé de remplissage** entre le nom du produit/moyen de paiement et son montant
+  (`.ticket-ligne__leader`/`.ticket-paiement__leader`) — l'alignement visuel classique d'un ticket
+  réel, absent de la première version. **En-tête d'enseigne ajouté** : `ParametreService.get()` (déjà
+  accessible à tout rôle authentifié, `GET /parametres` n'est gardé que par `auth`, pas
+  `requireModuleAccess`) affiche `pharmacieNom`/`Adresse`/`Telephone` en tête du reçu, non bloquant
+  (erreur silencieuse — un ticket reste consultable sans ce bloc).
+  - **Vrai bug corrigé au passage, pas seulement un reskin** : `.ticket-ligne__principale` était en
+    `display:flex` sans `min-width:0` sur le conteneur du nom — un nom de produit long (fréquent en
+    pharma, ex. une dénomination commune internationale complète) pouvait pousser `.ticket-ligne__total`
+    hors de la bande de 460px au lieu de passer à la ligne, un défaut invisible sans un vrai nom long en
+    base pour le révéler. Corrigé par `min-width:0`/`overflow-wrap:anywhere` sur le nom et
+    `flex-shrink:0` sur le total — plus robuste aussi dans la nouvelle largeur resserrée à 380px.
+  - Boutons d'action passés de classes locales ad hoc (`.btn`/`.btn--secondary`/`.btn--danger-text`)
+    aux classes globales déjà établies partout ailleurs dans le repo (`.btn-secondary`/`.btn-danger`,
+    `_shared-ui.scss`) — la première passe avait réinventé un système de boutons local sans s'en
+    rendre compte, repéré en comparant à la convention documentée § UX transverses.
+- **Dialogue d'encaissement (`vente-comptoir`, panneau `comptoir-panel--pay`)** : chaque ligne de
+  paiement devient une carte (`comptoir-paycard`, teintée en vert pâle quand c'est une ligne espèces)
+  avec un libellé au-dessus de chaque champ (montant / montant reçu) plutôt que des champs nus alignés
+  en une seule rangée serrée. En-tête du panneau (`comptoir-pay__entete`) affiche désormais le total à
+  payer en rappel, pas seulement dans le bandeau latéral du comptoir. « Ajouter un paiement » devenu un
+  bouton pleine largeur à bordure pointillée (affordance « zone à cliquer pour ajouter », cohérent
+  avec le reste de l'app) plutôt qu'un petit `.btn-secondary` perdu sous la liste.
+  - **Repris une deuxième fois** (demande explicite de l'utilisateur) : `ouvrirPaiement()` présélectionnait
+    jusqu'ici automatiquement « Espèces » avec le montant total déjà rempli — l'opérateur n'avait donc
+    jamais vraiment à choisir le moyen de paiement pour un encaissement simple. Retiré : la première
+    ligne s'ouvre désormais vide (`typePaiement: ''`), exactement comme toute ligne ajoutée ensuite via
+    « Ajouter un paiement » — `peutValider()` bloque déjà `Valider` tant qu'un moyen n'est pas choisi sur
+    chaque ligne, donc rien d'autre à changer côté validation. La case « Montant » reste pré-remplie au
+    focus avec le reste dû (`completerDernierMontant()`, inchangé), donc le confort de saisie pour un
+    paiement simple ou fractionné en plusieurs moyens (carte puis espèces, etc.) ne change pas, seule la
+    présélection automatique disparaît.
+  - **Repris une troisième fois, sur capture d'écran** (2 bugs réels, pas seulement un reskin) : le
+    champ « Montant » séparé sur une ligne espèces laissait le caissier saisir un montant appliqué
+    (ex. 500) déconnecté du « Montant reçu » (ex. 300) réellement tapé juste à côté — `Valider` restait
+    cliquable alors que le client n'avait physiquement donné que 300 sur les 500 dus, et ajouter un
+    deuxième moyen de paiement pouvait même faire passer le bandeau du bas en `-200` (les deux montants
+    s'additionnaient sans jamais tenir compte du reçu). **Le champ « Montant » disparaît entièrement
+    pour une ligne espèces** — déjà affiché en haut du panneau (« À payer »), il était redondant — et
+    `montantApplique(index)` (nouvelle méthode) calcule à la place ce qui est réellement crédité sur le
+    total : pour un moyen non-espèces, le montant saisi tel quel ; pour les espèces, le reçu plafonné à
+    ce qu'il reste à couvrir une fois les lignes précédentes du tableau décomptées (ordre d'ajout = ordre
+    d'encaissement réel) — l'éventuel surplus devient de la monnaie à rendre, jamais un montant à
+    resaisir à la main. `totalPaiements()`/`peutValider()`/le payload envoyé au serveur (`valider()`)
+    utilisent tous ce montant calculé plutôt que le champ brut — `Valider` ne s'active donc plus tant que
+    les espèces réellement données ne couvrent pas leur part, corrigeant le premier bug, et le second
+    (addition erronée) disparaît avec lui puisque la ligne espèces ne peut plus revendiquer plus que ce
+    qu'elle a reçu. Bandeau du bas simplifié à deux états seulement (plus le troisième état "exact, zéro
+    rendu" devenu inutile vu qu'il se confond visuellement avec le second) : « Reste à payer » tant que
+    `resteAPayer() > 0`, sinon **« À rendre au client »** (toujours ce libellé une fois le dû couvert,
+    même à 0 — demande explicite de l'utilisateur, remplace l'ancien « Reste à payer : 0 » qui prêtait
+    à confusion une fois la vente entièrement couverte).
+  - **Budget CSS du composant dépassé pendant cette passe** (nouvelles règles `.comptoir-paycard*`/
+    `.comptoir-pay__*` en plus de l'existant) — réduit sous le seuil d'erreur de 10 Ko (`angular.json`)
+    en retirant les déclarations les moins essentielles (icône dédiée par moyen de paiement, bouton de
+    fermeture séparé du panneau — le clic sur le fond assombri et "Annuler" suffisent déjà) et en
+    arrêtant d'appliquer `$font-mono` (pile de polices la plus longue du repo, coûteuse à répéter)
+    à des éléments secondaires qui n'en avaient pas vraiment besoin. Même esprit que la réduction déjà
+    notée sur ce fichier § « Écran de vente » — un avertissement à 8 Ko reste toléré, l'erreur à 10 Ko
+    non.
+- **Recherche produit cliquable** : la ligne entière du tableau de résultats (`comptoir__candidat-row`)
+  déclenche maintenant `ajouterProduit(produit)` au clic ou à `Entrée` (`tabindex="0"`,
+  `aria-label` repris de la clé déjà existante `COMPTOIR.AJOUTER`) — le bouton « Ajouter » séparé a été
+  retiré plutôt que gardé en double (un bouton cliquable À L'INTÉRIEUR d'une ligne elle-même cliquable
+  aurait déclenché l'ajout deux fois via la propagation de l'évènement `click`), remplacé par un simple
+  « + » visuel non interactif (`aria-hidden`) qui sert d'indice.
+- Vérifié par `ng build` (compilation propre, budget CSS repassé sous l'erreur) et relecture ligne à
+  ligne des trois fichiers — **vérification visuelle en navigateur toujours pas faite** (Claude-in-
+  Chrome resté déconnecté sur cette passe aussi) : en particulier le pointillé de remplissage sur le
+  ticket et le rendu des cartes de paiement en largeur `92vw`/mobile restent à confirmer à l'œil.
+
+### `vente-detail` séparé en deux vues — détail normal et reçu imprimable
+
+Demandé explicitement par l'utilisateur après la refonte en ticket (§ ci-dessus) : la précédente passe
+avait stylé **tout l'écran** comme un reçu de caisse (carte centrée, mono partout) — correct pour ce
+qui sort de l'imprimante, mais pas pour consulter une vente à l'écran, où l'utilisateur veut le même
+langage visuel que les autres écrans de détail (`commande-detail`, `lot-detail` : bandeau d'identité,
+cartes de section) plutôt qu'un fac-similé de papier.
+
+- **Deux blocs désormais dans le même template, un seul affiché à la fois selon le média** :
+  `.vente-ecran` (bandeau d'identité + cartes « Produits vendus »/« Paiements » + actions, visible à
+  l'écran) et `.ticket` (le reçu, `display:none` par défaut) — un seul `@media print` bascule les deux
+  (`.vente-ecran{display:none}`, `.ticket{display:block}`). Pas de dynamique TS : les deux vues
+  partagent exactement les mêmes données déjà chargées (`vente()`/`parametre()`), seul le CSS décide
+  laquelle le navigateur affiche à l'écran vs. sur le papier — `logique du composant (.ts) inchangée`.
+- **Bouton dédié « Imprimer le ticket »** (`IMPRIMER`, reformulé depuis le simple « Imprimer ») dans les
+  actions de la vue normale — toujours `imprimer() { window.print() }`, le changement est uniquement
+  dans ce que `@media print` révèle désormais.
+- **Le reçu imprimé perd trois choses** volontairement absentes d'un ticket client réel : le badge de
+  statut (plus jamais le mot « Finalisée »/« Annulée » imprimé), la répartition FEFO par lot (traçabilité
+  interne, utile à l'écran via `lot-detail` mais pas un argument de vente pour le client), et les motifs
+  (ordonnance/annulation, également internes). Les trois restent affichés dans `.vente-ecran` — rien
+  n'est perdu, seulement déplacé hors du papier.
+- **Le reçu gagne une vraie identité d'enseigne** : `<img [src]="parametre.logo.data">` (le logo de
+  l'OFFICINE, `Parametre.logo` — à ne pas confondre avec `shared/logo/` qui est la marque Molecule+
+  elle-même, jamais montrée sur un document client) + `pharmacieNom` en tête, `pharmacieTelephone`/
+  `pharmacieAdresse` en pied de ticket plutôt que tout regroupé en tête comme dans la version
+  précédente. Chaque bloc (logo, nom, bloc pied entier) est gardé par un `@if` sur le champ réel plutôt
+  qu'affiché inconditionnellement dès que `GET /parametres` répond — vérifié contre l'instance de dev
+  réelle, où ces trois champs sont encore vides : sans ce garde, le reçu aurait affiché un en-tête vide
+  à la place du nom de l'enseigne.
+- Vérifié par `ng build` (compilation propre) et par appel API direct contre une vente réelle
+  (`#7`, 1 ligne avec lot + motif d'ordonnance, 2 moyens de paiement) : la vue normale affiche
+  correctement le lot et le motif (absents du template du reçu, confirmé par relecture), les deux
+  paiements et leur total recalculé correspondent au total stocké. **Vérification visuelle en
+  navigateur non faite** (Claude-in-Chrome déconnecté) — en particulier le rendu du logo (absent en
+  base de dev actuellement, donc jamais exercé) et le détourage du `@media print` sur une vraie
+  impression restent à confirmer à l'œil dès que possible.
+
+**Pied de ticket réordonné** (demande explicite de l'utilisateur, sur capture d'écran) : poste/opérateur
+(ex. « Comptoir Navigateur · Pharmacien Titulaire ») vivait jusque-là dans l'en-tête, sur la même ligne
+que la date — déplacé en pied de ticket, juste avant le téléphone/l'adresse de l'officine, pour que
+l'en-tête ne garde que l'essentiel (enseigne, numéro, date) et que le pied regroupe tout ce qui identifie
+*qui/où* a fait la vente. `.ticket__meta` ne montre plus que la date ; `.ticket__pied` s'affiche
+désormais inconditionnellement (poste/opérateur viennent de `v`, pas de `parametre()`), le
+téléphone/l'adresse restant conditionnels à `parametre()` comme avant.
 
 ### Châssis applicatif : sidebar + shell
 
@@ -859,10 +1200,14 @@ l'étirer sur 2000px reste la bonne décision indépendamment de la largeur de l
 `login.component` (hors châssis, carte centrée façon Totalis) n'est pas concerné — ce n'est pas un
 « écran » de l'espace authentifié, c'est l'équivalent direct de l'écran de connexion de Totalis.
 
-**Correctif après coup : `.data-table-wrap` recappé à 1100px.** Laisser `.page` pleine largeur était
-la bonne décision, mais un tableau à 5-6 colonnes a une largeur de lecture naturelle, comme un
-formulaire : même logique que `.form-card`/`.search-bar`. Valeur reprise telle quelle de l'ancien
-`.page` (1100px).
+**Correctif après coup : `.data-table-wrap` recappé à 1100px, puis décappé.** Laisser `.page` pleine
+largeur était la bonne décision, mais un tableau à 5-6 colonnes a une largeur de lecture naturelle,
+comme un formulaire : même logique que `.form-card`/`.search-bar`. Valeur reprise telle quelle de
+l'ancien `.page` (1100px). **Revenu en arrière ensuite sur demande explicite de l'utilisateur** («
+toute la largeur partout ») : le plafond de 1100px a été retiré de `.data-table-wrap`, qui s'étire
+maintenant sur toute la largeur de `.page` comme n'importe quel autre tableau de l'app — seul
+`.form-card`/`.search-bar` gardent leur largeur de confort de lecture/saisie, un formulaire à un seul
+champ n'ayant pas le même problème qu'un tableau dense.
 
 **Vrai bug trouvé via une capture d'écran de l'utilisateur sur `admin/comptes`, pas lié à la largeur** :
 les en-têtes de colonnes (IDENTIFIANT, NOM, RÔLES...) s'empilaient verticalement dans une colonne
@@ -926,6 +1271,40 @@ repo (vérifié par recherche globale avant ce changement), donc retheme = édit
   restantes (aucune trouvée hors `_tokens.scss`) ; **vérification visuelle en navigateur non faite** —
   Claude-in-Chrome déconnecté au moment de ce changement, à confirmer dès que possible (même réserve
   déjà notée pour le châssis sidebar/shell).
+
+### Logo Molecule+ — `shared/logo/`
+
+Fourni par l'utilisateur sous forme de charte complète (`Molecule+ — Charte du logo.docx` : grille
+vectorielle 64×64, coordonnées, couleurs, typographie, 4 déclinaisons, règles d'usage) — pas une image,
+un vrai cahier des charges, repris intégralement dans `docs/logo/charte-logo.md` et implémenté en SVG
+inline plutôt qu'en asset bitmap (`shared/logo/logo.component.ts`, `@Input() variant: 'principal' |
+'sombre' | 'icone' | 'monochrome'`, `avecNom`, `taille`).
+
+- **Couleurs volontairement indépendantes de la palette de l'app** (vert accent `#0B7A5E`/bleu nuit
+  `#0F172A` de la charte, contre le vert apothicaire `#1F6F54` de `_theme-vars.scss`) — décision actée
+  explicitement avec l'utilisateur : le logo garde ses propres couleurs partout où il apparaît, l'UI
+  (boutons/badges/sidebar) garde sa palette existante. Pas de retheme de l'app.
+- **Posé à trois endroits**, chacun avec la déclinaison que la règle d'usage de la charte prescrit pour
+  son fond : `login.component.html` (`.login-card__brand`, fond blanc → `principal`, remplace l'ancien
+  mark ad hoc « M+ »/`.login-card__logo`, supprimés avec `MatIconModule` — plus utilisé dans ce
+  composant depuis ce changement, `@angular/material` reste nécessaire pour `MatDialog` ailleurs),
+  `sidebar.component.html` (`.sidebar__logo`, posé sur `$gradient-sidebar` → `monochrome`, « fond vert
+  de la marque » au sens de la charte même si ce n'est pas le même vert ; remplace `.sidebar__mark` +
+  `.sidebar__logo-text`/`-title` et le token `--color-sidebar-mark-text`, tous supprimés des 3 thèmes),
+  `public/favicon.svg` (+ `favicon.ico` en repli via `rel="alternate icon"`, le composant Angular ne
+  pouvant pas servir un favicon) → `icone`, dupliqué en SVG statique.
+- **`iconOnly` piloté par données, pas par CSS `display:none`** : `[avecNom]="!iconOnly"` sur
+  `<app-logo>` dans la sidebar (réutilise le getter déjà existant) plutôt qu'une règle `.sidebar--
+  collapsed .sidebar__logo-text { display:none }` comme avant — le composant logo ne connaît que son
+  propre variant/avecNom, jamais l'état de la sidebar.
+- **Police Space Grotesk** (Semi-Bold/Bold) chargée dans `index.html`, réservée au logotype
+  (`.logo__nom`) — jamais répandue dans le reste de l'UI, même logique de retenue que `$font-display`
+  (Fraunces) pour les titres.
+- **Resté à définir** (absent de la charte reçue) : taille minimale d'affichage, zone de protection
+  autour du logo — noté dans `docs/logo/charte-logo.md`, à reprendre si la charte est complétée.
+- Vérifié par `ng build` (compilation propre) — **vérification visuelle non faite** (Claude-in-Chrome
+  déconnecté), à confirmer dès que possible : les 3 emplacements, et en particulier le rail replié de
+  la sidebar (icône seule, sans le nom).
 
 ### Mon profil & Paramètres (nouveau)
 
@@ -996,8 +1375,121 @@ d'abord », pas une exception.
 - **Vérifié par `tsc --noEmit` et `ng build`** (compilation propre, seul l'avertissement de budget CSS
   déjà existant sur `vente-comptoir.component.scss` subsiste, sous le seuil d'erreur) — **aucune
   vérification visuelle en navigateur** : les 3 thèmes (notamment le contraste du thème sombre sur les
-  quelques endroits « fond teinté + texte », au-delà du cas déjà corrigé de `.sidebar__mark`) restent à
-  confirmer à l'œil avant de considérer ce thème sombre définitivement abouti.
+  quelques endroits « fond teinté + texte ») restent à confirmer à l'œil avant de considérer ce thème
+  sombre définitivement abouti. (`.sidebar__mark`, le cas qui avait motivé cette remarque à l'origine,
+  n'existe plus depuis la section « Logo Molecule+ » plus haut — remplacé par `<app-logo>`.)
+
+## Icônes d'action — `shared/action-icon/`
+
+Demandé explicitement par l'utilisateur ("rends l'expérience plus intéressante") : pose une petite
+icône devant le libellé de pratiquement tous les boutons/liens d'action nommés du repo (Nouveau,
+Modifier, Désactiver/Activer, Rechercher, Importer/Télécharger un modèle, Envoyer, Clôturer/Fermer,
+Réceptionner, Annuler, Enregistrer/Valider, Voir, Retirer une ligne) — jusque-là seuls quelques écrans
+(`vente-detail`, `vente-comptoir` après ses dernières refontes) avaient des icônes, le reste du repo
+n'en avait aucune.
+
+- **`shared/action-icon/action-icon.component.ts`** — composant générique à un seul `@Input() nom`
+  (type `NomIconeAction`, union fermée), même esprit que `shared/module-icon`/`shared/retour` :
+  aucune règle métier, l'écran appelant choisit l'icône. Le SVG lui-même est un `@switch` sur `nom`
+  dans le template (pas un `[innerHTML]`+`DomSanitizer` — plus simple et pas de contournement de
+  sanitisation à justifier pour du balisage 100% statique). Taille (14px) et alignement
+  (`:host { display:inline-flex; vertical-align:middle }`) fixés une fois pour toutes sur le
+  composant lui-même — **zéro CSS à ajouter dans les écrans appelants**, ce qui compte en particulier
+  pour `vente-comptoir.component.scss`, déjà proche du seuil d'erreur de budget (voir § paiement
+  ci-dessus) : poser `<app-action-icon>` dans ce fichier n'y ajoute pas un octet.
+- **Vocabulaire fixé une fois** (`NomIconeAction`) plutôt que choisi au cas par cas par écran :
+  `edit` (Modifier), `power` (Désactiver/Activer — même icône pour les deux sens, un toggle reste un
+  toggle), `plus` (Nouveau/Ajouter une ligne), `search` (Rechercher), `x` (Annuler/Retirer une ligne),
+  `check` (Enregistrer/Valider/Confirmer/Terminer), `send` (Envoyer une commande), `lock`
+  (Clôturer/Fermer une session/Ouvrir une session/Changer son mot de passe — famille "sécurité"),
+  `package` (Réceptionner/Réassort), `eye` (Voir, dans les listes), `download` (Télécharger un
+  modèle), `upload` (Importer CSV/Excel/changer un logo).
+- **Deux composants partagés gagnent l'icône une seule fois, pour tout le repo** : `shared/csv-import/`
+  (`upload`/`download`) et `shared/import-fichier/` (mêmes icônes) — modifiés une seule fois chacun,
+  l'icône apparaît automatiquement partout où ils sont déjà posés (`produit-list`/`fournisseur-list`
+  pour le premier, `reception`/`inventaire-form` pour le second) sans toucher à ces quatre écrans.
+- **`.data-table__actions a`/`button` et `.csv-import__modele` passés en `inline-flex`+`gap`**
+  (`_shared-ui.scss`) — étaient de simples éléments en ligne (texte seul) ; passer leur **propre**
+  affichage en flex n'a aucun effet sur la colonne de table qui les contient (`display:table-cell`
+  reste sur le `<td>` parent, seul point qui avait cassé la mise en page la dernière fois qu'un
+  `display` a été touché ici, voir § Largeur des écrans) — vérifié avant de faire ce changement, pas
+  après.
+- **Posé sur ~25 écrans** (listes, formulaires, détails) : référentiel (produits/fournisseurs),
+  admin (comptes), approvisionnement (commandes liste/détail/formulaire, réassort, réception),
+  stock-lots (lots/livraisons/inventaires listes, formulaire d'inventaire), vente-caisse (accueil,
+  comptoir, détail de vente, session liste/détail), profil, paramètres (centre/fiscalité). **Non
+  touché, volontairement** : les dialogues génériques (`shared/confirm`, `shared/prompt`, `shared/aide`)
+  dont les boutons Annuler/Confirmer/Fermer sont contextuels à chaque appel et n'ont pas de sens fixe
+  à illustrer ; les petits boutons « × » déjà glyphe-seuls (suppression de ligne de panier/paiement
+  dans `vente-comptoir`) qui ont déjà leur propre convention visuelle; les liens « Voir » déjà pourvus
+  d'un indice directionnel (`lot-detail`, `livraison-detail`, `inventaire-detail` : flèche « → » ou
+  icône SVG déjà posée).
+- Vérifié par `ng build` (compilation propre, aucune nouvelle erreur de budget CSS introduite,
+  confirmé à l'identique à 9,79 Ko sur `vente-comptoir`) — **vérification visuelle en navigateur non
+  faite** (Claude-in-Chrome déconnecté) : l'alignement icône/texte sur les différents contextes
+  (bouton plein, lien de table, `<label>` de fichier) reste à confirmer à l'œil.
+
+## Filtres de liste — tous les écrans à tableau
+
+Demandé explicitement par l'utilisateur après une critique ("propose-moi des filtres utilisables"
+pour chaque écran à tableau) : les 10 écrans de liste du repo n'avaient que ce que chaque module avait
+posé au fil de l'eau — certains aucun filtre, d'autres juste un statut. Complété pour que chacun ait au
+moins un filtre réellement utile à son usage métier, pas un filtre décoratif.
+
+- **`shared-ui.scss` : nouvelle rangée `.filtres-bar`**, distincte de `.search-bar` (texte libre, 480px,
+  soumission explicite). Les selects/dates/cases à cocher d'un filtre s'appliquent tout de suite au
+  changement (`(change)="rechercher()"`, qui remet `page` à 1 avant de relancer `charger()` — même
+  méthode que la recherche texte) plutôt que d'attendre un clic sur un bouton : il peut y en avoir
+  plusieurs à la fois, et contrairement au texte libre il n'y a pas de risque de spam de requêtes à
+  chaque frappe. Les selects déjà posés avant cette passe (statut de `commande-list`, `lot-list`,
+  `livraison-list`) gardent leur comportement "soumission du formulaire" existant, pour ne rien casser
+  de déjà testé — seuls les *nouveaux* filtres suivent la règle "s'applique tout de suite".
+- **`SHARED.FILTRES.DATE_DU`/`DATE_AU`** : clés i18n génériques pour toute plage de dates (5 écrans en
+  ont une), plutôt que dupliquer "Du"/"au" dans chaque namespace de module.
+- **Par écran** (service `listPagine()` + route backend, les deux systématiquement) :
+  - **Produits** : rayon, liste réglementaire, ordonnance obligatoire, indispensable (2 derniers en
+    case à cocher "... seulement", pas un `<select>` oui/non/tous — l'état "non" n'intéresse personne
+    ici). `GET /produits` avait déjà `rayon`/`enabled` ; `listeReglementaire`/`ordonnanceObligatoire`/
+    `indispensable` ajoutés.
+  - **Fournisseurs** : type, actif/inactif. `type` ajouté à `GET /fournisseurs` (`enabled` existait).
+  - **Comptes** : rôle, actif/inactif — tous deux nouveaux sur `GET /users` (aucun filtre avant).
+  - **Commandes fournisseur** : fournisseur (déjà supporté serveur, jamais exposé côté UI) + plage sur
+    `dateCommande` (nouveau).
+  - **Réassort** : criticité (rupture/indispensable/sous seuil) — filtre sur le tableau déjà construit
+    en mémoire (pas une collection Mongo), donc appliqué avant la pagination manuelle existante, pas
+    via `utils/pagination.js`. **Bug introduit puis trouvé/corrigé en revérifiant par appel API direct**
+    (`?criticite=rupture` renvoyait un produit avec `stockActuel: 28` en plus de la vraie rupture) :
+    le découpage par page (`.slice(...)`) retranchait encore de `besoinDetecte` (le tableau complet,
+    non filtré) au lieu de `besoinFiltre` — seul l'en-tête `X-Total-Count` utilisait le bon tableau, pas
+    les lignes réellement renvoyées. Aucun test manuel en navigateur ne l'aurait forcément montré tant
+    que la page affichée restait plausible ; trouvé seulement en comparant le total de l'en-tête au
+    nombre réel d'éléments reçus.
+  - **Lots** : fournisseur + proximité de péremption (mêmes paliers J-90/J-30 que le badge d'affichage,
+    `datePeremption $lte` une date calculée côté serveur).
+  - **Livraisons** : plage sur `dateReception` (nouveau ; `fournisseur`/`commandeFournisseur`
+    existaient déjà).
+  - **Inventaires** : plage sur `dateComptage` + "avec écarts seulement" (`lignes: {$elemMatch: {ecart:
+    {$ne: 0}}}` — un inventaire a un écart si une seule de ses lignes en a un, pas besoin de recalculer,
+    `ecart` est déjà stocké par ligne).
+  - **Ventes** : statut, opérateur, plage sur `dateVente`. L'opérateur ne pouvait pas passer par
+    `GET /users` (réservé au module admin, un Caissier n'y a pas accès) — nouvelle route minimale
+    `GET /ventes/operateurs` (`Vente.distinct('utilisateur')` puis résolution des noms), gardée par la
+    même lecture `VENTE_CAISSE` que le reste de l'écran.
+  - **Sessions de caisse** : statut, poste (texte libre avec `echapperRegex` — pas de catalogue de
+    postes, voir `models/sessionCaisse.js`), plage sur `dateOuverture`. Aucun filtre n'existait avant.
+- **Piège de plage de dates évité partout** : `dateFin` est toujours étendu à `${dateFin}T23:59:59.999`
+  avant le `$lte` — sinon un filtre "jusqu'au 10" exclurait silencieusement tout ce qui s'est passé ce
+  jour-là après minuit (`new Date("2026-12-10")` vaut minuit UTC, pas la fin de journée).
+- **Revérifié après coup par appel API direct** (session authentifiée réelle, `titulaire`/`dev1234`),
+  pas seulement `ng build`/`node --check` : chaque nouveau paramètre de requête testé contre la vraie
+  base (comparaison du nombre d'éléments reçus à l'en-tête `X-Total-Count`, c'est ce qui a débusqué le
+  bug du réassort ci-dessus), plage de dates vérifiée sur une vraie journée de ventes (toutes à
+  `2026-12-07`, filtrer sur ce seul jour renvoie bien les 6, preuve que l'extension à `23:59:59.999`
+  fonctionne), `poste` vérifié insensible à la casse contre de vraies valeurs ("Comptoir…" vs "Verif
+  Fix…"), et accès de `GET /ventes/operateurs` confirmé `200` pour `CAISSIER` (`403` sur `GET /users`
+  pour la même session — exactement la raison d'être de cette route séparée). **Toujours aucune
+  vérification en navigateur** (Claude-in-Chrome déconnecté) : le rendu visuel des `.filtres-bar` sur
+  les 10 écrans reste à confirmer à l'œil.
 
 ## Documentation
 

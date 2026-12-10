@@ -11,6 +11,7 @@ import { ReceptionInput, ReceptionResultat, MotifRefusLigne } from 'core/types/R
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 import { ImportFichierComponent, LigneFichier } from 'shared/import-fichier/import-fichier.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 // Seuils identiques à ceux appliqués côté serveur (commande-fournisseur.js) —
 // recalculés ici seulement pour afficher l'avertissement/la case de
@@ -70,6 +71,7 @@ interface LigneImportee {
     AideBoutonComponent,
     RetourBoutonComponent,
     ImportFichierComponent,
+    ActionIconComponent,
   ],
   templateUrl: './reception.component.html',
 })

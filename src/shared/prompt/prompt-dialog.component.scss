@@ -1,0 +1,32 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+.prompt-dialog {
+  padding: $spacing-6;
+  max-width: 420px;
+}
+
+.prompt-dialog__titre {
+  margin: 0 0 $spacing-4;
+  font-size: $font-lg;
+  font-weight: $font-bold;
+  color: $color-text-primary;
+}
+
+.prompt-dialog__message {
+  margin: 0 0 $spacing-4;
+  color: $color-text-secondary;
+  font-size: $font-sm;
+  line-height: 1.6;
+}
+
+.prompt-dialog__input {
+  @include input-base;
+}
+
+.prompt-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-3;
+  margin-top: $spacing-6;
+}

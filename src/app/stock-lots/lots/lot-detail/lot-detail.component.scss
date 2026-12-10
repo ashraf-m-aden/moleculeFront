@@ -1,0 +1,357 @@
+@use 'assets/scss/tokens' as *;
+@use 'assets/scss/mixins' as *;
+
+// ---------- identité (titre) ----------
+.lot-titre {
+  display: flex;
+  flex-direction: column;
+}
+
+.lot-titre__eyebrow {
+  display: block;
+  font-size: $font-xs;
+  font-weight: $font-semibold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $color-secondary;
+  margin-bottom: $spacing-1;
+}
+
+.lot-titre__numero {
+  font-family: $font-mono;
+  font-size: 0.55em;
+  font-weight: $font-medium;
+  color: $color-text-muted;
+  margin-left: $spacing-3;
+  vertical-align: middle;
+}
+
+// ---------- bandeau péremption ----------
+.lot-peremption {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  padding: $spacing-4 $spacing-5;
+  border-radius: $radius-xl;
+  border: 1px solid $color-border-medium;
+  background: $color-white;
+  margin-bottom: $spacing-6;
+}
+
+.lot-peremption__icone {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: $radius-full;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-gray-100;
+  color: $color-text-muted;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.lot-peremption__texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.lot-peremption__jours {
+  font-weight: $font-bold;
+  font-size: $font-md;
+}
+
+.lot-peremption__date {
+  font-size: $font-sm;
+  color: $color-text-muted;
+  margin-top: 0.1rem;
+
+  span {
+    font-family: $font-mono;
+  }
+}
+
+.lot-peremption--ok {
+  background: $color-primary-lighter;
+  border-color: transparent;
+
+  .lot-peremption__icone {
+    background: $color-primary;
+    color: $color-white;
+  }
+
+  .lot-peremption__jours {
+    color: $color-primary-dark;
+  }
+}
+
+.lot-peremption--warning {
+  background: rgba(var(--color-warning-rgb), 0.1);
+  border-color: rgba(var(--color-warning-rgb), 0.3);
+
+  .lot-peremption__icone {
+    background: $color-warning;
+    color: $color-white;
+  }
+
+  .lot-peremption__jours {
+    color: $color-warning-dark;
+  }
+}
+
+.lot-peremption--danger {
+  background: rgba(var(--color-danger-rgb), 0.1);
+  border-color: rgba(var(--color-danger-rgb), 0.3);
+
+  .lot-peremption__icone {
+    background: $color-danger;
+    color: $color-white;
+  }
+
+  .lot-peremption__jours {
+    color: $color-danger-dark;
+  }
+}
+
+// ---------- grille principale ----------
+.lot-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: $spacing-6;
+  align-items: start;
+}
+
+@include respond(desktop) {
+  .lot-grille {
+    grid-template-columns: 1fr;
+  }
+}
+
+.carte {
+  @include card-base;
+}
+
+// ---------- colonne identité ----------
+.lot-stats {
+  padding: $spacing-5;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  position: sticky;
+  top: $spacing-5;
+}
+
+.lot-stats__titre {
+  font-size: $font-xs;
+  font-weight: $font-semibold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $color-text-muted;
+  margin: 0 0 $spacing-1;
+}
+
+.lot-stat {
+  padding-bottom: $spacing-3;
+  border-bottom: 1px solid $color-border-light;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+.lot-stat__label {
+  font-size: $font-xs;
+  color: $color-text-muted;
+  margin-bottom: 0.2rem;
+}
+
+.lot-stat__valeur {
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+  font-size: $font-lg;
+  font-weight: $font-semibold;
+  color: $color-text-primary;
+}
+
+.lot-stat__valeur--texte {
+  font-family: $font-primary;
+  font-size: $font-md;
+}
+
+.lot-stat__valeur--mono {
+  font-family: $font-mono;
+  font-size: $font-base;
+}
+
+// ---------- colonne historique / timeline ----------
+.lot-historique {
+  padding: $spacing-5 $spacing-5 $spacing-6;
+}
+
+.lot-historique__entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $spacing-3;
+  margin-bottom: $spacing-5;
+
+  h2 {
+    font-family: $font-display;
+    font-weight: $font-medium;
+    font-size: $font-lg;
+    margin: 0;
+    color: $color-text-primary;
+  }
+}
+
+.lot-historique__compte {
+  font-size: $font-sm;
+  color: $color-text-muted;
+}
+
+.lot-timeline {
+  position: relative;
+  list-style: none;
+  margin: 0 0 $spacing-5;
+  padding: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    left: 17px;
+    width: 2px;
+    background: $color-border-medium;
+  }
+}
+
+.lot-mouvement {
+  position: relative;
+  display: flex;
+  gap: $spacing-4;
+  padding: 0 0 $spacing-5;
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.lot-mouvement__pastille {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-full;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-gray-100;
+  border: 1px solid $color-border-medium;
+  color: $color-text-muted;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.lot-mouvement--entree .lot-mouvement__pastille {
+  background: $color-primary-lighter;
+  color: $color-primary-dark;
+  border-color: transparent;
+}
+
+.lot-mouvement--ajustement .lot-mouvement__pastille {
+  background: rgba(var(--color-warning-rgb), 0.18);
+  color: $color-warning-dark;
+  border-color: transparent;
+}
+
+.lot-mouvement__corps {
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.1rem;
+}
+
+.lot-mouvement__ligne1 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $spacing-3;
+  flex-wrap: wrap;
+}
+
+.lot-mouvement__type {
+  font-weight: $font-semibold;
+  font-size: $font-base;
+}
+
+.lot-mouvement__quantite {
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+  font-weight: $font-semibold;
+  font-size: $font-base;
+  white-space: nowrap;
+  color: $color-text-secondary;
+}
+
+.lot-mouvement--entree .lot-mouvement__quantite {
+  color: $color-primary-dark;
+}
+
+.lot-mouvement--ajustement .lot-mouvement__quantite {
+  color: $color-warning-dark;
+}
+
+.lot-mouvement__meta {
+  margin-top: 0.2rem;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+
+  time {
+    font-family: $font-mono;
+    font-size: $font-xs;
+  }
+}
+
+.lot-mouvement__sep {
+  opacity: 0.5;
+}
+
+.lot-mouvement__ref {
+  margin-top: 0.3rem;
+  font-size: $font-sm;
+  color: $color-text-muted;
+  font-family: $font-mono;
+}
+
+.lot-mouvement__doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
+  font-size: $font-sm;
+  font-weight: $font-medium;
+  color: $color-primary;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  &:hover {
+    border-bottom-color: currentColor;
+  }
+}

@@ -52,10 +52,6 @@
   --color-primary-rgb: 31, 111, 84;
   --color-secondary: #b08d3f;
   --color-secondary-dark: #8a6b28;
-  // Texte du badge "M+" (fond toujours blanc, voir sidebar.component.scss) —
-  // séparé de primary-dark parce que ce dernier devient un ton CLAIR dans le
-  // thème sombre (voir plus bas), ce qui casserait le contraste sur blanc.
-  --color-sidebar-mark-text: #154a38;
 
   --color-gray-50: #f6f8f2;
   --color-gray-100: #ecf0e6;
@@ -98,7 +94,6 @@
   --color-primary-rgb: 199, 125, 43;
   --color-secondary: #2c3e66;
   --color-secondary-dark: #1d2a4a;
-  --color-sidebar-mark-text: #1d2a4a;
 
   --color-gray-50: #faf6ef;
   --color-gray-100: #f3ecdf;
@@ -148,7 +143,6 @@
   --color-primary-rgb: 176, 141, 63;
   --color-secondary: #5b8894;
   --color-secondary-dark: #3f6672;
-  --color-sidebar-mark-text: #6b4f1a;
 
   --color-gray-50: #211c15;
   --color-gray-100: #2a241a;

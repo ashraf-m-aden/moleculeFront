@@ -9,6 +9,26 @@
     </h1>
   </div>
 
+  <div class="filtres-bar">
+    <select name="filtreStatut" [(ngModel)]="filtreStatut" (change)="rechercher()">
+      <option value="">{{ 'VENTE_CAISSE.VENTES.FILTER_STATUT_TOUS' | translate }}</option>
+      <option value="finalisee">{{ 'VENTE_CAISSE.VENTES.STATUT_FINALISEE' | translate }}</option>
+      <option value="annulee">{{ 'VENTE_CAISSE.VENTES.STATUT_ANNULEE' | translate }}</option>
+    </select>
+    <select name="filtreUtilisateur" [(ngModel)]="filtreUtilisateur" (change)="rechercher()">
+      <option value="">{{ 'VENTE_CAISSE.VENTES.FILTER_OPERATEUR_TOUS' | translate }}</option>
+      @for (operateur of operateurs(); track operateur._id) {
+        <option [value]="operateur._id">{{ operateur.name }}</option>
+      }
+    </select>
+    <span class="filtres-bar__plage">
+      {{ 'SHARED.FILTRES.DATE_DU' | translate }}
+      <input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" />
+      {{ 'SHARED.FILTRES.DATE_AU' | translate }}
+      <input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" />
+    </span>
+  </div>
+
   @if (error()) {
     <p class="state-message state-message--error">{{ error() | translate }}</p>
   }
@@ -47,7 +67,7 @@
                 }
               </td>
               <td class="data-table__actions">
-                <a [routerLink]="['/vente-caisse/ventes', vente._id]">{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
+                <a [routerLink]="['/vente-caisse/ventes', vente._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
               </td>
             </tr>
           }

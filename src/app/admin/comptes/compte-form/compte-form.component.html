@@ -69,9 +69,9 @@
       </fieldset>
 
       <div class="form-actions">
-        <a class="btn-secondary" routerLink="/admin/comptes">{{ 'ADMIN.COMPTES.FORM.CANCEL' | translate }}</a>
+        <a class="btn-secondary" routerLink="/admin/comptes"><app-action-icon nom="x" />{{ 'ADMIN.COMPTES.FORM.CANCEL' | translate }}</a>
         <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
-          {{ 'ADMIN.COMPTES.FORM.SAVE' | translate }}
+          <app-action-icon nom="check" />{{ 'ADMIN.COMPTES.FORM.SAVE' | translate }}
         </button>
       </div>
     </form>
