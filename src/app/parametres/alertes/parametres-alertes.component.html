@@ -1,0 +1,77 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'PARAMETRES.ALERTES.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'PARAMETRES.ALERTES.AIDE.TITRE' | translate"
+        [paragraphes]="[
+          'PARAMETRES.ALERTES.AIDE.P1' | translate,
+          'PARAMETRES.ALERTES.AIDE.P2' | translate,
+          'PARAMETRES.ALERTES.AIDE.P3' | translate
+        ]"
+      />
+    </h1>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error() | translate }}</p>
+  }
+
+  @if (!loading()) {
+    <div class="form-card">
+      <fieldset class="form-section">
+        <legend>{{ 'PARAMETRES.ALERTES.SECTION_ECARTS' | translate }}</legend>
+
+        <div class="form-field seuil-champ">
+          <label for="seuilEcartInventaire">{{ 'PARAMETRES.ALERTES.SEUIL_ECART_INVENTAIRE' | translate }}</label>
+          <input
+            id="seuilEcartInventaire"
+            type="number"
+            name="seuilEcartInventaire"
+            min="0"
+            step="1"
+            [(ngModel)]="seuils.seuilEcartInventaire"
+          />
+        </div>
+        <p class="state-message">{{ 'PARAMETRES.ALERTES.HINT_ECART_INVENTAIRE' | translate }}</p>
+
+        <div class="form-field seuil-champ">
+          <label for="toleranceEcartCaisse">{{ 'PARAMETRES.ALERTES.TOLERANCE_ECART_CAISSE' | translate }}</label>
+          <input
+            id="toleranceEcartCaisse"
+            type="number"
+            name="toleranceEcartCaisse"
+            min="0"
+            step="1"
+            [(ngModel)]="seuils.toleranceEcartCaisse"
+          />
+        </div>
+        <p class="state-message">{{ 'PARAMETRES.ALERTES.HINT_ECART_CAISSE' | translate }}</p>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend>{{ 'PARAMETRES.ALERTES.SECTION_RYTHME' | translate }}</legend>
+
+        <div class="form-field seuil-champ">
+          <label for="heureFermeture">{{ 'PARAMETRES.ALERTES.HEURE_FERMETURE' | translate }}</label>
+          <input id="heureFermeture" type="time" name="heureFermeture" [(ngModel)]="seuils.heureFermeture" />
+        </div>
+        <p class="state-message">{{ 'PARAMETRES.ALERTES.HINT_HEURE_FERMETURE' | translate }}</p>
+
+        <div class="form-field seuil-champ">
+          <label for="joursDormant">{{ 'PARAMETRES.ALERTES.JOURS_DORMANT' | translate }}</label>
+          <input id="joursDormant" type="number" name="joursDormant" min="1" step="1" [(ngModel)]="seuils.joursDormant" />
+        </div>
+        <p class="state-message">{{ 'PARAMETRES.ALERTES.HINT_JOURS_DORMANT' | translate }}</p>
+      </fieldset>
+
+      <p class="state-message">{{ 'PARAMETRES.ALERTES.HINT_PALIERS_PEREMPTION' | translate }}</p>
+
+      <div class="form-actions">
+        <button class="btn-primary" type="button" [disabled]="saving()" (click)="enregistrer()">
+          <app-action-icon nom="check" />{{ 'PARAMETRES.ALERTES.SUBMIT' | translate }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

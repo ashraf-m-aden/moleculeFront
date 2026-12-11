@@ -42,7 +42,7 @@ transversal), `approvisionnement` (commandes fournisseur + réception avec lots/
 de stock, lot 2), `vente-caisse` (session de caisse + vente au comptoir FEFO + annulation, lot 3 —
 voir `docs/metier-officine.md` §16 et §4, § dédiée plus bas), `parametres` (identité de l'officine +
 fiscalité globale, transversal comme `admin`, plus l'écran `/profil` personnel hors `MODULE_ACCESS`),
-`alertes` (lot 4, première tranche — 8 des 15 types du §11, détection recalculée à chaque
+`alertes` (lot 4 — 13 des 15 types du §11, détection recalculée à chaque
 consultation, pas de planificateur — voir § dédiée) et `ordonnances` (dispensation normale
 seulement — §9.1/§9.2 ; stupéfiants de §9.3 explicitement hors scope, voir § dédiée).
 L'écran de vente a été **maquetté avant d'être codé** (`docs/maquettes-vente.md`, piste « scan
@@ -86,10 +86,10 @@ src/
 │   │   ├── vente-accueil, vente-comptoir, vente-list, vente-detail
 │   │   ├── session-list, session-detail
 │   │   └── vente-caisse.routes.ts
-│   ├── parametres/                 # identité de l'officine + fiscalité globale (voir § dédiée)
-│   │   ├── centre, fiscalite
+│   ├── parametres/                 # identité de l'officine + fiscalité + seuils d'alerte (voir § dédiée)
+│   │   ├── centre, fiscalite, alertes
 │   │   └── parametres.routes.ts
-│   ├── alertes/alerte-list/alerte-list.component.ts  # lot 4, 1re tranche — écran unique (voir § dédiée)
+│   ├── alertes/alerte-list/alerte-list.component.ts  # lot 4 — écran unique (voir § dédiée)
 │   ├── ordonnances/                  # dispensation normale seulement (voir § dédiée)
 │   │   ├── ordonnance-list, ordonnance-form, ordonnance-detail
 │   │   └── ordonnances.routes.ts
@@ -113,7 +113,8 @@ src/
 │   │   ├── lot-labels.ts, mouvement-stock-labels.ts
 │   │   ├── approvisionnement-roles.ts          # ROLES_GESTION_COMMANDES (Titulaire/Gestionnaire)
 │   │   ├── vente-caisse-roles.ts                 # ROLES_ANNULATION_VENTE, ROLES_FERMETURE_SESSION_AUTRUI, ROLES_DISPENSATION
-│   │   └── vente-caisse-motifs.ts                # liste fermée des motifs de levée d'un blocage ordonnance (F9, comptoir)
+│   │   ├── vente-caisse-motifs.ts                # liste fermée des motifs de levée d'un blocage ordonnance (F9, comptoir)
+│   │   └── stock-lots-roles.ts                     # ROLES_DECLARATION_RAPPEL (Titulaire seul) — rappel sanitaire d'un lot
 │   └── types/
 │       ├── User.ts                            # UserLoad (+ theme/langue) + UserCreateInput/UserUpdateInput (module admin)
 │       ├── Produit.ts, Fournisseur.ts
@@ -121,7 +122,7 @@ src/
 │       ├── TypePaiement.ts, SessionCaisse.ts, Vente.ts
 │       ├── Parametre.ts                       # Logo + Parametre/ParametreInput (identité officine, TVA par défaut)
 │       ├── Import.ts                          # RapportImport — reflet du rapport POST /<module>/import
-│       ├── Alerte.ts                          # §11, 1re tranche (8 des 15 types) — voir § dédiée
+│       ├── Alerte.ts                          # §11, 13 des 15 types — voir § dédiée
 │       └── Ordonnance.ts                      # §9.1/§9.2, dispensation normale seulement — voir § dédiée
 ├── services/
 │   ├── core/auth.service.ts, feedback.service.ts, theme.service.ts, profil.service.ts
@@ -1472,20 +1473,39 @@ n'en avait aucune.
   faite** (Claude-in-Chrome déconnecté) : l'alignement icône/texte sur les différents contextes
   (bouton plein, lien de table, `<label>` de fichier) reste à confirmer à l'œil.
 
-## Module `alertes` (lot 4 — première tranche)
+## Module `alertes` (lot 4)
 
-Démarré sur demande explicite de l'utilisateur ("on démarre les alertes"). `docs/metier-officine.md`
-§11 prévoit 15 types d'alerte ; une question de scope posée avant de coder (`AskUserQuestion`) a
-tranché pour les **8 types dont toutes les données existent déjà** — rupture, sous le seuil,
-péremption proche, lot périmé, écart d'inventaire, écart de caisse, session non fermée, commande en
-retard. Les 7 autres (rappel de lot, stupéfiants, crédit client, fiche incomplète, marge négative,
-dormant/surstock, contournement) dépendent de modules pas encore construits (stupéfiants,
-clients/crédit) — à ajouter quand ces modules existeront, pas par anticipation. Voir
-`molecule-plus-back/CLAUDE.md` § module `alertes` pour le détail du modèle/détection/contrat HTTP.
+Démarré sur demande explicite de l'utilisateur ("on démarre les alertes"), puis **complété**
+("complète tout") après un état des lieux de ce qui manquait. `docs/metier-officine.md` §11 prévoit
+15 types : **13 sont détectés**. Voir `molecule-plus-back/CLAUDE.md` § module `alertes` pour le
+modèle, la détection et le contrat HTTP.
 
-- **`ModuleName.ALERTES` existait déjà** dans `module-access.ts` (`destinataire: [TITULAIRE, ADJOINT,
-  PREPARATEUR, GESTIONNAIRE]`, posé en même temps que la matrice §4 initiale, jamais utilisé jusqu'ici)
-  — aucune nouvelle règle d'accès à inventer, juste un premier écran réel à poser derrière.
+Les 2 types restants n'attendent pas un réglage mais une collection qui n'existe pas : **#13**
+(mouvement stupéfiant injustifié) attend le registre des stupéfiants (§9.3, explicitement hors scope
+du module ordonnances), **#14** (crédit client dépassé) attend un modèle `Client` avec son plafond
+(§10). Les construire pour satisfaire une alerte serait les modéliser à l'envers — et exactement le
+genre d'anticipation que ce repo évite.
+
+**Ce que la première tranche croyait bloqué et ne l'était plus.** Son commentaire de scope listait 7
+types « dépendant de modules pas encore construits » ; depuis, les lots 3 et 5 ont livré la vente,
+les ordonnances et l'inventaire. Trois de ces types ne demandaient en fait **aucune nouvelle
+donnée**, seulement de regarder celles déjà présentes : #10 marge négative (`prixVenteTTC` <
+`prixAchatHT`, qui *est* le PMP), #11 fiche incomplète (`Produit` seul), #6 dormant (l'historique de
+vente existe depuis le lot 3). Un quatrième, #15 contournement, n'a demandé aucun ajout non plus :
+`Vente.lignes[].motifOrdonnance` *était* déjà la trace d'une délivrance sans ordonnance (§4, « le
+contournement est tracé, pas interdit »). Leçon à retenir pour les prochains lots : un commentaire
+« bloqué par un module manquant » se périme en silence — le revérifier avant de le recopier.
+
+- **`module-access.ts` élargi à `CAISSIER`/`MAGASINIER`** (seule modification de la matrice d'accès de
+  ce lot) : le type #5 « lot rappelé » a pour destinataire « Titulaire, **tous les postes** » (§11), et
+  une alerte qu'un caissier ne peut pas lire ne l'empêche pas de délivrer le lot rappelé. Ils ne voient
+  que les alertes dont leur rôle est destinataire (filtre côté serveur), donc en pratique ce seul type.
+  - **Effet de bord qui corrige un vrai défaut** : `ADJOINT` avait l'accès `destinataire` depuis la
+    matrice §4 initiale, mais **aucun des 8 types de la première tranche ne le ciblait jamais** — un
+    adjoint voyait donc la cloche du châssis et une liste systématiquement vide. #5 est le premier
+    type qui l'atteint réellement.
+  - La même table existe côté backend (`app/structure/module-access.js`) : synchronisation manuelle,
+    comme documenté pour `module-access.ts`/`.js` depuis le premier module.
 - **`core/types/Alerte.ts`** (reflet du modèle backend) + **`core/structure/alerte-labels.ts`**
   (labels/badges par `type`/`criticite`/`statut`, même pattern `Record` que
   `commande-fournisseur-labels.ts` — français en dur, pas d'i18n, cohérent avec le précédent déjà
@@ -1502,14 +1522,86 @@ clients/crédit) — à ajouter quand ces modules existeront, pas par anticipati
   ouvrir l'écran ne marque rien "vue" tout seul — décision volontaire, cohérente avec le reste de
   l'app (confirmations explicites partout, jamais d'effet de bord caché) plutôt qu'un comportement
   "notification center" qui aurait fait disparaître le signal "nouvelle" avant même d'avoir été lu.
-- **Pas de badge de compte dans la sidebar** pour cette première tranche (reporté, pas oublié) —
-  `GET /alertes/compte` existe déjà côté backend, prêt à être branché si un vrai besoin se confirme.
+- **L'action attendue est affichée, pas seulement stockée** (`alerte.actionAttendue`, §11) : sous le
+  message, dans un `.alerte-action` à liseré vert et en couleur de texte normale — pas en `muted`
+  comme le constat. Le message décrit, l'action dit quoi faire ; les distinguer visuellement est tout
+  l'intérêt d'avoir séparé les deux champs.
+- **Statut `resolue` → libellé « Rentrée dans l'ordre »** (`alerte-labels.ts`), pas « Résolue » :
+  dire au pharmacien ce qui s'est passé (la cause a disparu toute seule) plutôt que de nommer un état
+  de machine, et surtout ne pas laisser croire que quelqu'un a agi. Badge `muted`, et la date de
+  résolution affichée sous le message.
+- **Le filtre de statut par défaut s'appelle désormais « Alertes actives », plus « Tous les
+  statuts »** — parce que c'est devenu vrai : `GET /alertes` sans `statut` ne renvoie plus que
+  `nouvelle`+`vue` (voir backend). Un `state-message` sous la barre de filtres le dit explicitement
+  tant qu'aucun statut n'est choisi, pour que « il manque des lignes » ne soit jamais une surprise.
+  L'ancienne clé `FILTER_STATUT_TOUS` a été retirée des deux fichiers i18n plutôt que laissée à
+  mentir.
+- **`lienDocumentAlerte(alerte, roles)` prend maintenant les rôles** — changement de signature
+  volontairement non optionnel, appliqué aux deux appelants (`alerte-list` et la cloche du châssis).
+  Être destinataire d'une alerte n'implique pas avoir accès au module qui porte son document : le cas
+  réel est #5, dont le caissier est destinataire alors qu'il n'a **aucun** accès à `stock-lots`. Sans
+  ce contrôle, son lien « Voir » l'envoyait sur une route gardée qui le renvoie au tableau de bord —
+  un cul-de-sac silencieux, pire que pas de lien. Le lien est donc masqué quand le rôle ne peut pas
+  ouvrir la cible (`MODULE_PAR_DOCUMENT` + `hasModuleAccess`), ce qui vaut pour toute combinaison
+  future type/rôle, pas seulement celle-ci.
+- **`documentType: 'Vente'`** ajouté au mapping (alerte #15) → `/vente-caisse/ventes/:id`.
+- **Bouton « Rafraîchir »** (`POST /alertes/detecter`), conséquence directe du planificateur posé
+  côté backend : lire ne déclenche plus de détection, donc ouvrir cet écran ne recalcule plus rien
+  — et ouvrir la cloche du châssis ne coûte plus un balayage du catalogue. Sans ce bouton, un
+  pharmacien qui vient de réceptionner une livraison devrait attendre le prochain tour d'horloge
+  pour voir la rupture disparaître, **sans aucun moyen de savoir combien de temps**. Le texte sous
+  les filtres le dit en clair : les alertes sont recalculées en arrière-plan même quand personne
+  n'est devant l'écran, « Rafraîchir » force un recalcul immédiat.
+- **Criticité `critique` a enfin sa propre classe de badge** (`.badge--critique`, aplat rouge
+  plein) : elle partageait `badge--danger` avec `haute`, donc les deux niveaux les plus graves
+  étaient *visuellement identiques* sur la même liste — un rappel de lot ressemblait à une marge
+  négative. Aucune couleur ajoutée aux tokens, seul le contraste change.
+- **Les trois actions affichent enfin leurs échecs.** Elles faisaient
+  `error: () => this.travailEnCours.set(null)` : le bouton se réactivait et **rien** ne
+  s'affichait. Un « Traiter » refusé par le serveur (409 sur une alerte qu'un collègue vient de
+  clore) passait pour un clic qui n'a pas pris — le pire des retours sur un écran où l'on
+  enchaîne les gestes. `echecAction()` remonte le message du serveur, ou une clé i18n à défaut.
 - **`dashboard-modules.ts`** : `ALERTES` passe de `{lotLabel: 'Lot 4', routerLink: null}` à
   `{lotLabel: null, routerLink: ['/alertes']}` — sidebar et tableau de bord le reflètent
   automatiquement via `accessibleDashboardModules()`, même mécanisme que tous les modules précédents.
   Route ajoutée directement dans `app.routes.ts` (pas de sous-fichier de routes dédié, écran unique
   pour l'instant — même pattern que `/profil`), gardée par `moduleAccessGuard(ModuleName.ALERTES)`.
-- Vérifié en conditions réelles, pas seulement par `ng build` : appel direct de `GET /api/alertes`
+- **Écran de paramétrage des seuils : `/parametres/alertes`** (`parametres/alertes/
+  parametres-alertes.component.*`, 3e entrée du module `parametres` après Centre et Fiscalité). Quatre
+  champs — écart d'inventaire toléré, écart de caisse toléré, heure de fermeture, jours sans vente —
+  calqués sur `fiscalite.component` (`.seuil-champ` à 220px, `font-mono`, même structure
+  `form-card`/`form-section`).
+  - **Chaque champ porte un texte disant ce que vaut la valeur laissée vide**, pas un simple libellé :
+    les défauts (0, 0, vide, 90) reproduisent exactement le comportement d'avant l'existence du
+    réglage, et un titulaire doit pouvoir comprendre « 0 » comme « tout me signaler » plutôt que
+    comme « champ non rempli ».
+  - **Placé dans `parametres`, pas dans `alertes`** : c'est un réglage d'officine décidé par le
+    titulaire, pas une action sur une alerte — et `MODULE_ACCESS.alertes` n'a qu'un niveau
+    `destinataire`, qui n'autorise aucune écriture.
+  - L'aide contextuelle dit la seule chose vraiment utile sur ces curseurs : trop bas on reçoit du
+    bruit et on finit par tout ignorer, trop haut un vrai problème passe inaperçu — à ajuster après
+    quelques semaines d'usage, pas le premier jour.
+- **Déclaration de rappel sur `lot-detail`** (prérequis de l'alerte #5) : bouton « Déclarer un
+  rappel » dans `page-header__actions`, visible seulement si `peutDeclarerRappel()`
+  (`ROLES_DECLARATION_RAPPEL` = Titulaire seul, nouveau `core/structure/stock-lots-roles.ts` sur le
+  modèle de `approvisionnement-roles.ts`) **et** si `rappelPossible(lot)` — le serveur renvoie `409`
+  sur un lot déjà rappelé ou déjà sorti du stock, autant ne pas proposer le bouton. Motif obligatoire
+  via `shared/prompt`, même mécanique que « Ignorer » une alerte et que l'annulation de vente.
+  - Quand `lot.rappel` existe, un **bandeau rouge** s'affiche au-dessus du bandeau de péremption,
+    avec la même anatomie (icône ronde + texte) mais sans palier : un rappel est grave ou n'existe
+    pas. Motif, déclarant et date dedans.
+  - **Pas de « lever le rappel »**, volontairement — §17 entrée 23 pose la question au métier.
+- Vérifié en conditions réelles, **y compris l'API complète de ce lot** : la base de dev était vide
+  (0 produit), donc un jeu de données déclenchant un type à la fois a été construit, puis les routes
+  réelles exercées. Les **11 types détectables** le sont, chacun avec son `actionAttendue`, et la
+  répartition par rôle correspond exactement au §11 : Titulaire 8, Gestionnaire 6, Caissier 1
+  (le lot rappelé, et rien d'autre), Adjoint 1, Comptable `403`. Auto-résolution vérifiée dans les
+  deux sens (rupture réapprovisionnée → `resolue` ; fiche complétée via `PUT /produits/:id` →
+  `resolue` ; écart de caisse laissé actif malgré un relèvement de tolérance, comme voulu). Détail
+  complet dans `molecule-plus-back/CLAUDE.md`. **Vérification visuelle en navigateur non faite** pour
+  les trois écrans touchés (liste d'alertes avec action attendue, `/parametres/alertes`, bandeau de
+  rappel sur `lot-detail`) — `ng build` passe, mais l'apparence reste à confirmer.
+- Première tranche, vérifiée à l'époque : appel direct de `GET /api/alertes`
   contre la vraie base de dev (données accumulées pendant toute cette session) a détecté correctement
   des alertes réelles (péremption proche sur 2 lots, écarts de caisse sur 6 sessions, un écart
   d'inventaire, une session non fermée) ; `CAISSIER` → `403` ; `traiter`/`ignorer` exercés sur de
@@ -1531,10 +1623,19 @@ endroit, pas un composant partagé.
   aux deux endroits) + nom complet, lien vers `/profil` (cohérent avec l'avatar cliquable déjà posé
   sur l'écran profil lui-même).
 - **Cloche de notifications** : branchée directement sur le module `alertes` déjà construit (§ ci-
-  dessus) — pas une nouvelle collection "notification" générique, les 8 types d'alerte *sont* les
+  dessus) — pas une nouvelle collection "notification" générique, les types d'alerte *sont* les
   notifications de l'app pour l'instant. `ModuleName.ALERTES` gardé derrière
-  `peutVoirAlertes()` (`hasModuleAccess`, même garde que la route) : un rôle sans accès (Caissier) ne
-  voit tout simplement pas la cloche plutôt que de cliquer dessus et recevoir un 403.
+  `peutVoirAlertes()` (`hasModuleAccess`, même garde que la route) : un rôle sans accès ne voit tout
+  simplement pas la cloche plutôt que de cliquer dessus et recevoir un 403.
+  - **Le Caissier n'est plus ce rôle-là**, contrairement à ce que cette § affirmait : l'alerte #5
+    (lot rappelé) a fait de « tous les postes » des destinataires (§11), donc Caissier et
+    Magasinier ont désormais accès au module et voient la cloche — avec ce seul type dedans. Seul
+    le Comptable reste exclu. Exemple de commentaire qui se périme en silence : il est resté exact
+    pendant deux lots puis faux sans qu'une ligne de code de cette § ne change.
+  - **Un clic sur une notification dont le document est inaccessible retombe sur `/alertes`** au
+    lieu de ne rien faire : le cas réel est précisément le caissier sur un lot rappelé, qui n'a
+    aucun accès à `stock-lots`. Avant, le panneau se fermait et la navigation n'avait pas lieu —
+    un geste sans effet visible, qui se lit comme une interface cassée, pas comme un droit manquant.
   - **Badge = strictement "nouvelle"**, pas "nouvelle+vue"** — `GET /alertes/compte` a gagné un
     paramètre `statut` optionnel côté backend (rétrocompatible : absent, comportement inchangé) pour
     que le badge compte précisément "jamais encore vue", distinct du compte "encore active" déjà
@@ -1555,8 +1656,9 @@ endroit, pas un composant partagé.
     dehors du panneau pour le refermer ; une notification n'étant pas bloquante contrairement aux
     panneaux modaux de `vente-comptoir`, assombrir l'écran aurait été le mauvais signal.
 - Vérifié en conditions réelles (pas seulement `ng build`) : `GET /alertes/compte` et
-  `?statut=nouvelle` comparés sur la vraie base de dev avant/après un `POST .../vue`, `CAISSIER` → `403`
-  sur `/alertes/compte` (donc la cloche resterait invisible pour ce rôle). **Vérification visuelle en
+  `?statut=nouvelle` comparés sur la vraie base de dev avant/après un `POST .../vue`. Le `403`
+  `CAISSIER` constaté à l'époque sur `/alertes/compte` n'est plus d'actualité (voir ci-dessus).
+  **Vérification visuelle en
   navigateur non faite** (Claude-in-Chrome déconnecté) — à confirmer dès que possible, en particulier
   le positionnement du panneau (`position:absolute` ancré sur `.shell__toolbar`, jamais mesuré à l'œil)
   et son comportement en largeur mobile (`max-width: calc(100vw - ...)`).

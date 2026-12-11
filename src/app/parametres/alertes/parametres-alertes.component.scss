@@ -1,0 +1,12 @@
+@use 'assets/scss/tokens' as *;
+
+// Même traitement que .fiscalite-champ : un seuil est un nombre court, pas
+// un champ texte à étirer sur toute la largeur du formulaire.
+.seuil-champ {
+  max-width: 220px;
+  margin-bottom: $spacing-2;
+
+  input {
+    font-family: $font-mono;
+  }
+}

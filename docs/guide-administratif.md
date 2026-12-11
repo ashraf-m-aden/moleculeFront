@@ -55,6 +55,10 @@ apiUrl: 'http://localhost:4301/api'
 - Authentification par **cookies httpOnly** posés par l'API (`accessToken`, `refreshToken`) — pas de token stocké en clair côté client. `AuthService` ne garde que l'id utilisateur en `localStorage`, pour savoir qu'une session a existé.
 - Toutes les requêtes HTTP passent par `core/interceptor/auth.interceptor.ts`, qui ajoute `withCredentials: true` et gère le rafraîchissement automatique du token (401 `TOKEN_EXPIRED`/`NO_TOKEN` → tentative de refresh ; échec → déconnexion + redirection vers `/connection`).
 - Port dev frontend : **4300**. Port dev backend : **4301**. Le backend doit autoriser `http://localhost:4300` dans sa variable `CORS_ORIGIN` (c'est la valeur par défaut de son `.env.example`).
+- Variable d'environnement backend propre aux alertes : **`ALERTES_INTERVALLE_MS`** — rythme du
+  recalcul des alertes en arrière-plan, 5 minutes par défaut. `0` désactive le planificateur, et les
+  alertes ne sont alors recalculées que par le bouton « Rafraîchir » de l'écran. Détail dans le
+  CLAUDE.md du backend, § planificateur d'alertes.
 
 ## Identité visuelle
 

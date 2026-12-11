@@ -13,6 +13,13 @@ export interface ProduitLot {
   rayon: string;
 }
 
+/** Rappel sanitaire déclaré sur un lot (§11 #5, §14) — `null` tant qu'il n'y en a aucun. */
+export interface RappelLot {
+  motif: string;
+  date: string;
+  declarePar: string | { _id: string; name: string } | null;
+}
+
 export interface Lot {
   _id: string;
   produit: string | ProduitLot;
@@ -23,6 +30,8 @@ export interface Lot {
   commandeFournisseur?: string | null;
   statut: StatutLot;
   dateReception: string;
+  /** Déclarer un rappel passe `statut` à `bloque`, ce qui suffit à sortir le lot du FEFO côté serveur. */
+  rappel?: RappelLot | null;
   /** Calculée côté serveur (somme des mouvements) — jamais stockée. */
   quantite: number;
   createdAt: string;

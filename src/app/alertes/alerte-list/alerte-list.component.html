@@ -4,10 +4,18 @@
       {{ 'ALERTES.TITLE' | translate }}
       <app-aide-bouton
         [titre]="'ALERTES.AIDE.TITRE' | translate"
-        [paragraphes]="['ALERTES.AIDE.P1' | translate, 'ALERTES.AIDE.P2' | translate]"
+        [paragraphes]="[
+          'ALERTES.AIDE.P1' | translate,
+          'ALERTES.AIDE.P2' | translate,
+          'ALERTES.AIDE.P3' | translate,
+          'ALERTES.AIDE.P4' | translate
+        ]"
       />
     </h1>
     <div class="page-header__actions">
+      <button type="button" class="btn-secondary" [disabled]="detectionEnCours()" (click)="rafraichir()">
+        <app-action-icon nom="check" />{{ 'ALERTES.ACTION_RAFRAICHIR' | translate }}
+      </button>
       <button type="button" class="btn-secondary" [disabled]="marquageEnCours()" (click)="toutMarquerVue()">
         <app-action-icon nom="eye" />{{ 'ALERTES.ACTION_TOUT_MARQUER_VUE' | translate }}
       </button>
@@ -16,7 +24,7 @@
 
   <div class="filtres-bar">
     <select name="filtreStatut" [(ngModel)]="filtreStatut" (change)="rechercher()">
-      <option value="">{{ 'ALERTES.FILTER_STATUT_TOUS' | translate }}</option>
+      <option value="">{{ 'ALERTES.FILTER_STATUT_ACTIVES' | translate }}</option>
       @for (option of statutOptions; track option.value) {
         <option [value]="option.value">{{ option.label }}</option>
       }
@@ -38,6 +46,12 @@
   @if (error()) {
     <p class="state-message state-message--error">{{ error() | translate }}</p>
   }
+
+  @if (!filtreStatut) {
+    <p class="state-message">{{ 'ALERTES.HINT_DEFAUT_ACTIVES' | translate }}</p>
+  }
+
+  <p class="state-message">{{ 'ALERTES.HINT_FRAICHEUR' | translate }}</p>
 
   @if (loading()) {
     <p class="state-message">…</p>
@@ -64,8 +78,16 @@
               <td>
                 <strong>{{ typeLabels[alerte.type] }}</strong>
                 <div class="state-message">{{ alerte.message }}</div>
+                @if (alerte.actionAttendue) {
+                  <div class="alerte-action">{{ alerte.actionAttendue }}</div>
+                }
                 @if (alerte.statut === 'ignoree' && alerte.ignorePar.motif) {
                   <div class="state-message">{{ 'ALERTES.MOTIF_IGNORER' | translate }} : {{ alerte.ignorePar.motif }}</div>
+                }
+                @if (alerte.statut === 'resolue' && alerte.resolueLe) {
+                  <div class="state-message">
+                    {{ 'ALERTES.RESOLUE_LE' | translate }} {{ alerte.resolueLe | date: 'dd/MM/yyyy HH:mm' }}
+                  </div>
                 }
               </td>
               <td>{{ alerte.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>

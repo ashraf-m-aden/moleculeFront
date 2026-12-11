@@ -347,6 +347,15 @@
   @include badge(rgba(var(--color-danger-rgb), 0.12), $color-danger-dark);
 }
 
+// Criticité « critique » des alertes (§11) : un rappel de lot partageait
+// `badge--danger` avec une criticité « haute », donc le pire et
+// l'avant-pire étaient visuellement identiques sur la même liste. Aplat
+// plein plutôt qu'une nouvelle teinte — aucune couleur ajoutée aux tokens,
+// seul le contraste change.
+.badge--critique {
+  @include badge($color-danger, $color-white);
+}
+
 // ---------- Import CSV (chrome du composant générique shared/csv-import) ----------
 
 .csv-import {

@@ -44,7 +44,13 @@ export class ShellComponent {
   readonly apercuNotifications = signal<Alerte[]>([]);
   readonly chargementApercu = signal(false);
 
-  /** Un rôle sans accès au module Alertes (ex. Caissier) ne voit pas la cloche — inutile d'afficher une icône qui renverrait systématiquement 403. */
+  /**
+   * Un rôle sans accès au module Alertes ne voit pas la cloche — inutile
+   * d'afficher une icône qui renverrait systématiquement 403. Ce n'est plus
+   * le cas du Caissier depuis l'alerte #5 (lot rappelé), dont le §11 fait de
+   * « tous les postes » des destinataires : il voit la cloche, et n'y trouve
+   * que ce type-là. Seul le Comptable reste exclu du module.
+   */
   readonly peutVoirAlertes = computed(() => hasModuleAccess(this.user()?.roles ?? [], ModuleName.ALERTES));
 
   initiales(): string {
@@ -52,7 +58,9 @@ export class ShellComponent {
   }
 
   lienDocument(alerte: Alerte): string[] | null {
-    return lienDocumentAlerte(alerte);
+    // Les rôles sont passés parce qu'être destinataire d'une alerte ne donne
+    // pas accès au module de son document — voir lienDocumentAlerte().
+    return lienDocumentAlerte(alerte, this.user()?.roles ?? []);
   }
 
   constructor() {
@@ -132,6 +140,11 @@ export class ShellComponent {
 
     const lien = this.lienDocument(alerte);
     this.fermerNotifications();
-    if (lien) this.router.navigate(lien);
+    // Repli sur l'écran des alertes quand le document n'est pas ouvrable par
+    // ce rôle (cas réel : un caissier destinataire d'un lot rappelé, qui n'a
+    // aucun accès à stock-lots). Avant, le clic fermait le panneau et ne
+    // menait nulle part — un geste sans effet visible, qui donne l'impression
+    // d'une interface cassée plutôt que d'un droit manquant.
+    this.router.navigate(lien ?? ['/alertes']);
   }
 }

@@ -153,6 +153,7 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
       { labelKey: 'ADMIN.COMPTES.TITLE', routerLink: ['/admin/comptes'] },
       { labelKey: 'PARAMETRES.CENTRE.TITLE', routerLink: ['/parametres/centre'] },
       { labelKey: 'PARAMETRES.FISCALITE.TITLE', routerLink: ['/parametres/fiscalite'] },
+      { labelKey: 'PARAMETRES.ALERTES.TITLE', routerLink: ['/parametres/alertes'] },
     ],
   },
 ];

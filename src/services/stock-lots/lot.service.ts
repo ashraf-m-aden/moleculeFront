@@ -52,4 +52,15 @@ export class LotService {
   get(id: string): Observable<Lot> {
     return this.http.get<Lot>(`${this.baseUrl}/${id}`);
   }
+
+  /**
+   * Déclare un rappel sanitaire sur un lot (§11 #5, §14) — seule route
+   * d'écriture de ce module. Côté serveur : le lot passe à `bloque` (donc
+   * hors FEFO, il ne peut plus partir en vente) et une alerte CRITIQUE part
+   * vers tous les postes à la détection suivante. Réservée au TITULAIRE
+   * (`ROLES_DECLARATION_RAPPEL`).
+   */
+  declarerRappel(id: string, motif: string): Observable<Lot> {
+    return this.http.post<Lot>(`${this.baseUrl}/${id}/rappel`, { motif });
+  }
 }

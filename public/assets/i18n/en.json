@@ -368,6 +368,32 @@
       "RESULTAT_APPLIQUER": "{{n}} product(s) updated.",
       "SUCCES_APPLIQUE": "VAT rate applied to all products.",
       "ERREUR_APPLIQUER": "Could not apply the rate to products"
+    },
+    "ALERTES": {
+      "TITLE": "Alert thresholds",
+      "SECTION_ECARTS": "Tolerated discrepancies",
+      "SECTION_RYTHME": "Pharmacy rhythm",
+      "SEUIL_ECART_INVENTAIRE": "Stocktake discrepancy (units)",
+      "HINT_ECART_INVENTAIRE": "An alert is raised as soon as a stocktake line differs by more than this number of units. At 0, any discrepancy is reported.",
+      "TOLERANCE_ECART_CAISSE": "Tolerated till discrepancy",
+      "HINT_ECART_CAISSE": "An alert is raised when the closing discrepancy exceeds this amount. At 0, any discrepancy is reported.",
+      "HEURE_FERMETURE": "Closing time",
+      "HINT_HEURE_FERMETURE": "Lets the software flag a till session still open the same evening. Left empty, a session is only flagged from the next day on.",
+      "JOURS_DORMANT": "Days without a sale (dormant)",
+      "HINT_JOURS_DORMANT": "A product still in stock that has sold nothing for this many days is flagged as dormant.",
+      "HINT_PALIERS_PEREMPTION": "Expiry tiers (D-180, D-90, D-30) are not configurable here: they are the same ones shown as badges on batches, and the two must stay consistent.",
+      "SUBMIT": "Save",
+      "SUCCES": "Alert thresholds saved",
+      "ERREUR_CHARGEMENT": "Could not load alert thresholds",
+      "ERREUR_ENREGISTREMENT": "Could not save alert thresholds",
+      "ERREUR_SEUIL_NEGATIF": "A threshold cannot be negative",
+      "ERREUR_JOURS_DORMANT": "Days without a sale must be at least 1",
+      "AIDE": {
+        "TITRE": "Alert thresholds",
+        "P1": "These settings decide when the software interrupts you. Too low and you get noise and will end up ignoring everything; too high and a real problem goes unnoticed.",
+        "P2": "The shipped defaults report everything (0 tolerance): adjust them after a few weeks of real use, once you know what normal looks like here.",
+        "P3": "Changing a threshold never deletes an alert already received: what was observed stays observed, only future detection uses the new value."
+      }
     }
   },
   "APPROVISIONNEMENT": {
@@ -543,6 +569,12 @@
         "DATE_RECEPTION": "Receipt date",
         "PEREMPTION_DANS": "Expires in {{jours}} day(s)",
         "PEREMPTION_DEPUIS": "Expired {{jours}} day(s) ago",
+        "RAPPEL_ACTION": "Declare a recall",
+        "RAPPEL_PROMPT": "State the reason for the safety recall (required). The batch will be blocked and can no longer be dispensed.",
+        "RAPPEL_SUCCES": "Recall declared: the batch is blocked and every counter is alerted",
+        "RAPPEL_ERREUR": "Could not declare the recall",
+        "RAPPEL_BANDEAU": "Batch recalled - do not dispense",
+        "RAPPEL_DECLARE_PAR": "Declared by",
         "DATE_PEREMPTION": "Expiry date:",
         "SECTION_MOUVEMENTS": "Stock movements",
         "COMPTE_MOUVEMENTS": "{{n}} movement(s)",
@@ -801,7 +833,10 @@
     "TITLE": "Alerts",
     "EMPTY": "No active alerts",
     "ERREUR_CHARGEMENT": "Could not load alerts",
-    "FILTER_STATUT_TOUS": "All statuses",
+    "ERREUR_ACTION": "The action could not be saved",
+    "FILTER_STATUT_ACTIVES": "Active alerts",
+    "HINT_DEFAUT_ACTIVES": "Only alerts that are still active are shown. Pick a status to browse history (handled, dismissed, back to normal).",
+    "RESOLUE_LE": "Back to normal on",
     "FILTER_CRITICITE_TOUS": "All severities",
     "FILTER_TYPE_TOUS": "All types",
     "COL_CRITICITE": "Severity",
@@ -811,6 +846,9 @@
     "COL_ACTIONS": "Actions",
     "VOIR_DOCUMENT": "View",
     "ACTION_MARQUER_VUE": "Mark seen",
+    "ACTION_RAFRAICHIR": "Refresh",
+    "ERREUR_RAFRAICHIR": "Could not refresh alerts",
+    "HINT_FRAICHEUR": "Alerts are recalculated automatically in the background, even when nobody is looking at this screen. \"Refresh\" forces an immediate recalculation, handy right after a delivery or a stocktake.",
     "ACTION_TOUT_MARQUER_VUE": "Mark all seen",
     "RESULTAT_TOUT_MARQUER_VUE": "{{n}} alert(s) marked seen",
     "ACTION_TRAITER": "Resolve",
@@ -819,8 +857,10 @@
     "MOTIF_IGNORER": "Reason",
     "AIDE": {
       "TITRE": "Alerts",
-      "P1": "This screen gathers what needs your attention: stock ruptures and low-stock thresholds, upcoming expiries, inventory or cash discrepancies, unclosed sessions, late orders.",
-      "P2": "Each alert is Resolved or Dismissed (a reason is required) — an explicit action, never automatic."
+      "P1": "This screen gathers what needs your attention: stock-outs and reorder thresholds, recalled batches, upcoming expiry, dormant products, negative margins, incomplete product records, stocktake or till discrepancies, unclosed sessions, late orders, and rules bypassed at the counter.",
+      "P2": "Every alert states what was observed AND the expected action. You either Handle it (you acted) or Dismiss it (reason required) - an explicit gesture, never automatic.",
+      "P3": "An alert whose cause goes away on its own (product restocked, batch sold out, order finally delivered) moves to \"back to normal\" with no action from you: the list does not fill up with things already settled.",
+      "P4": "You do not need to open this screen for alerts to exist: the software recalculates them on its own, at regular intervals. The \"Refresh\" button is for when you have just acted and want to see the result straight away."
     }
   },
   "ORDONNANCES": {

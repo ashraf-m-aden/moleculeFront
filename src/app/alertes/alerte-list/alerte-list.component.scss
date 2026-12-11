@@ -1,0 +1,13 @@
+@use 'assets/scss/tokens' as *;
+
+// L'action attendue (§11) n'est pas un commentaire de plus sous le message :
+// c'est le geste à faire. Elle est donc marquée visuellement — liseré à
+// gauche et texte en couleur de texte normale (pas `muted` comme le constat)
+// — pour que l'œil la distingue du message qui, lui, ne fait que décrire.
+.alerte-action {
+  margin-top: $spacing-2;
+  padding-left: $spacing-3;
+  border-left: 2px solid $color-primary;
+  font-size: $font-sm;
+  color: $color-text-primary;
+}

@@ -355,3 +355,56 @@
     border-bottom-color: currentColor;
   }
 }
+
+// Bandeau de rappel sanitaire (§11 #5) — même anatomie que le bandeau de
+// péremption ci-dessus (icône ronde + texte), mais toujours en rouge : un
+// rappel n'a pas de palier, il est grave ou il n'existe pas. Placé avant le
+// bandeau de péremption dans le template pour la même raison.
+.lot-rappel {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  padding: $spacing-4 $spacing-5;
+  border-radius: $radius-xl;
+  border: 1px solid rgba(var(--color-danger-rgb), 0.35);
+  background: rgba(var(--color-danger-rgb), 0.1);
+  margin-bottom: $spacing-6;
+}
+
+.lot-rappel__icone {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: $radius-full;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-danger;
+  color: $color-white;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.lot-rappel__texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.lot-rappel__titre {
+  font-weight: $font-bold;
+  font-size: $font-md;
+  color: $color-danger-dark;
+}
+
+.lot-rappel__motif {
+  margin-top: 0.1rem;
+}
+
+.lot-rappel__meta {
+  font-size: $font-sm;
+  color: $color-text-muted;
+  margin-top: $spacing-1;
+}

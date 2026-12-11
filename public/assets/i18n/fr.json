@@ -368,6 +368,32 @@
       "RESULTAT_APPLIQUER": "{{n}} produit(s) mis à jour.",
       "SUCCES_APPLIQUE": "Taux de TVA appliqué à tous les produits.",
       "ERREUR_APPLIQUER": "Impossible d'appliquer le taux aux produits"
+    },
+    "ALERTES": {
+      "TITLE": "Seuils d'alerte",
+      "SECTION_ECARTS": "Écarts tolérés",
+      "SECTION_RYTHME": "Rythme de l'officine",
+      "SEUIL_ECART_INVENTAIRE": "Écart d'inventaire (unités)",
+      "HINT_ECART_INVENTAIRE": "Une alerte part dès qu'une ligne d'inventaire s'écarte de plus que ce nombre d'unités. À 0, le moindre écart est signalé.",
+      "TOLERANCE_ECART_CAISSE": "Écart de caisse toléré",
+      "HINT_ECART_CAISSE": "Une alerte part quand l'écart de fermeture dépasse ce montant. À 0, tout écart est signalé.",
+      "HEURE_FERMETURE": "Heure de fermeture",
+      "HINT_HEURE_FERMETURE": "Permet de signaler une session de caisse encore ouverte le soir même. Laissée vide, une session n'est signalée qu'à partir du lendemain.",
+      "JOURS_DORMANT": "Jours sans vente (dormant)",
+      "HINT_JOURS_DORMANT": "Un produit encore en stock qui n'a rien vendu depuis ce nombre de jours est signalé comme dormant.",
+      "HINT_PALIERS_PEREMPTION": "Les paliers de péremption (J-180, J-90, J-30) ne sont pas réglables ici : ce sont les mêmes que les badges affichés sur les lots, les deux doivent rester cohérents.",
+      "SUBMIT": "Enregistrer",
+      "SUCCES": "Seuils d'alerte enregistrés",
+      "ERREUR_CHARGEMENT": "Impossible de charger les seuils d'alerte",
+      "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer les seuils d'alerte",
+      "ERREUR_SEUIL_NEGATIF": "Un seuil ne peut pas être négatif",
+      "ERREUR_JOURS_DORMANT": "Le nombre de jours sans vente doit être au moins 1",
+      "AIDE": {
+        "TITRE": "Les seuils d'alerte",
+        "P1": "Ces réglages décident à partir de quand le logiciel vous dérange. Trop bas, vous recevez du bruit et vous finirez par tout ignorer ; trop haut, un vrai problème passe inaperçu.",
+        "P2": "Les valeurs livrées par défaut signalent tout (0 d'écart toléré) : à ajuster après quelques semaines d'usage réel, quand vous saurez ce qui est normal chez vous.",
+        "P3": "Changer un seuil ne supprime jamais une alerte déjà reçue : ce qui a été constaté reste constaté, seule la détection à venir utilise la nouvelle valeur."
+      }
     }
   },
   "APPROVISIONNEMENT": {
@@ -543,6 +569,12 @@
         "DATE_RECEPTION": "Date de réception",
         "PEREMPTION_DANS": "Périme dans {{jours}} jour(s)",
         "PEREMPTION_DEPUIS": "Périmé depuis {{jours}} jour(s)",
+        "RAPPEL_ACTION": "Déclarer un rappel",
+        "RAPPEL_PROMPT": "Indiquez le motif du rappel sanitaire (obligatoire). Le lot sera bloqué et ne pourra plus être délivré.",
+        "RAPPEL_SUCCES": "Rappel déclaré : le lot est bloqué et tous les postes sont alertés",
+        "RAPPEL_ERREUR": "Impossible de déclarer le rappel",
+        "RAPPEL_BANDEAU": "Lot rappelé — ne plus délivrer",
+        "RAPPEL_DECLARE_PAR": "Déclaré par",
         "DATE_PEREMPTION": "Date de péremption :",
         "SECTION_MOUVEMENTS": "Mouvements de stock",
         "COMPTE_MOUVEMENTS": "{{n}} mouvement(s)",
@@ -801,7 +833,10 @@
     "TITLE": "Alertes",
     "EMPTY": "Aucune alerte active",
     "ERREUR_CHARGEMENT": "Impossible de charger les alertes",
-    "FILTER_STATUT_TOUS": "Tous les statuts",
+    "ERREUR_ACTION": "L'action n'a pas pu être enregistrée",
+    "FILTER_STATUT_ACTIVES": "Alertes actives",
+    "HINT_DEFAUT_ACTIVES": "Seules les alertes encore actives sont affichées. Choisissez un statut pour consulter l'historique (traitées, ignorées, rentrées dans l'ordre).",
+    "RESOLUE_LE": "Rentrée dans l'ordre le",
     "FILTER_CRITICITE_TOUS": "Toutes les criticités",
     "FILTER_TYPE_TOUS": "Tous les types",
     "COL_CRITICITE": "Criticité",
@@ -811,6 +846,9 @@
     "COL_ACTIONS": "Actions",
     "VOIR_DOCUMENT": "Voir",
     "ACTION_MARQUER_VUE": "Marquer vue",
+    "ACTION_RAFRAICHIR": "Rafraîchir",
+    "ERREUR_RAFRAICHIR": "Impossible de rafraîchir les alertes",
+    "HINT_FRAICHEUR": "Les alertes sont recalculées automatiquement en arrière-plan, même quand personne n'est devant cet écran. « Rafraîchir » force un recalcul immédiat, utile juste après une réception ou un inventaire.",
     "ACTION_TOUT_MARQUER_VUE": "Tout marquer vue",
     "RESULTAT_TOUT_MARQUER_VUE": "{{n}} alerte(s) marquée(s) vue(s)",
     "ACTION_TRAITER": "Traiter",
@@ -819,8 +857,10 @@
     "MOTIF_IGNORER": "Motif",
     "AIDE": {
       "TITRE": "Les alertes",
-      "P1": "Cet écran regroupe ce qui exige votre attention : ruptures et seuils de stock, péremptions proches, écarts d'inventaire ou de caisse, sessions non fermées, commandes en retard.",
-      "P2": "Chaque alerte se Traite (résolue) ou s'Ignore (motif obligatoire) — un geste explicite, jamais automatique."
+      "P1": "Cet écran regroupe ce qui exige votre attention : ruptures et seuils de stock, lots rappelés, péremptions proches, produits dormants, marges négatives, fiches incomplètes, écarts d'inventaire ou de caisse, sessions non fermées, commandes en retard, et les règles contournées au comptoir.",
+      "P2": "Chaque alerte dit ce qu'elle a constaté ET le geste attendu. Elle se Traite (vous avez agi) ou s'Ignore (motif obligatoire) — un geste explicite, jamais automatique.",
+      "P3": "Une alerte dont la cause disparaît d'elle-même (produit réapprovisionné, lot écoulé, commande enfin livrée) passe « rentrée dans l'ordre » sans action de votre part : la liste ne se remplit pas de choses déjà réglées.",
+      "P4": "Vous n'avez pas besoin d'ouvrir cet écran pour que les alertes existent : le logiciel les recalcule tout seul, à intervalle régulier. Le bouton « Rafraîchir » sert quand vous venez d'agir et voulez voir le résultat tout de suite."
     }
   },
   "ORDONNANCES": {

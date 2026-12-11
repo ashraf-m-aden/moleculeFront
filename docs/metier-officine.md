@@ -536,7 +536,7 @@ attendue est du bruit — et une liste d'alertes qu'on n'arrive plus à vider fi
 | 2 | Sous le seuil | Stock < stock mini | Gestionnaire | Moyenne |
 | 3 | Péremption proche | Paliers J‑180 / J‑90 / J‑30 | Préparateur, Titulaire | Croissante |
 | 4 | Lot périmé en stock | Péremption dépassée, quantité > 0 | Titulaire | Haute |
-| 5 | **Lot rappelé** | Saisie d'un rappel sanitaire | Titulaire, tous les postes | **Critique** |
+| 5 | **Lot rappelé** | Saisie d'un rappel sanitaire | Titulaire, tous les postes (adjoint, préparateur, caissier, magasinier) | **Critique** |
 | 6 | Dormant / surstock | Aucune vente depuis N jours, ou stock > stock maxi | Gestionnaire | Basse |
 | 7 | Écart d'inventaire | Écart > seuil (valeur ou %) | Titulaire | Haute |
 | 8 | Écart de caisse | Écart de fermeture > tolérance | Titulaire | Haute |
@@ -551,6 +551,82 @@ attendue est du bruit — et une liste d'alertes qu'on n'arrive plus à vider fi
 Trois exigences de conception : chaque alerte porte un **destinataire par rôle** (pas un
 « tout le monde »), une **action attendue** explicite, et un état (nouvelle / vue / traitée / ignorée
 avec motif). Les canaux au-delà de l'affichage in-app (SMS, mail) viendront plus tard.
+
+### 11.1 Un cinquième état : « rentrée dans l'ordre »
+
+Les quatre états ci-dessus supposent tous qu'un humain agit. Or la plupart de ces alertes
+décrivent une **condition**, pas un événement : une rupture cesse d'exister quand la commande
+arrive, un lot proche de la péremption cesse d'inquiéter quand il est écoulé, une commande en
+retard cesse de l'être quand elle est livrée. Sans un état pour ça, chacune de ces alertes
+resterait à vider à la main, et l'avertissement en tête de ce § se réaliserait tout seul :
+« une liste d'alertes qu'on n'arrive plus à vider finit ignorée en bloc ».
+
+D'où un cinquième état, **rentrée dans l'ordre** : la condition n'est plus constatée, personne
+n'a eu à agir. Volontairement distinct de *traitée* — confondre les deux ferait porter à un
+opérateur un geste qu'il n'a pas fait, et le journal mentirait.
+
+**Toutes les alertes ne sont pas concernées.** Celles qui décrivent un *épisode passé* ne
+rentrent jamais dans l'ordre d'elles-mêmes, parce que le fait a eu lieu : un écart
+d'inventaire (#7), un écart de caisse (#8), un contournement de règle (#15). Seul un humain les
+ferme. Corollaire important : **relever un seuil ne supprime pas une alerte déjà reçue** — ce qui
+a été constaté reste constaté, seule la détection à venir utilise la nouvelle valeur.
+
+### 11.2 Les seuils sont des réglages d'officine, pas des constantes
+
+Quatre déclencheurs du tableau ci-dessus ne sont pas des faits binaires mais des jugements, et
+ce jugement appartient au titulaire, pas au logiciel :
+
+| Réglage | Sert à | Défaut |
+|---|---|---|
+| Écart d'inventaire toléré (unités) | #7 — « écart > seuil » | 0 (tout écart signalé) |
+| Écart de caisse toléré (montant) | #8 — « écart > tolérance » | 0 (tout écart signalé) |
+| Heure de fermeture | #9 — « après l'heure de fermeture » | vide (approximé par « ouverte un autre jour ») |
+| Jours sans vente | #6 — « aucune vente depuis N jours » | 90 |
+
+Chaque défaut reproduit le comportement d'avant l'existence du réglage : ne rien toucher ne
+change rien. Le seuil d'inventaire s'applique **ligne par ligne**, pas à la somme des écarts —
+deux écarts opposés de 50 ne doivent pas s'annuler en « aucun écart ».
+
+Les **paliers de péremption** (#3 : J‑180 / J‑90 / J‑30) restent volontairement hors de ce
+paramétrage : ce sont aussi ceux des badges affichés sur les lots (§7.3), et les rendre
+réglables d'un seul côté ferait diverger les deux affichages.
+
+### 11.3 « Stock disponible » n'est pas « stock physique »
+
+Le déclencheur de l'alerte #1 dit **« stock disponible = 0 »**, et ce mot compte. Un lot bloqué
+par un rappel sanitaire (#5) ou un lot périmé (#4) occupe toujours une étagère : ses unités
+existent, mais aucune ne peut servir un client. Les deux chiffres divergent donc, et chaque
+question doit prendre le bon :
+
+| Question | Chiffre |
+|---|---|
+| Suis-je en rupture (#1) ? Sous mon seuil (#2) ? Que commander (§5.2) ? | **disponible** — lots vendables seulement |
+| Ai-je trop de stock (#6 surstock) ? Ce stock dort-il (#6 dormant) ? | **physique** — un carton bloqué coûte quand même de la place et de la trésorerie |
+
+Conséquence voulue : un produit dont tout le stock est bloqué est **en rupture et en surstock en
+même temps**, et les deux alertes sont justes. Le message de rupture dit alors combien d'unités
+sont présentes mais invendables — « stock à 0 » devant des cartons pleins ferait douter du
+logiciel plutôt que du stock.
+
+Deuxième règle, du même ordre : **un rappel sanitaire ne fait pas « rentrer dans l'ordre » une
+alerte de péremption** sur le même lot. La condition n'a pas disparu, elle a empiré. L'alerte
+reste donc ouverte, et son action attendue cesse de conseiller d'écouler le lot — ce qui serait
+exactement le geste à ne pas faire.
+
+### 11.4 État de couverture
+
+**13 des 15 types sont détectés.** Les deux absents n'attendent pas un réglage mais une
+collection qui n'existe pas encore, et les modéliser depuis le point de vue d'une alerte serait
+prendre le problème à l'envers :
+
+- **#13 mouvement stupéfiant injustifié** — attend le registre des stupéfiants (§9.3).
+- **#14 crédit client dépassé** — attend un modèle client avec son plafond (§10).
+
+Deux des trois formes de contournement citées en #15 (lot forcé hors FEFO, remise hors barème)
+ne sont pas détectables non plus, mais pour une raison inverse : ni l'une ni l'autre n'est
+possible dans l'écran de vente actuel, il n'y a donc rien à surveiller. La troisième forme — la
+délivrance sans ordonnance — est tracée ligne par ligne sur le ticket (§4, « le contournement
+est tracé, pas interdit »), et c'est elle qui alimente l'alerte.
 
 Totalis a un schéma de notification directement récupérable pour cette collection (un document par
 événement, `destinataires[]` + `luPar[]`) — à étendre avec `traitePar[]`/`ignorePar[{user, motif}]`
@@ -731,3 +807,26 @@ de données, pas seulement l'interface.
 22. **Qui peut lever un blocage ordonnance** : un adjoint seul, ou le titulaire pour certaines
     classes de produits ? Les stupéfiants sortent du mécanisme — §9.3 impose un blocage dur, non
     levable.
+
+**Alertes** — remontés en complétant le module §11 (13 types sur 15, auto-résolution, seuils
+paramétrables). Aucun ne bloque le code livré : chacun a une position de départ appliquée.
+23. **Un rappel sanitaire se lève-t-il ?** Déclarer un rappel bloque le lot définitivement : il
+    n'existe aucune action inverse. Position de départ assumée — un rappel n'est pas une case à
+    décocher, et un rappel lancé par erreur se corrige en base, pas d'un clic au comptoir. Mais
+    si un grossiste lève réellement un rappel après analyse (lot finalement conforme), il faudra
+    une action tracée, pas une simple remise à `actif`.
+24. **L'écart d'inventaire toléré se mesure-t-il en unités ou en valeur ?** Implémenté en
+    **unités**, parce qu'une ligne d'inventaire ne porte aujourd'hui aucune valorisation. 3
+    comprimés manquants et 3 boîtes d'insuline manquantes déclenchent donc la même alerte, ce
+    qui est faux économiquement. Un seuil en valeur (ou en %) suppose de valoriser chaque ligne
+    au PMP au moment du comptage — à trancher avec le titulaire : préfère-t-il surveiller des
+    quantités ou de l'argent ?
+25. ~~**Quand une alerte doit-elle être détectée ?**~~ **Tranchée : en arrière-plan, à intervalle
+    régulier** (5 minutes par défaut), indépendamment de toute consultation. La détection tournait
+    à l'ouverture de l'écran, ce qui faisait qu'une rupture survenue pendant la nuit n'existait
+    qu'au premier matin où quelqu'un regardait — or c'est précisément quand personne ne regarde
+    qu'une alerte compte. Un bouton « Rafraîchir » reste disponible pour forcer un recalcul
+    immédiat juste après une action (réception, inventaire). Ce qui reste à confirmer avec le
+    métier n'est plus le principe mais **le rythme** : 5 minutes est un choix par défaut, pas une
+    règle de gestion. Une officine qui reçoit deux livraisons par jour n'a pas le même besoin
+    qu'une qui en reçoit dix.

@@ -13,4 +13,12 @@ export const parametresRoutes: Routes = [
     path: 'fiscalite',
     loadComponent: () => import('./fiscalite/fiscalite.component').then((m) => m.FiscaliteComponent),
   },
+  {
+    // Seuils de déclenchement des alertes (§11). Vit dans "parametres" et
+    // pas dans le module "alertes" : c'est un réglage d'officine décidé par
+    // le titulaire, pas une action sur une alerte — et le module alertes
+    // n'a qu'un niveau "destinataire", qui n'autorise aucune écriture.
+    path: 'alertes',
+    loadComponent: () => import('./alertes/parametres-alertes.component').then((m) => m.ParametresAlertesComponent),
+  },
 ];

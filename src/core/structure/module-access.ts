@@ -60,7 +60,13 @@ export const MODULE_ACCESS: Record<ModuleName, ModuleAccessRules> = {
     lecture: [Role.ADJOINT, Role.CAISSIER, Role.GESTIONNAIRE, Role.COMPTABLE],
   },
   [ModuleName.ALERTES]: {
-    destinataire: [Role.TITULAIRE, Role.ADJOINT, Role.PREPARATEUR, Role.GESTIONNAIRE],
+    // CAISSIER et MAGASINIER ajoutés avec le type d'alerte #5 (lot rappelé),
+    // dont le §11 fixe le destinataire à "Titulaire, tous les postes" : une
+    // alerte qu'un caissier ne peut pas lire ne l'empêche pas de délivrer le
+    // lot rappelé. Ils ne voient QUE les alertes dont leur rôle est
+    // destinataire (le filtre est côté serveur) — en pratique, ce seul type.
+    // Même table côté backend : app/structure/module-access.js.
+    destinataire: [Role.TITULAIRE, Role.ADJOINT, Role.PREPARATEUR, Role.GESTIONNAIRE, Role.CAISSIER, Role.MAGASINIER],
   },
   [ModuleName.PILOTAGE]: {
     lecture: [Role.TITULAIRE, Role.GESTIONNAIRE, Role.COMPTABLE],

@@ -23,8 +23,35 @@
       </div>
       <div class="page-header__actions">
         <span class="badge" [ngClass]="statutBadge[l.statut]">{{ statutLabels[l.statut] }}</span>
+        @if (peutDeclarerRappel() && rappelPossible(l)) {
+          <button class="btn-danger" type="button" [disabled]="rappelEnCours()" (click)="declarerRappel(l)">
+            <app-action-icon nom="x" />{{ 'STOCK_LOTS.LOTS.DETAIL.RAPPEL_ACTION' | translate }}
+          </button>
+        }
       </div>
     </div>
+
+    @if (l.rappel) {
+      <!-- Même forme que le bandeau de péremption juste en dessous : sur un
+           rappel, l'information doit sauter aux yeux avant la fiche. -->
+      <div class="lot-rappel">
+        <span class="lot-rappel__icone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+        </span>
+        <div class="lot-rappel__texte">
+          <div class="lot-rappel__titre">{{ 'STOCK_LOTS.LOTS.DETAIL.RAPPEL_BANDEAU' | translate }}</div>
+          <div class="lot-rappel__motif">{{ l.rappel.motif }}</div>
+          <div class="lot-rappel__meta">
+            {{ 'STOCK_LOTS.LOTS.DETAIL.RAPPEL_DECLARE_PAR' | translate }} {{ nomDeclarant(l) }} —
+            {{ l.rappel.date | date: 'dd/MM/yyyy HH:mm' }}
+          </div>
+        </div>
+      </div>
+    }
 
     @if (l.datePeremption) {
       @let jours = joursAvantPeremption(l)!;

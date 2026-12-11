@@ -12,9 +12,12 @@ export class AlerteService {
   private readonly baseUrl = `${environment.apiUrl}/alertes`;
 
   /**
-   * Redéclenche la détection côté serveur à chaque appel — voir
-   * molecule-plus-back/app/services/alertes.js : pas de planificateur, la
-   * fraîcheur de la liste dépend de sa consultation.
+   * LECTURE SEULE. Cette méthode redéclenchait la détection côté serveur à
+   * chaque appel ; ce n'est plus le cas depuis que le backend a un
+   * planificateur (`services/planificateur-alertes.js`). Deux conséquences
+   * pour cet écran : ouvrir la liste ne coûte plus un balayage du catalogue,
+   * et la fraîcheur ne dépend plus de qui regarde — mais il faut `detecter()`
+   * pour forcer un balayage immédiat après une action.
    */
   listPagine(
     query: { statut?: StatutAlerte; criticite?: CriticiteAlerte; type?: TypeAlerte; page?: number; limite?: number } = {},
@@ -35,8 +38,7 @@ export class AlerteService {
   }
 
   /**
-   * Compte seul, sans redéclencher la détection — voir le commentaire de la
-   * route. Sans `statut` : nouvelle+vue ("encore active"). Avec
+   * Compte seul. Sans `statut` : nouvelle+vue ("encore active"). Avec
    * `statut: 'nouvelle'` : strictement "jamais encore vue" — ce que demande
    * la cloche du châssis.
    */
@@ -44,6 +46,18 @@ export class AlerteService {
     let params = new HttpParams();
     if (statut) params = params.set('statut', statut);
     return this.http.get<{ total: number }>(`${this.baseUrl}/compte`, { params });
+  }
+
+  /**
+   * Force un balayage immédiat côté serveur (« Rafraîchir »). Le
+   * planificateur couvre le cas général ; celui-ci couvre le cas où
+   * l'opérateur VIENT d'agir et veut voir le résultat sans attendre le
+   * prochain tour d'horloge — il réceptionne une livraison, revient sur les
+   * alertes, et la rupture doit avoir disparu. Sans danger à répéter : le
+   * serveur partage un balayage déjà en cours au lieu d'en lancer un second.
+   */
+  detecter(): Observable<{ total: number }> {
+    return this.http.post<{ total: number }>(`${this.baseUrl}/detecter`, {});
   }
 
   marquerVue(id: string): Observable<Alerte> {

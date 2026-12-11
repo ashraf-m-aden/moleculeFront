@@ -13,6 +13,13 @@ import { MouvementStock } from 'core/types/MouvementStock';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 import { PaginationComponent } from 'shared/pagination/pagination.component';
+import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
+import { PromptService } from 'shared/prompt/prompt.service';
+import { AuthService } from 'services/core/auth.service';
+import { FeedbackService } from 'services/core/feedback.service';
+import { hasAnyRole } from 'core/structure/role';
+import { ROLES_DECLARATION_RAPPEL } from 'core/structure/stock-lots-roles';
+import { TranslateService } from '@ngx-translate/core';
 
 const LIMITE_PAR_PAGE_DEFAUT = 10;
 
@@ -22,7 +29,15 @@ type CategorieMouvement = 'entree' | 'sortie' | 'ajustement';
 @Component({
   selector: 'app-lot-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, PaginationComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    TranslateModule,
+    AideBoutonComponent,
+    RetourBoutonComponent,
+    PaginationComponent,
+    ActionIconComponent,
+  ],
   templateUrl: './lot-detail.component.html',
   styleUrl: './lot-detail.component.scss',
 })
@@ -30,6 +45,10 @@ export class LotDetailComponent {
   private readonly lotService = inject(LotService);
   private readonly mouvementService = inject(MouvementStockService);
   private readonly route = inject(ActivatedRoute);
+  private readonly promptService = inject(PromptService);
+  private readonly authService = inject(AuthService);
+  private readonly feedback = inject(FeedbackService);
+  private readonly translate = inject(TranslateService);
 
   readonly statutLabels = STATUT_LOT_LABELS;
   readonly statutBadge = STATUT_LOT_BADGE;
@@ -40,6 +59,8 @@ export class LotDetailComponent {
   readonly mouvements = signal<MouvementStock[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+
+  readonly rappelEnCours = signal(false);
 
   readonly page = signal(1);
   readonly totalPages = signal(1);
@@ -63,6 +84,50 @@ export class LotDetailComponent {
     this.limite.set(limite);
     this.page.set(1);
     this.chargerMouvements();
+  }
+
+  /** Seul le titulaire déclare un rappel — même liste que `requireRoles("TITULAIRE")` côté serveur. */
+  peutDeclarerRappel(): boolean {
+    return hasAnyRole(this.authService.user()?.roles ?? [], ...ROLES_DECLARATION_RAPPEL);
+  }
+
+  /**
+   * Un rappel ne se déclare qu'une fois, et pas sur un lot qui a déjà quitté
+   * le stock : le serveur renvoie 409 dans les deux cas, autant ne pas
+   * proposer le bouton. Volontairement pas de "lever le rappel" : un rappel
+   * sanitaire n'est pas une case à décocher (voir §17).
+   */
+  rappelPossible(lot: Lot): boolean {
+    return !lot.rappel && lot.statut !== 'detruit' && lot.statut !== 'retourne';
+  }
+
+  nomDeclarant(lot: Lot): string {
+    const declare = lot.rappel?.declarePar;
+    if (!declare) return '—';
+    return typeof declare === 'string' ? declare : declare.name;
+  }
+
+  declarerRappel(lot: Lot): void {
+    this.promptService
+      .demander({
+        titre: this.translate.instant('STOCK_LOTS.LOTS.DETAIL.RAPPEL_ACTION'),
+        message: this.translate.instant('STOCK_LOTS.LOTS.DETAIL.RAPPEL_PROMPT'),
+      })
+      .subscribe((motif) => {
+        if (!motif) return;
+        this.rappelEnCours.set(true);
+        this.lotService.declarerRappel(lot._id, motif).subscribe({
+          next: (misAJour) => {
+            this.rappelEnCours.set(false);
+            this.lot.set(misAJour);
+            this.feedback.succes('STOCK_LOTS.LOTS.DETAIL.RAPPEL_SUCCES');
+          },
+          error: (err) => {
+            this.rappelEnCours.set(false);
+            this.error.set(err?.error?.error ?? 'STOCK_LOTS.LOTS.DETAIL.RAPPEL_ERREUR');
+          },
+        });
+      });
   }
 
   produitDe(lot: Lot): ProduitLot {
