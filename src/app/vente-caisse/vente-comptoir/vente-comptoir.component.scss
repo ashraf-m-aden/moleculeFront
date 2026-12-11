@@ -446,3 +446,63 @@
     grid-template-columns: 1fr;
   }
 }
+
+// ---------- Panneau de levée ordonnance : deux voies (§9.2) ----------
+// Deux <fieldset> encadrés plutôt qu'une liste à plat : ce ne sont pas deux
+// champs du même formulaire mais deux décisions exclusives, et le choix doit
+// se voir avant d'être fait. Les textes secondaires réutilisent
+// `.state-message` et `.badge` globaux — rien de redéfini ici.
+.comptoir-ordo__voie {
+  border: 1px solid $color-border-medium;
+  border-radius: $radius-lg;
+  padding: $spacing-3 $spacing-4 $spacing-4;
+  margin-bottom: $spacing-4;
+
+  legend {
+    @include label-base;
+    display: inline;
+    padding: 0 $spacing-2;
+  }
+}
+
+.comptoir-ordo__recherche {
+  display: flex;
+  gap: $spacing-2;
+  margin-bottom: $spacing-3;
+
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.comptoir-ordo__carte {
+  border: 1px solid $color-border-medium;
+  border-radius: $radius-md;
+  padding: $spacing-3;
+  margin-bottom: $spacing-2;
+}
+
+.comptoir-ordo__entete,
+.comptoir-ordo__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  align-items: center;
+}
+
+.comptoir-ordo__ligne {
+  padding-top: $spacing-2;
+  border-top: 1px solid $color-border-light;
+}
+
+.comptoir-ordo__ligne-texte {
+  flex: 1;
+  min-width: 12rem;
+  font-size: $font-sm;
+}
+
+.comptoir-ordo__reste {
+  font-family: $font-mono;
+  color: $color-text-muted;
+}

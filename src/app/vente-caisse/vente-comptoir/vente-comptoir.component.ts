@@ -8,6 +8,8 @@ import { TypePaiementService } from 'services/vente-caisse/type-paiement.service
 import { VenteService } from 'services/vente-caisse/vente.service';
 import { SessionCaisseService } from 'services/vente-caisse/session-caisse.service';
 import { VenteAttenteService, LigneCaisse, TicketEnAttente } from 'services/vente-caisse/vente-attente.service';
+import { OrdonnanceService } from 'services/ordonnances/ordonnance.service';
+import { Ordonnance, LigneOrdonnance, ProduitOrdonnance } from 'core/types/Ordonnance';
 import { AuthService } from 'services/core/auth.service';
 import { FeedbackService } from 'services/core/feedback.service';
 import { ConfirmService } from 'shared/confirm/confirm.service';
@@ -56,12 +58,21 @@ export class VenteComptoirComponent {
   private readonly translate = inject(TranslateService);
   private readonly confirmService = inject(ConfirmService);
   readonly attente = inject(VenteAttenteService);
+  private readonly ordonnanceService = inject(OrdonnanceService);
   private readonly router = inject(Router);
 
   @ViewChild('champScan') champScan?: ElementRef<HTMLInputElement>;
 
   readonly RAYON_LABELS = RAYON_LABELS;
   readonly MOTIFS_LEVEE_ORDONNANCE = MOTIFS_LEVEE_ORDONNANCE;
+
+  // Recherche d'ordonnance dans le panneau de levée. Par nom de patient :
+  // c'est ce que le comptoir a sous les yeux, pas un numéro d'ordonnance.
+  rechercheOrdonnance = '';
+  readonly ordonnancesTrouvees = signal<Ordonnance[]>([]);
+  readonly rechercheOrdonnanceFaite = signal(false);
+  readonly rechercheOrdonnanceEnCours = signal(false);
+  substitutionMotif = '';
 
   readonly session = signal<SessionCaisse | null>(null);
   readonly dernierTicket = signal<Vente | null>(null);
@@ -161,7 +172,7 @@ export class VenteComptoirComponent {
     if (existante) {
       existante.quantite += 1;
     } else {
-      this.lignes.push({ produit, quantite: 1, motifOrdonnance: '' });
+      this.lignes.push({ produit, quantite: 1, motifOrdonnance: '', ordonnance: null });
     }
     this.recherche = '';
     this.resultatsRecherche.set([]);
@@ -180,9 +191,15 @@ export class VenteComptoirComponent {
     return Math.round(this.lignes.reduce((somme, l) => somme + this.totalLigne(l), 0));
   }
 
-  /** Ordonnance obligatoire et aucun motif encore choisi — ligne comptée dans le total mais qui bloque F12. */
+  /**
+   * Ordonnance obligatoire, et ni ordonnance rattachée ni motif choisi — ligne
+   * comptée dans le total mais qui bloque F12. Les deux voies débloquent, et
+   * c'est tout l'objet de cette tranche : avant, la seule sortie était
+   * d'inventer un motif, même quand l'ordonnance était enregistrée.
+   */
   ligneBloquee(ligne: LigneCaisse): boolean {
-    return ligne.produit.ordonnanceObligatoire && !ligne.motifOrdonnance.trim();
+    if (!ligne.produit.ordonnanceObligatoire) return false;
+    return !ligne.ordonnance && !ligne.motifOrdonnance.trim();
   }
 
   /** Rôle de l'opérateur connecté non habilité à la dispensation — aucun motif ne débloque cette ligne, il faut un autre opérateur. */
@@ -205,6 +222,99 @@ export class VenteComptoirComponent {
     this.ligneOrdonnanceCiblee.set(index);
     this.motifChoisi = '';
     this.precisionMotif = '';
+    this.substitutionMotif = '';
+    // La recherche de patient n'est PAS réinitialisée : au comptoir,
+    // plusieurs lignes de la même ordonnance se rattachent d'affilée.
+    this.ordonnancesTrouvees.set([]);
+    this.rechercheOrdonnanceFaite.set(false);
+  }
+
+  /**
+   * Ordonnances ouvertes du patient cherché. Le filtre `statut: 'ouverte'`
+   * est posé côté serveur ; le tri des LIGNES servables, lui, se fait ici —
+   * le serveur ne sait pas quel produit est en train d'être scanné.
+   */
+  chercherOrdonnances(): void {
+    const patient = this.rechercheOrdonnance.trim();
+    if (!patient) return;
+
+    this.rechercheOrdonnanceEnCours.set(true);
+    this.ordonnanceService.listPagine({ patient, statut: 'ouverte', limite: 10 }).subscribe({
+      next: ({ items }) => {
+        this.ordonnancesTrouvees.set(items);
+        this.rechercheOrdonnanceFaite.set(true);
+        this.rechercheOrdonnanceEnCours.set(false);
+      },
+      error: () => {
+        this.ordonnancesTrouvees.set([]);
+        this.rechercheOrdonnanceFaite.set(true);
+        this.rechercheOrdonnanceEnCours.set(false);
+      },
+    });
+  }
+
+  /**
+   * Lignes d'une ordonnance qu'on peut servir avec le produit scanné : il
+   * reste quelque chose à délivrer, ET c'est soit le produit prescrit, soit
+   * un générique du même groupe (une substitution). Proposer une ligne sans
+   * rapport avec le produit en main serait une invitation à l'erreur.
+   */
+  lignesServables(ordonnance: Ordonnance): LigneOrdonnance[] {
+    const index = this.ligneOrdonnanceCiblee();
+    if (index == null) return [];
+    const produit = this.lignes[index].produit;
+
+    return ordonnance.lignes.filter((ligne) => {
+      if (ligne.resteADelivrer <= 0) return false;
+      const prescrit = ligne.produitPrescrit as ProduitOrdonnance;
+      if (prescrit?._id === produit._id) return true;
+      return !!produit.groupeGenerique && prescrit?.groupeGenerique === produit.groupeGenerique;
+    });
+  }
+
+  nomProduitPrescrit(ligne: LigneOrdonnance): string {
+    const prescrit = ligne.produitPrescrit as ProduitOrdonnance;
+    return prescrit?.nom ?? '';
+  }
+
+  /** Vrai si servir cette ligne avec le produit scanné est une substitution — qui exige alors un motif. */
+  estSubstitution(ligne: LigneOrdonnance): boolean {
+    const index = this.ligneOrdonnanceCiblee();
+    if (index == null) return false;
+    const prescrit = ligne.produitPrescrit as ProduitOrdonnance;
+    return prescrit?._id !== this.lignes[index].produit._id;
+  }
+
+  rattacherOrdonnance(ordonnance: Ordonnance, ligne: LigneOrdonnance): void {
+    const index = this.ligneOrdonnanceCiblee();
+    if (index == null) return;
+    const substitution = this.estSubstitution(ligne);
+    if (substitution && !this.substitutionMotif.trim()) return;
+
+    this.lignes[index].ordonnance = {
+      ordonnance: ordonnance._id,
+      ligneOrdonnance: ligne._id,
+      patientNom: ordonnance.patientNom,
+      produitPrescritNom: this.nomProduitPrescrit(ligne),
+      estSubstitution: substitution,
+      substitutionMotif: substitution ? this.substitutionMotif.trim() : '',
+    };
+    // Jamais les deux : un rattachement n'est pas un contournement (le
+    // serveur le refuserait de toute façon en ignorant le motif).
+    this.lignes[index].motifOrdonnance = '';
+    this.ligneOrdonnanceCiblee.set(null);
+    this.focusScan();
+  }
+
+  detacherOrdonnance(index: number): void {
+    this.lignes[index].ordonnance = null;
+  }
+
+  /** Quantité demandée supérieure au reste à délivrer : le serveur refuserait, autant le dire avant. */
+  quantiteDepasseReste(ligne: LigneOrdonnance): boolean {
+    const index = this.ligneOrdonnanceCiblee();
+    if (index == null) return false;
+    return this.lignes[index].quantite > ligne.resteADelivrer;
   }
 
   confirmerMotifOrdonnance(): void {
@@ -213,6 +323,9 @@ export class VenteComptoirComponent {
     const motif = MOTIFS_LEVEE_ORDONNANCE.find((m) => m.value === this.motifChoisi);
     const libelle = motif?.label ?? this.motifChoisi;
     this.lignes[index].motifOrdonnance = this.precisionMotif.trim() ? `${libelle} — ${this.precisionMotif.trim()}` : libelle;
+    // Symétrique de rattacherOrdonnance() : choisir un motif renonce au
+    // rattachement, les deux ne coexistent jamais.
+    this.lignes[index].ordonnance = null;
     this.ligneOrdonnanceCiblee.set(null);
     this.focusScan();
   }
@@ -316,7 +429,15 @@ export class VenteComptoirComponent {
       lignes: this.lignes.map((l) => ({
         produit: l.produit._id,
         quantite: l.quantite,
-        ...(l.produit.ordonnanceObligatoire ? { motifOrdonnance: l.motifOrdonnance } : {}),
+        // Un rattachement remplace le motif, il ne s'y ajoute pas.
+        ...(l.ordonnance
+          ? {
+              ordonnance: l.ordonnance.ordonnance,
+              ligneOrdonnance: l.ordonnance.ligneOrdonnance,
+              ...(l.ordonnance.estSubstitution ? { substitutionMotif: l.ordonnance.substitutionMotif } : {}),
+            }
+          : {}),
+        ...(l.produit.ordonnanceObligatoire && !l.ordonnance ? { motifOrdonnance: l.motifOrdonnance } : {}),
       })),
       paiements: this.paiements.map((p, index) => ({
         typePaiement: p.typePaiement,

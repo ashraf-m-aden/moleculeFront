@@ -28,8 +28,17 @@ npm install
 npm start           # ng serve --port 4300 (port fixé dans angular.json)
 npm run build        # ng build
 npm run watch         # ng build --watch --configuration development
-npm test              # ng test (Karma/Jasmine)
+npm test              # ng test (Karma/Jasmine) — en CI : --watch=false --browsers=ChromeHeadless
 ```
+
+**`npm test` fait partie de la boucle de vérification, à nouveau.** Il ne l'était pas : la suite
+front était le scaffold du CLI, jamais relu, et elle échouait — dont **un test depuis le tout
+premier commit**. Il attendait « Hello, molecule-plus-front » dans un `<h1>` alors que
+`app.component.html` n'a jamais contenu autre chose que `<router-outlet>` (`git log -S "Hello,"`
+sur ce fichier ne renvoie rien). Les deux autres ont basculé le jour où `AppComponent` a commencé
+à injecter `TranslateService`, sans que le `TestBed` ne reçoive de `TranslateStore`. Un spec cassé
+depuis le premier commit n'a dérangé personne précisément parce que personne ne le lançait —
+d'où la règle : si un test ne tourne pas dans la boucle, autant le supprimer que le garder rouge.
 
 Nécessite l'API `molecule-plus-back` démarrée en parallèle (voir son propre CLAUDE.md) — sans elle,
 le login échoue mais l'app compile et se sert normalement.
@@ -577,6 +586,82 @@ pour savoir où en est une commande dans son cycle de vie :
   navigateur non faite** (Claude-in-Chrome déconnecté), à confirmer dès que possible, notamment le
   rendu du stepper sur un statut `brouillon` ou `annulee` (aucune commande dans ces deux statuts
   n'existe actuellement en base de dev pour une vérification en conditions réelles).
+
+**Refonte de `reception` — maquettée en artifact avant d'être codée**, même séquence que
+`commande-detail`/`lot-detail`/`produit-form`. Première refonte de ce repo déclenchée par une
+**revue de l'écran dans le navigateur**, pas par une relecture de code : trois défauts mesurés au
+DOM, pas supposés.
+
+- **Deux correctifs transverses d'abord, indépendants de la refonte** : `.form-section`
+  (`_shared-ui.scss`) reçoit `min-width: 0`. Un `<fieldset>` garde `min-inline-size: min-content`
+  de la feuille de style du navigateur et refuse donc de rétrécir sous la largeur naturelle de son
+  contenu — l'`overflow-x: auto` d'un `.data-table-wrap` qu'il contient ne servait à rien, et le
+  tableau débordait de sa carte au lieu de défiler dedans (mesuré ici : wrap à 1509px dans une carte
+  de 1100px, soit 442px de tableau sur le fond de page, bouton « Retirer » compris). **Le même
+  pattern `fieldset` + tableau existe sur `commande-form`, `ordonnance-form` et `inventaire-form`**,
+  qui avaient donc le même défaut latent — la correction est globale, pas locale à cet écran. Et les
+  deux cartes de `reception` (import en `.form-card` à 760px, saisie en `.form-card--wide` à 1100px)
+  sont passées au même gabarit : deux blancs empilés désalignés à droite.
+- **Changement de métaphore : un lot n'est pas une ligne de tableau, c'est un bloc de saisie.**
+  L'ancien tableau à 8 colonnes consacrait 440px d'en-tête (« État du colis conforme (pas de casse,
+  emballage intact) ») à une seule case à cocher, pendant que l'avertissement de péremption courte
+  **et sa case d'acceptation** étaient compressés *dans la cellule Date*, sur huit lignes dans une
+  colonne de 150px, faisant passer la hauteur de ligne de 40 à 230px. La décision la plus engageante
+  de l'écran occupait la plus petite case. Désormais : une carte par produit, un bloc par lot (grille
+  de 5 champs), contrôles de conformité en cases étiquetées sous la grille, et la péremption courte
+  en **bandeau pleine largeur** reprenant l'anatomie de `.lot-rappel` de `lot-detail` (icône ronde +
+  texte) — même nature d'information, donc même traitement.
+- **`reception.component.scss` est la première feuille de style de cet écran** : l'écran le plus
+  complexe du module était jusqu'ici assemblé uniquement avec les classes génériques de liste
+  (`.data-table`, `.form-card`), conçues pour afficher des données en lecture. C'était la cause
+  racine des deux défauts ci-dessus, pas un détail d'habillage.
+- **Bandeau de contexte** (fournisseur, date de commande, livraison attendue, statut, retard
+  calculé) — les quatre venaient déjà de `commande()`, chargée depuis le premier jour, et
+  n'étaient affichés nulle part : on réceptionnait sans savoir de quelle livraison il s'agissait.
+  Pas de numéro de commande affiché : `CommandeFournisseur` n'en porte aucun (vérifié dans le
+  modèle avant de l'inventer dans la maquette).
+- **Prix d'achat pré-rempli au `prixAchatConvenu`**, avec l'écart en % affiché sous le champ quand
+  le fournisseur a changé de tarif. Il valait `0` : à la fois faux et accepté par `required`, et
+  `recalculerPmp()` (backend) encaissait ce 0 dans le PMP du produit. Même repli appliqué à l'import
+  Excel (`validerImport()`), qui retombait lui aussi sur 0.
+- **Compteurs vivants** : le reliquat se décrémente à la saisie, la barre se remplit, et un
+  dépassement bascule compteur/barre/bordure de carte/champ quantité en rouge. « Reste à recevoir »
+  était un texte figé — et **rien, ni côté client ni côté serveur, n'empêche de réceptionner 500 sur
+  une commande de 50** (`commande-fournisseur.js` fait `quantiteRecue += quantite` sans borne). Le
+  garde-fou posé ici ne fait que **signaler** : refuser réellement demande une décision métier
+  (trop-perçu accepté et tracé, ou rejeté ?) non tranchée — à poser dans `metier-officine.md` §17
+  avant de coder un refus.
+- **`peutValider()`** remplace le seul `form.invalid` : un formulaire sans aucun contrôle n'est
+  jamais `invalid`, donc « Valider la réception » était cliquable sur un écran vide pour ne renvoyer
+  qu'un message d'erreur. Bloque aussi tant qu'un lot à péremption courte n'est ni confirmé ni
+  retiré — le soumettre tel quel le ferait refuser par le serveur et obligerait à le réceptionner
+  une seconde fois à part.
+- **L'import redevient un raccourci** : un bouton dans le bandeau de contexte qui déplie son
+  panneau, au lieu d'une carte pleine largeur en tête d'écran. Le panneau est **forcé ouvert tant
+  que `lignesImportees()` n'est pas vide** — le replier ferait disparaître du travail de correction
+  en cours.
+- **Contrat HTTP strictement inchangé** : `submit()` et `POST /commandes-fournisseur/:id/reception`
+  ne bougent pas, champs de conformité compris. Aucune route, aucune migration, aucun champ de
+  projection ajouté — les chips se limitent donc à ce que le populate du détail expose déjà (rayon,
+  `chaineDuFroid`) ; `indispensable`/`listeReglementaire` demanderaient d'étendre la projection,
+  pas fait pour cette passe.
+- **Vérifié en navigateur, pas seulement par `ng build`**, sur la commande réelle en base
+  (fournisseur « VA Grossiste du Port », reliquat 50) : bandeau de contexte avec « En retard de
+  3 jour(s) » calculé correctement, prix pré-rempli à 90 avec son « convenu : 90 », compteur passant
+  à 0 vert puis à `+1` rouge au dépassement, bandeau de péremption courte déclenché à J-60 avec sa
+  case, et **la bascule complète vérifiée** : case cochée → bouton de validation réactivé, message
+  de blocage disparu, bordures rouges retirées. **Thème sombre « Console de pilotage » vérifié aussi**
+  (tout passe par les tokens, accent laiton sur le liseré de lot et le bouton de validation, bandeau
+  rouge toujours lisible). Deux défauts d'alignement trouvés et corrigés à l'œil pendant cette
+  passe : l'`auto-fit` de la grille faisait retomber « Emplacement » seul sur une deuxième ligne
+  (remplacé par des colonnes explicites), et un libellé sur deux lignes décalait les champs voisins
+  (hauteur de deux lignes réservée d'office sur `.champ label` — vaut aussi pour une traduction plus
+  longue, qu'aucune largeur de colonne ne peut anticiper).
+- **Piège de dev réobservé** : ajouter un `styleUrl` à un composant qui n'en avait pas fait échouer
+  `ng serve` déjà démarré sur `TS-992008: Could not find stylesheet file` alors que `ng build` passe
+  et que le fichier existe. Un `touch` sur le `.scss` et le `.ts` a suffi à le resynchroniser — même
+  famille que le redémarrage nécessaire après l'ajout d'un arbre de routes lazy (voir § approvisionnement).
+
 
 ### Module `stock-lots` (écran de consultation)
 
@@ -1736,11 +1821,54 @@ module `ordonnances` pour le détail du modèle/contrat HTTP.
     un renouvellement reste disponible — garde-fou d'écran, le serveur revérifie lui-même l'épuisement
     et la précocité (l'écran n'est que de l'UX, pas la sécurité, même rappel que partout ailleurs dans
     ce repo).
-- **Pas de lien avec `vente-comptoir` dans cette tranche** — l'ancien mécanisme `motifOrdonnance`
-  (texte libre sur une ligne de vente, voir `vente-caisse-motifs.ts`) reste en place tel quel ;
-  relier une délivrance d'ordonnance à une vraie vente (champ `vente` du modèle backend, déjà prévu
-  mais non branché) est la suite naturelle, pas faite ici — fondations posées au fur et à mesure, pas
-  par anticipation, même principe déjà appliqué à chaque lot précédent.
+- **Lien avec `vente-comptoir` : fait dans la tranche suivante** (ce qui suit). La première
+  tranche annonçait cette suite comme « la suite naturelle » et laissait `motifOrdonnance` en
+  texte libre comme palliatif.
+
+### Délivrance adossée à la vente réelle (§9.2)
+
+Le comptoir et l'ordonnance ne se parlaient pas : le champ `vente` de la délivrance n'était jamais
+rempli, et un produit à ordonnance obligatoire se débloquait **uniquement** par un motif de
+contournement — même quand l'ordonnance était enregistrée. Conséquence visible : l'alerte #15
+signalait « délivré sans ordonnance » sur des dispensations justifiées. Voir
+`molecule-plus-back/CLAUDE.md` § dédiée pour le contrat et les contrôles.
+
+- **Le panneau F9 offre maintenant deux voies, dans cet ordre** : « Rattacher une ordonnance
+  enregistrée » (recherche par nom de patient — ce que le comptoir a sous les yeux, pas un numéro
+  d'ordonnance), puis « Ou délivrer sans ordonnance enregistrée » (la liste fermée de motifs
+  existante). Deux `<fieldset>` encadrés plutôt qu'une liste à plat : ce ne sont pas deux champs du
+  même formulaire mais **deux décisions exclusives**, et le choix doit se voir avant d'être fait.
+- **Seules les lignes servables sont proposées** : il reste quelque chose à délivrer, ET c'est le
+  produit prescrit ou un générique du même `groupeGenerique`. Proposer une ligne sans rapport avec
+  le produit en main serait une invitation à l'erreur de délivrance. Le serveur ne peut pas faire
+  ce tri : il ne sait pas quel produit est en train d'être scanné.
+- **Les deux voies s'excluent dans le code aussi** : rattacher efface le motif, choisir un motif
+  efface le rattachement. Le serveur le refuserait de toute façon, mais l'écran ne doit pas laisser
+  croire qu'on peut avoir les deux.
+- **`ligneBloquee()` accepte les deux sorties** — c'est le cœur du changement : avant, la seule
+  façon de débloquer une ligne était d'inventer un motif.
+- **Le ticket affiche le patient, pas un motif**, sur une ligne rattachée (`badge--info`,
+  cliquable pour détacher si l'opérateur s'est trompé d'ordonnance), plus un badge « Substitution »
+  le cas échéant.
+- **`LigneCaisse.ordonnance` est optionnel à dessein** : un ticket mis de côté (localStorage,
+  `vente-attente.service`) avant l'existence de ce champ se relit sans lui. Les libellés
+  (`patientNom`, `produitPrescritNom`) y sont recopiés pour que le ticket reste lisible au
+  rechargement sans refaire un appel réseau — même raison que `produit` entier plutôt qu'un id.
+- **Les deux liens de navigation** : `ordonnance-detail` → « Voir le ticket » sur une délivrance
+  qui en a un (absent pour une délivrance saisie depuis cet écran, qui n'a pas de vente derrière
+  elle) ; `vente-detail` → l'ordonnance servie, avec son motif de substitution s'il y en a un.
+- **Budget de style relevé** (`angular.json`, `anyComponentStyle` : erreur 10 kB → 13 kB) : le
+  panneau à deux voies a fait passer `vente-comptoir.component.scss` de 9,79 à 10,74 kB et cassé
+  le build. L'avertissement reste à 8 kB pour ne pas perdre le signal — ce fichier est le plus gros
+  du repo et le dépassait déjà avant cette tranche. À traiter pour de bon le jour où ce sera une
+  vraie dette : en sortant le chrome générique du comptoir vers `_shared-ui.scss`, pas en
+  remontant encore le plafond.
+- **Vérifié par exécution** (API réelle, base de dev) : vente de 4 sur une ordonnance de 10 →
+  délivrance enregistrée avec l'id du ticket, reste 10 → 6, `motifOrdonnance` à `null`, liens
+  fonctionnels dans les deux sens, surdélivrance refusée, caissier `403`, et **l'alerte #15 ne
+  signale plus que le ticket au motif texte libre**. `ng build` et `ng test` (4/4) passent.
+  **Vérification visuelle en navigateur non faite** — en particulier le panneau à deux voies, qui
+  est la seule partie réellement nouvelle à l'écran.
 - Vérifié en conditions réelles (pas seulement `ng build`) : création d'une ordonnance à 2 lignes,
   délivrance complète avec substitution tracée sur une ligne, délivrance complète de l'autre (statut
   → soldée), renouvellement (cycle → 1, reste revenu à la quantité prescrite, historique du cycle 0

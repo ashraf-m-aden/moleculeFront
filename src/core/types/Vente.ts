@@ -19,11 +19,29 @@ export interface LotLigneVente {
   quantite: number;
 }
 
+/** Résumé d'ordonnance peuplé sur le ticket (GET /ventes/:id) — assez pour l'identifier à l'écran. */
+export interface OrdonnanceLigneVente {
+  _id: string;
+  patientNom: string;
+  prescripteurNom: string;
+  datePrescription: string;
+}
+
 export interface LigneVente {
   produit: string | ProduitLigneVente;
   quantite: number;
   prixUnitaire: number;
   lots: LotLigneVente[];
+  /** Ordonnance que cette ligne a servie (§9.2) — `null` pour une vente libre. */
+  ordonnance?: string | OrdonnanceLigneVente | null;
+  ligneOrdonnance?: string | null;
+  substitutionMotif?: string | null;
+  /**
+   * Motif de contournement : renseigné SEULEMENT quand le produit exige une
+   * ordonnance et qu'aucune n'est rattachée. Jamais les deux en même temps —
+   * c'est ce qui permet à l'alerte #15 de ne plus confondre une dispensation
+   * justifiée avec un contournement.
+   */
   motifOrdonnance?: string | null;
 }
 
@@ -52,6 +70,12 @@ export interface Vente {
 export interface LigneVenteInput {
   produit: string;
   quantite: number;
+  /** Les deux vont ensemble : une ligne d'ordonnance n'a pas de sens sans l'ordonnance qui la contient. */
+  ordonnance?: string;
+  ligneOrdonnance?: string;
+  /** Obligatoire si le produit délivré diffère du produit prescrit. */
+  substitutionMotif?: string;
+  /** Alternative au rattachement, pas complément : le serveur l'ignore si une ordonnance est fournie. */
   motifOrdonnance?: string;
 }
 

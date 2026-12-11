@@ -119,6 +119,12 @@
                     <span class="ordonnance-delivrances__meta">
                       {{ delivrance.date | date: 'dd/MM/yyyy' }} · {{ nomUtilisateur(delivrance.utilisateur) }}
                     </span>
+                    @if (lienTicket(delivrance); as lien) {
+                      <!-- Délivrance encaissée au comptoir : on remonte au ticket.
+                           Absent pour une délivrance saisie depuis cet écran, qui
+                           n'a pas de vente derrière elle. -->
+                      <a [routerLink]="lien">{{ 'ORDONNANCES.DETAIL.VOIR_TICKET' | translate }}</a>
+                    }
                     @if (delivrance.substitutionMotif) {
                       <div class="ordonnance-delivrances__motif">{{ delivrance.substitutionMotif }}</div>
                     }

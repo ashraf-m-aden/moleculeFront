@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { OrdonnanceService } from 'services/ordonnances/ordonnance.service';
 import { ProduitService } from 'services/referentiel/produit.service';
@@ -29,7 +29,7 @@ interface SaisieDelivrance {
 @Component({
   selector: 'app-ordonnance-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent, RouterLink],
   templateUrl: './ordonnance-detail.component.html',
   styleUrl: './ordonnance-detail.component.scss',
 })
@@ -67,6 +67,11 @@ export class OrdonnanceDetailComponent {
 
   nomProduit(produit: string | ProduitOrdonnance): string {
     return typeof produit === 'string' ? produit : `${produit.nom} (${produit.codeInterne})`;
+  }
+
+  /** Ticket qui a encaissé cette délivrance, quand elle vient du comptoir — `null` si elle a été saisie ici. */
+  lienTicket(delivrance: DelivranceOrdonnance): string[] | null {
+    return delivrance.vente ? ['/vente-caisse/ventes', String(delivrance.vente)] : null;
   }
 
   nomUtilisateur(valeur: string | { name: string }): string {

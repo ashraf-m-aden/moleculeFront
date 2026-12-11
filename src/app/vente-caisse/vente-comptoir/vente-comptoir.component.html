@@ -108,6 +108,15 @@
                   <button type="button" class="badge badge--danger comptoir__chip-action" (click)="ouvrirLigneOrdonnance(index)">
                     {{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.BLOQUEE' | translate }}
                   </button>
+                } @else if (ligne.ordonnance) {
+                  <!-- Dispensation justifiée : on nomme le patient, pas un motif.
+                       Cliquable pour détacher si l'opérateur s'est trompé d'ordonnance. -->
+                  <button type="button" class="badge badge--info comptoir__chip-action" (click)="detacherOrdonnance(index)">
+                    {{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.RATTACHEE' | translate: { patient: ligne.ordonnance.patientNom } }}
+                  </button>
+                  @if (ligne.ordonnance.estSubstitution) {
+                    <span class="badge badge--warning">{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.SUBSTITUTION' | translate }}</span>
+                  }
                 } @else if (ligne.produit.ordonnanceObligatoire) {
                   <span class="badge badge--success">{{ ligne.motifOrdonnance }}</span>
                 }
@@ -179,15 +188,90 @@
     <div class="comptoir-panel comptoir-panel--ordo">
       <h2>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.TITRE_PANEL' | translate }}</h2>
       <p>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.TEXTE' | translate: { produit: lignes[ligneOrdonnanceCiblee()!].produit.nom } }}</p>
-      <label>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.MOTIF' | translate }}</label>
-      <select [(ngModel)]="motifChoisi">
-        <option value="" disabled>—</option>
-        @for (motif of MOTIFS_LEVEE_ORDONNANCE; track motif.value) {
-          <option [value]="motif.value">{{ motif.label }}</option>
+
+      <!-- Voie 1 : l'ordonnance est enregistrée. C'est le cas normal, donc
+           elle passe en premier — avant, la seule sortie était d'inventer un
+           motif de contournement, y compris quand l'ordonnance était dans le
+           système juste à côté. -->
+      <fieldset class="comptoir-ordo__voie">
+        <legend>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.VOIE_RATTACHER' | translate }}</legend>
+        <div class="comptoir-ordo__recherche">
+          <input
+            type="text"
+            [(ngModel)]="rechercheOrdonnance"
+            [placeholder]="'VENTE_CAISSE.COMPTOIR.ORDONNANCE.PATIENT_PLACEHOLDER' | translate"
+            (keydown.enter)="chercherOrdonnances()"
+          />
+          <button type="button" class="btn-secondary" [disabled]="rechercheOrdonnanceEnCours()" (click)="chercherOrdonnances()">
+            <app-action-icon nom="eye" />{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.CHERCHER' | translate }}
+          </button>
+        </div>
+
+        @for (ordonnance of ordonnancesTrouvees(); track ordonnance._id) {
+          @let servables = lignesServables(ordonnance);
+          @if (servables.length > 0) {
+            <div class="comptoir-ordo__carte">
+              <div class="comptoir-ordo__entete">
+                <strong>{{ ordonnance.patientNom }}</strong>
+                <span>{{ ordonnance.prescripteurNom }} — {{ ordonnance.datePrescription | date: 'dd/MM/yyyy' }}</span>
+              </div>
+              @for (ligne of servables; track ligne._id) {
+                <div class="comptoir-ordo__ligne">
+                  <div class="comptoir-ordo__ligne-texte">
+                    {{ nomProduitPrescrit(ligne) }} — {{ ligne.posologie }}
+                    <span class="comptoir-ordo__reste">
+                      {{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.RESTE' | translate: { n: ligne.resteADelivrer } }}
+                    </span>
+                    @if (estSubstitution(ligne)) {
+                      <span class="badge badge--warning">{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.SUBSTITUTION' | translate }}</span>
+                    }
+                  </div>
+                  @if (quantiteDepasseReste(ligne)) {
+                    <p class="state-message state-message--error">
+                      {{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.QUANTITE_DEPASSE' | translate: { n: ligne.resteADelivrer } }}
+                    </p>
+                  }
+                  @if (estSubstitution(ligne)) {
+                    <input
+                      type="text"
+                      [(ngModel)]="substitutionMotif"
+                      [placeholder]="'VENTE_CAISSE.COMPTOIR.ORDONNANCE.SUBSTITUTION_MOTIF' | translate"
+                    />
+                  }
+                  <button
+                    type="button"
+                    class="btn-primary"
+                    [disabled]="quantiteDepasseReste(ligne) || (estSubstitution(ligne) && !substitutionMotif.trim())"
+                    (click)="rattacherOrdonnance(ordonnance, ligne)"
+                  >
+                    <app-action-icon nom="check" />{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.RATTACHER' | translate }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
         }
-      </select>
-      <label>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.PRECISION' | translate }}</label>
-      <input type="text" [(ngModel)]="precisionMotif" />
+        @if (rechercheOrdonnanceFaite() && ordonnancesTrouvees().length === 0) {
+          <p class="state-message">{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.AUCUNE' | translate }}</p>
+        }
+      </fieldset>
+
+      <!-- Voie 2 : l'ordonnance n'est pas dans le système. Le contournement
+           reste possible — il est tracé, pas interdit (§4) — et c'est celui-là
+           que l'alerte #15 remonte au titulaire. -->
+      <fieldset class="comptoir-ordo__voie">
+        <legend>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.VOIE_MOTIF' | translate }}</legend>
+        <label>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.MOTIF' | translate }}</label>
+        <select [(ngModel)]="motifChoisi">
+          <option value="" disabled>—</option>
+          @for (motif of MOTIFS_LEVEE_ORDONNANCE; track motif.value) {
+            <option [value]="motif.value">{{ motif.label }}</option>
+          }
+        </select>
+        <label>{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.PRECISION' | translate }}</label>
+        <input type="text" [(ngModel)]="precisionMotif" />
+      </fieldset>
+
       <div class="comptoir-pfoot">
         <button type="button" class="btn-secondary" (click)="echap()"><app-action-icon nom="x" />{{ 'VENTE_CAISSE.COMPTOIR.ANNULER' | translate }}</button>
         <button type="button" class="btn-primary" [disabled]="!motifChoisi" (click)="confirmerMotifOrdonnance()">

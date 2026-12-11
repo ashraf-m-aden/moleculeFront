@@ -8,7 +8,7 @@ import { ParametreService } from 'services/parametres/parametre.service';
 import { PromptService } from 'shared/prompt/prompt.service';
 import { hasAnyRole } from 'core/structure/role';
 import { ROLES_ANNULATION_VENTE } from 'core/structure/vente-caisse-roles';
-import { Vente, LigneVente, ProduitLigneVente, PaiementVente, LotLigneVente } from 'core/types/Vente';
+import { Vente, LigneVente, ProduitLigneVente, PaiementVente, LotLigneVente, OrdonnanceLigneVente} from 'core/types/Vente';
 import { TypePaiement } from 'core/types/TypePaiement';
 import { Parametre } from 'core/types/Parametre';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
@@ -48,6 +48,12 @@ export class VenteDetailComponent {
 
   peutAnnuler(): boolean {
     return this.vente()?.statut === 'finalisee' && hasAnyRole(this.authService.user()?.roles ?? [], ...ROLES_ANNULATION_VENTE);
+  }
+
+  /** Ordonnance peuplée sur la ligne (§9.2) — `null` pour une vente libre, ou si le serveur ne l'a pas peuplée. */
+  ordonnanceDe(ligne: LigneVente): OrdonnanceLigneVente | null {
+    const ordonnance = ligne.ordonnance;
+    return ordonnance && typeof ordonnance === 'object' ? ordonnance : null;
   }
 
   nomProduit(ligne: LigneVente): string {

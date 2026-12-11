@@ -482,6 +482,16 @@ Une vente sur ordonnance n'est pas une vente avec un papier agrafé : c'est un a
   avec un reste à délivrer. Le client revient : on reprend l'ordonnance là où elle en était.
 - **Substitution** : remplacer le princeps par un générique du même groupe. Tracée (qui, pourquoi),
   parce que c'est un acte engageant.
+- **Une délivrance est adossée soit à une ordonnance, soit à un motif — jamais aux deux.** Au
+  comptoir, un produit à ordonnance obligatoire a deux sorties légitimes : rattacher l'ordonnance
+  enregistrée (dispensation normale, rien à justifier), ou invoquer un motif de contournement
+  parmi une liste fermée (« ordonnance présentée mais non saisie », typiquement). Seul le second
+  cas remonte en alerte au titulaire (§11 #15). Confondre les deux — ce que faisait le logiciel
+  avant que la vente sache référencer une ordonnance — noie le vrai contournement dans le bruit
+  des dispensations régulières, et c'est la meilleure façon de rendre l'alerte inutile.
+- **Délivrer n'est pas encaisser.** Imputer une vente sur une ordonnance exige un rôle habilité à
+  la dispensation, même quand le produit lui-même n'impose pas d'ordonnance : un caissier peut
+  encaisser, pas décider qu'une ligne d'ordonnance est servie.
 - **Renouvellement** : compteur de délivrances et date de la dernière, pour refuser un renouvellement
   trop précoce ou épuisé.
 

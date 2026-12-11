@@ -716,6 +716,17 @@
         "NON_HABILITE": "Prescription required · role not authorised",
         "TITRE_PANEL": "Clear check · prescription",
         "TEXTE": "\"{{produit}}\" requires a prescription. Choose the reason justifying the sale, kept for inspection.",
+          "VOIE_RATTACHER": "Attach a recorded prescription",
+          "VOIE_MOTIF": "Or dispense without a recorded prescription",
+          "PATIENT_PLACEHOLDER": "Patient name…",
+          "CHERCHER": "Search",
+          "RESTE": "{{n}} left",
+          "SUBSTITUTION": "Substitution",
+          "SUBSTITUTION_MOTIF": "Reason for the substitution (required)",
+          "QUANTITE_DEPASSE": "Quantity exceeds what is left to dispense ({{n}}) — adjust the ticket quantity",
+          "RATTACHER": "Attach",
+          "AUCUNE": "No open prescription matches this patient and product.",
+          "RATTACHEE": "{{patient}}'s prescription",
         "MOTIF": "Logged reason",
         "PRECISION": "Note (optional)",
         "CONFIRMER": "Confirm and continue"
@@ -770,6 +781,8 @@
         "P1": "Every recorded sale, across all cash register sessions — click \"View\" for a receipt's detail."
       },
       "DETAIL": {
+        "ORDONNANCE": "Prescription",
+        "SUBSTITUTION": "Substitution",
         "TITLE": "Sale",
         "EYEBROW": "Sale detail",
         "SECTION_PRODUITS": "Products sold",
@@ -917,6 +930,7 @@
       }
     },
     "DETAIL": {
+      "VOIR_TICKET": "View receipt",
       "EYEBROW": "Prescription detail",
       "PATIENT": "Patient",
       "PRESCRIPTEUR": "Prescriber",

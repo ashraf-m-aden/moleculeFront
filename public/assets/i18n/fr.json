@@ -716,6 +716,17 @@
         "NON_HABILITE": "Ordonnance obligatoire · rôle non habilité",
         "TITRE_PANEL": "Levée de contrôle · ordonnance",
         "TEXTE": "« {{produit}} » est à ordonnance obligatoire. Choisissez le motif qui justifie la délivrance, tracé pour l'inspection.",
+          "VOIE_RATTACHER": "Rattacher une ordonnance enregistrée",
+          "VOIE_MOTIF": "Ou délivrer sans ordonnance enregistrée",
+          "PATIENT_PLACEHOLDER": "Nom du patient…",
+          "CHERCHER": "Chercher",
+          "RESTE": "reste {{n}}",
+          "SUBSTITUTION": "Substitution",
+          "SUBSTITUTION_MOTIF": "Motif de la substitution (obligatoire)",
+          "QUANTITE_DEPASSE": "Quantité supérieure au reste à délivrer ({{n}}) — ajustez la quantité du ticket",
+          "RATTACHER": "Rattacher",
+          "AUCUNE": "Aucune ordonnance ouverte ne correspond, pour ce patient et ce produit.",
+          "RATTACHEE": "Ordonnance de {{patient}}",
         "MOTIF": "Motif tracé",
         "PRECISION": "Précision (facultatif)",
         "CONFIRMER": "Confirmer et continuer"
@@ -770,6 +781,8 @@
         "P1": "Toutes les ventes enregistrées, quelle que soit la session de caisse — cliquez sur « Voir » pour le détail d'un ticket."
       },
       "DETAIL": {
+        "ORDONNANCE": "Ordonnance",
+        "SUBSTITUTION": "Substitution",
         "TITLE": "Vente",
         "EYEBROW": "Détail d'une vente",
         "SECTION_PRODUITS": "Produits vendus",
@@ -917,6 +930,7 @@
       }
     },
     "DETAIL": {
+      "VOIR_TICKET": "Voir le ticket",
       "EYEBROW": "Détail d'une ordonnance",
       "PATIENT": "Patient",
       "PRESCRIPTEUR": "Prescripteur",

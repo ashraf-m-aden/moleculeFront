@@ -11,10 +11,34 @@ import { Produit } from 'core/types/Produit';
 // son id) pour qu'un changement d'opérateur sur le même poste n'hérite pas
 // des paniers de la session précédente.
 
+/**
+ * Rattachement d'une ligne de caisse à une ligne d'ordonnance enregistrée
+ * (§9.2). Alternative au motif de contournement, et pas complément : quand
+ * ce rattachement existe, la délivrance est justifiée et `motifOrdonnance`
+ * reste vide.
+ *
+ * Les libellés (`patientNom`, `produitPrescritNom`) sont recopiés ici pour
+ * que le ticket mis de côté reste lisible sans refaire un appel réseau au
+ * rechargement — même raison que `produit` entier plutôt qu'un id.
+ */
+export interface RattachementOrdonnance {
+  ordonnance: string;
+  ligneOrdonnance: string;
+  patientNom: string;
+  produitPrescritNom: string;
+  estSubstitution: boolean;
+  substitutionMotif: string;
+}
+
 export interface LigneCaisse {
   produit: Produit;
   quantite: number;
   motifOrdonnance: string;
+  /**
+   * Optionnel à dessein : un ticket mis de côté AVANT l'existence de ce
+   * champ est relu sans lui (localStorage, voir l'en-tête de ce fichier).
+   */
+  ordonnance?: RattachementOrdonnance | null;
 }
 
 export interface TicketEnAttente {
