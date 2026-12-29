@@ -1732,3 +1732,10 @@ moins un filtre réellement utile à son usage métier, pas un filtre décoratif
 Mets ces cinq docs à jour en même temps que le code, pas après coup. En particulier : toute règle de
 gestion décidée (ou invalidée par un pharmacien) se note dans `metier-officine.md` avant d'être codée,
 et toute décision de récupération/adaptation de code Totalis se note dans `reuse-totalis.md`.
+
+## Déploiement
+
+`.github/workflows/main.yml` (push sur `main`) construit et pousse l'image `nejishow/molecule-front`, puis `Jenkinsfile` attend le tag du commit et redéploie les seuls établissements Molecule+. Le
+provisionnement vit dans le mono repo Totalis (`hms-provisioning`, application `molecule`) : un front, un
+backend et une base `db_<établissement>` par officine, à la même adresse (`/api/` vers le backend).
+Le build du conteneur est `npm run build-docker` (`environment.docker.ts` : API sur la même origine).
