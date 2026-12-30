@@ -24,13 +24,18 @@ pipeline {
                 script {
                     env.BRANCH = env.GIT_BRANCH?.replaceAll('origin/', '') ?: 'main'
 
-                    if (env.BRANCH != 'main') {
+                    // main = production, demo = démonstration. Mêmes tags que
+                    // .github/workflows/main.yml.
+                    if (env.BRANCH == 'main') {
+                        env.SHA_TAG = env.GIT_COMMIT.take(7)
+                        env.FILTRE = ''
+                    } else if (env.BRANCH == 'demo') {
+                        env.SHA_TAG = 'demo-' + env.GIT_COMMIT.take(7)
+                        env.FILTRE = '&version=demo'
+                    } else {
                         currentBuild.result = 'NOT_BUILT'
-                        error("Branch ${env.BRANCH} ignoree — seul main deploie")
+                        error("Branch ${env.BRANCH} ignoree — seuls main et demo deploient")
                     }
-
-                    // Mêmes tags que .github/workflows/main.yml.
-                    env.SHA_TAG = env.GIT_COMMIT.take(7)
 
                     echo "Branch: ${env.BRANCH} | Image attendue: ${env.IMAGE}:${env.SHA_TAG}"
                 }
@@ -71,7 +76,7 @@ pipeline {
                     set +x
                     DEPLOY_SECRET=$(grep '^DEPLOY_SECRET=' "$ENV_FILE" | cut -d= -f2-)
                     REPONSE=$(curl -sS --fail -X POST \
-                        "$PROV_URL/api/admin/tenants/redeploy/frontend?application=molecule" \
+                        "$PROV_URL/api/admin/tenants/redeploy/frontend?application=molecule$FILTRE" \
                         -H "x-deploy-secret: $DEPLOY_SECRET")
                     echo "$REPONSE"
 
@@ -89,7 +94,7 @@ pipeline {
                 sh '''
                     # Anciennes images de ce dépôt seulement (garde :latest).
                     docker images "$IMAGE" --format '{{.Repository}}:{{.Tag}}' \
-                        | grep -vE ':latest$' \
+                        | grep -vE ':(latest|demo)$' \
                         | xargs -r docker rmi 2>/dev/null || true
                     docker image prune -f
                 '''
