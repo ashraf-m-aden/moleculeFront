@@ -1,0 +1,22 @@
+
+// Image de démonstration : visible sur tous les écrans, dialogues compris,
+// sans gêner les clics ni l'impression.
+.ruban-demo {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1100;
+  padding: 0.2rem 1.5rem;
+  border-radius: 0 0 8px 8px;
+  background: #b45309;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  pointer-events: none;
+
+  @media print {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { environment } from 'environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -10,6 +11,7 @@ import { TranslateService } from '@ngx-translate/core';
 })
 export class AppComponent {
   title = 'molecule-plus-front';
+  readonly demo = environment.demo;
 
   constructor() {
     // `TranslateModule.forRoot({ defaultLanguage: 'fr' })` charge le fichier
