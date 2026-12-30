@@ -1,0 +1,111 @@
+@use 'assets/scss/tokens' as *;
+
+.periodes {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  button {
+    height: 2.6rem;
+    padding: 0 1rem;
+    font: inherit;
+    font-size: 0.85rem;
+    color: $color-text-primary;
+    background: $color-white;
+    border: 1px solid $color-gray-200;
+    border-radius: $radius-full;
+    cursor: pointer;
+
+    &.actif {
+      font-weight: 600;
+      background: $color-primary-lighter;
+      border-color: $color-primary;
+    }
+  }
+}
+
+.contenu {
+  transition: opacity 0.2s;
+
+  > h2 {
+    margin: 1.75rem 0 0.75rem;
+    font-family: $font-display;
+    font-size: 1.1rem;
+  }
+
+  &.attend {
+    opacity: 0.6;
+  }
+}
+
+.duo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
+  gap: 1rem;
+  align-items: start;
+
+  .panneau {
+    overflow: visible;
+  }
+}
+
+.corps {
+  padding: 1rem 1.25rem;
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0;
+
+  .jauge,
+  small {
+    grid-column: 1 / -1;
+  }
+
+  .jauge i {
+    background: $color-primary;
+  }
+
+  small {
+    color: $color-text-secondary;
+  }
+}
+
+.puce {
+  display: inline-block;
+  margin: 0 0.5rem 0.5rem 0;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+  color: $color-text-primary;
+  text-decoration: none;
+  border: 1px solid $color-danger;
+  border-radius: $radius-full;
+}
+
+.tuile small {
+  &.hausse {
+    color: $color-success;
+  }
+
+  &.baisse {
+    color: $color-danger;
+  }
+}
+
+.rien,
+.note,
+summary {
+  font-size: 0.85rem;
+  color: $color-text-secondary;
+}
+
+.rien {
+  margin: 0;
+}
+
+summary {
+  cursor: pointer;
+}

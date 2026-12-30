@@ -14,59 +14,67 @@
     }
   </div>
 
-  <div class="filtres-bar">
-    <span class="filtres-bar__plage">
-      {{ 'SHARED.FILTRES.DATE_DU' | translate }}
-      <input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" />
-      {{ 'SHARED.FILTRES.DATE_AU' | translate }}
-      <input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" />
-    </span>
-    <label class="filtres-bar__case">
-      <input type="checkbox" name="filtreAvecEcarts" [(ngModel)]="filtreAvecEcarts" (change)="rechercher()" />
-      {{ 'STOCK_LOTS.INVENTAIRES.FILTER_AVEC_ECARTS' | translate }}
-    </label>
+  <div class="tuiles">
+    <button type="button" class="tuile" [class.actif]="!filtreAvecEcarts" (click)="filtrerEcarts(false)">
+      <span>{{ 'STOCK_LOTS.INVENTAIRES.TUILES.TOUS' | translate }}</span>
+      <strong>{{ nombres()['tous'] ?? '…' }}</strong>
+    </button>
+    <button type="button" class="tuile attente" [class.actif]="filtreAvecEcarts" (click)="filtrerEcarts(true)">
+      <span>{{ 'STOCK_LOTS.INVENTAIRES.TUILES.AVEC_ECARTS' | translate }}</span>
+      <strong>{{ nombres()['ecarts'] ?? '…' }}</strong>
+    </button>
   </div>
 
+  <form class="barre" (ngSubmit)="rechercher()">
+    <label>{{ 'SHARED.FILTRES.DATE_DU' | translate }}<input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" /></label>
+    <label>{{ 'SHARED.FILTRES.DATE_AU' | translate }}<input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" /></label>
+  </form>
+
   @if (error()) {
-    <p class="state-message state-message--error">{{ error() | translate }}</p>
+    <p class="state-message state-message--error">{{ error()! | translate }}</p>
   }
 
   @if (loading()) {
     <p class="state-message">…</p>
   } @else if (inventaires().length === 0) {
-    <p class="state-message">{{ 'STOCK_LOTS.INVENTAIRES.EMPTY' | translate }}</p>
+    <div class="vide"><strong>{{ 'STOCK_LOTS.INVENTAIRES.EMPTY' | translate }}</strong></div>
   } @else {
-    <div class="data-table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_DATE' | translate }}</th>
-            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_UTILISATEUR' | translate }}</th>
-            <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_NB_LIGNES' | translate }}</th>
-            <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_NB_ECARTS' | translate }}</th>
-            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_ACTIONS' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (inventaire of inventaires(); track inventaire._id) {
+    <div class="panneau">
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
             <tr>
-              <td>{{ inventaire.dateComptage | date: 'dd/MM/yyyy HH:mm' }}</td>
-              <td>{{ nomUtilisateur(inventaire) }}</td>
-              <td>{{ inventaire.nombreLignes }}</td>
-              <td>
-                @if (inventaire.nombreEcarts > 0) {
-                  <span class="badge badge--warning">{{ inventaire.nombreEcarts }}</span>
-                } @else {
-                  <span class="badge badge--success">0</span>
-                }
-              </td>
-              <td class="data-table__actions">
-                <a [routerLink]="['/stock-lots/inventaires', inventaire._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LIVRAISONS.VOIR' | translate }}</a>
-              </td>
+              <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_DATE' | translate }}</th>
+              <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_UTILISATEUR' | translate }}</th>
+              <th class="nombre">{{ 'STOCK_LOTS.INVENTAIRES.COL_NB_LIGNES' | translate }}</th>
+              <th>{{ 'STOCK_LOTS.INVENTAIRES.COL_NB_ECARTS' | translate }}</th>
+              <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_ACTIONS' | translate }}</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (inventaire of inventaires(); track inventaire._id) {
+              <tr>
+                <td>
+                  <strong>{{ inventaire.dateComptage | date: 'dd/MM/yyyy' }}</strong>
+                  <small>{{ inventaire.dateComptage | date: 'HH:mm' }}</small>
+                </td>
+                <td>{{ nomUtilisateur(inventaire) }}</td>
+                <td class="nombre">{{ inventaire.nombreLignes }}</td>
+                <td>
+                  @if (inventaire.nombreEcarts > 0) {
+                    <span class="badge badge--warning">{{ 'STOCK_LOTS.INVENTAIRES.NB_ECARTS' | translate: { n: inventaire.nombreEcarts } }}</span>
+                  } @else {
+                    <span class="badge badge--success">{{ 'STOCK_LOTS.INVENTAIRES.CONFORME' | translate }}</span>
+                  }
+                </td>
+                <td class="data-table__actions">
+                  <a [routerLink]="['/stock-lots/inventaires', inventaire._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LIVRAISONS.VOIR' | translate }}</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
     <app-pagination
       [page]="page()"

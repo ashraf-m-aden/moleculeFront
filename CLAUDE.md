@@ -1780,3 +1780,13 @@ réglée) et porte les règlements. Une facture est recouvrée quand son envelop
 envoyé est rendu par `enveloppe-detail` (visible à l'impression et en aperçu). Au comptoir, le choix
 « organisme / gratuit » est le composant `vente-comptoir/prise-en-charge/` ; `aPayer()` est la part du
 client, seule soumise aux paiements. Clients et crédit (§10.1) : pas encore construits.
+
+## Pilotage — `app/pilotage/`
+
+Écran unique `/pilotage` (Titulaire, Gestionnaire, Comptable) : activité, stock, rentabilité, encours
+tiers payant, contrôle. Tous les chiffres viennent de `GET /pilotage` (rien n'est calculé côté client) ;
+règles de calcul dans `docs/metier-officine.md` §13. Graphiques : `shared/graph/barres.component.ts`
+(une série, une teinte, infobulle), sans librairie.
+
+Les listes Lots, Livraisons, Inventaire, Ventes et Sessions suivent la présentation commune
+(`shared/styles/ecrans.scss`) : tuiles cliquables avec compteurs, barre de filtres, tableau en panneau.

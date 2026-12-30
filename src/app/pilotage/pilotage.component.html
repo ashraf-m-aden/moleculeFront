@@ -1,0 +1,288 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'PILOTAGE.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'PILOTAGE.AIDE.TITRE' | translate"
+        [paragraphes]="['PILOTAGE.AIDE.P1' | translate, 'PILOTAGE.AIDE.P2' | translate, 'PILOTAGE.AIDE.P3' | translate]"
+      />
+    </h1>
+  </div>
+
+  <form class="barre" (ngSubmit)="charger()">
+    <div class="periodes">
+      @for (p of periodes; track p.cle) {
+        <button type="button" [class.actif]="debut === p.debut" (click)="choisir(p.debut)">{{ 'PILOTAGE.PERIODES.' + p.cle | translate }}</button>
+      }
+    </div>
+    <label>{{ 'SHARED.FILTRES.DATE_DU' | translate }}<input type="date" name="debut" [(ngModel)]="debut" (change)="charger()" /></label>
+    <label>{{ 'SHARED.FILTRES.DATE_AU' | translate }}<input type="date" name="fin" [(ngModel)]="fin" (change)="charger()" /></label>
+  </form>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error()! | translate }}</p>
+  }
+  @if (loading() && !donnees()) {
+    <p class="state-message">…</p>
+  }
+
+  @if (donnees(); as d) {
+    <div class="contenu" [class.attend]="loading()">
+      <h2>{{ 'PILOTAGE.ACTIVITE' | translate }}</h2>
+      <div class="tuiles">
+        @for (t of [['CA', 'ca'], ['TICKETS', 'tickets'], ['PANIER', 'panierMoyen'], ['MARGE', 'marge']]; track t[0]) {
+          <div class="tuile">
+            <span>{{ 'PILOTAGE.' + t[0] | translate }}</span>
+            <strong>{{ $any(d.activite)[t[1]] | number }}</strong>
+            @if (evolution($any(t[1]), d); as ev) {
+              <small [class.hausse]="ev.pct > 0" [class.baisse]="ev.pct < 0">
+                {{ ev.pct > 0 ? '▲ +' : ev.pct < 0 ? '▼ ' : '= ' }}{{ ev.pct }} % {{ 'PILOTAGE.VS_PRECEDENT' | translate }}
+              </small>
+            } @else {
+              <small>{{ 'PILOTAGE.SANS_COMPARAISON' | translate }}</small>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="duo">
+        <section class="panneau">
+          <header>
+            <h2>{{ (parMois() ? 'PILOTAGE.CA_PAR_MOIS' : 'PILOTAGE.CA_PAR_JOUR') | translate }}</h2>
+          </header>
+          <div class="corps">
+            <app-barres [barres]="barresJours()" />
+            <details>
+              <summary>{{ 'PILOTAGE.VOIR_CHIFFRES' | translate }}</summary>
+              <table class="data-table">
+                <tbody>
+                  @for (b of barresJours(); track b.libelle) {
+                    <tr>
+                      <td>{{ b.libelle }}</td>
+                      <td class="nombre">{{ b.valeur | number }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </details>
+          </div>
+        </section>
+
+        <section class="panneau">
+          <header>
+            <h2>{{ 'PILOTAGE.CA_PAR_HEURE' | translate }}</h2>
+          </header>
+          <div class="corps">
+            @if (barresHeures().length) {
+              <app-barres [barres]="barresHeures()" />
+            } @else {
+              <p class="rien">{{ 'PILOTAGE.AUCUNE_VENTE' | translate }}</p>
+            }
+          </div>
+        </section>
+      </div>
+
+      <h2>{{ 'PILOTAGE.STOCK' | translate }}</h2>
+      <div class="tuiles">
+        <div class="tuile">
+          <span>{{ 'PILOTAGE.VALEUR_STOCK' | translate }}</span>
+          <strong>{{ d.stock.valeur | number }}</strong>
+          <small>{{ 'PILOTAGE.AU_PRIX_ACHAT' | translate }}</small>
+        </div>
+        <div class="tuile">
+          <span>{{ 'PILOTAGE.ROTATION' | translate }}</span>
+          <strong>{{ d.stock.rotation === null ? '—' : (d.stock.rotation | number) }}</strong>
+          <small>{{ 'PILOTAGE.FOIS_PAR_AN' | translate }}</small>
+        </div>
+        <div class="tuile attente">
+          <span>{{ 'PILOTAGE.PERIMANT_90' | translate }}</span>
+          <strong>{{ d.stock.perimant90 | number }}</strong>
+          @if (voitLesLots) {
+            <small><a routerLink="/stock-lots/lots">{{ 'PILOTAGE.VOIR_LOTS' | translate }}</a></small>
+          }
+        </div>
+        <div class="tuile refus">
+          <span>{{ 'PILOTAGE.PERIME' | translate }}</span>
+          <strong>{{ d.stock.perime | number }}</strong>
+          <small>{{ 'PILOTAGE.PERIME_AIDE' | translate }}</small>
+        </div>
+        <div class="tuile">
+          <span>{{ 'PILOTAGE.COUVERTURE' | translate }}</span>
+          <strong>{{ d.stock.couvertureJours === null ? '—' : (d.stock.couvertureJours | number) }}</strong>
+          <small>{{ 'PILOTAGE.JOURS_DE_VENTE' | translate }}</small>
+        </div>
+        <div class="tuile refus">
+          <span>{{ 'PILOTAGE.RUPTURES' | translate }}</span>
+          <strong>{{ d.stock.ruptures }}</strong>
+          <small>{{ d.stock.tauxRupture ?? 0 }} % {{ 'PILOTAGE.DU_CATALOGUE' | translate }}</small>
+        </div>
+      </div>
+
+      <div class="duo">
+        <section class="panneau">
+          <header>
+            <h2>{{ 'PILOTAGE.RUPTURES_INDISPENSABLES' | translate }} ({{ d.stock.rupturesIndispensables.length }})</h2>
+          </header>
+          <div class="corps">
+            @for (p of d.stock.rupturesIndispensables; track p._id) {
+              @if (ouvreLesProduits) {
+                <a class="puce" [routerLink]="['/referentiel/produits', p._id]">{{ p.nom }}</a>
+              } @else {
+                <span class="puce">{{ p.nom }}</span>
+              }
+            } @empty {
+              <p class="rien">{{ 'PILOTAGE.AUCUNE_RUPTURE' | translate }}</p>
+            }
+          </div>
+        </section>
+
+        <section class="panneau">
+          <header>
+            <h2>{{ 'PILOTAGE.DORMANTS' | translate }}</h2>
+          </header>
+          @if (d.stock.dormants.length) {
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ 'PILOTAGE.PRODUIT' | translate }}</th>
+                  <th class="nombre">{{ 'PILOTAGE.VALEUR_STOCK' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of d.stock.dormants; track p._id) {
+                  <tr>
+                    <td>{{ p.nom }}</td>
+                    <td class="nombre">{{ p.valeur | number }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <div class="corps"><p class="rien">{{ 'PILOTAGE.AUCUN_DORMANT' | translate }}</p></div>
+          }
+        </section>
+      </div>
+
+      <h2>{{ 'PILOTAGE.RENTABILITE' | translate }}</h2>
+      <div class="duo">
+        <section class="panneau">
+          <header>
+            <h2>{{ 'PILOTAGE.PAR_RAYON' | translate }}</h2>
+          </header>
+          <div class="corps">
+            @for (r of d.rayons; track r.rayon) {
+              <div class="ligne">
+                <span>{{ rayonLabels[r.rayon] }}</span>
+                <strong>{{ r.ca | number }}</strong>
+                <div class="jauge"><i [style.width.%]="largeur(r.ca, d.rayons)"></i></div>
+                <small>{{ 'PILOTAGE.DONT_MARGE' | translate: { montant: (r.marge | number) } }}</small>
+              </div>
+            } @empty {
+              <p class="rien">{{ 'PILOTAGE.AUCUNE_VENTE' | translate }}</p>
+            }
+          </div>
+        </section>
+
+        <section class="panneau">
+          <header>
+            <h2>{{ 'PILOTAGE.PAR_OPERATEUR' | translate }}</h2>
+          </header>
+          <div class="corps">
+            @for (o of d.operateurs; track o._id) {
+              <div class="ligne">
+                <span>{{ o.nom }}</span>
+                <strong>{{ o.ca | number }}</strong>
+                <div class="jauge"><i [style.width.%]="largeur(o.ca, d.operateurs)"></i></div>
+                <small>{{ 'PILOTAGE.NB_TICKETS' | translate: { n: o.tickets } }}</small>
+              </div>
+            } @empty {
+              <p class="rien">{{ 'PILOTAGE.AUCUNE_VENTE' | translate }}</p>
+            }
+          </div>
+        </section>
+      </div>
+
+      <div class="duo">
+        @for (bloc of [{ titre: 'MEILLEURS', liste: d.meilleursProduits }, { titre: 'FAIBLES', liste: d.faiblesProduits }]; track bloc.titre) {
+          @if (bloc.liste.length) {
+            <section class="panneau">
+              <header>
+                <h2>{{ 'PILOTAGE.' + bloc.titre | translate }}</h2>
+              </header>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>{{ 'PILOTAGE.PRODUIT' | translate }}</th>
+                    <th class="nombre">{{ 'PILOTAGE.QUANTITE' | translate }}</th>
+                    <th class="nombre">{{ 'PILOTAGE.CA' | translate }}</th>
+                    <th class="nombre">{{ 'PILOTAGE.MARGE' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of bloc.liste; track p._id) {
+                    <tr>
+                      <td>{{ p.nom }}</td>
+                      <td class="nombre">{{ p.quantite | number }}</td>
+                      <td class="nombre">{{ p.ca | number }}</td>
+                      <td class="nombre">{{ p.marge | number }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </section>
+          }
+        }
+      </div>
+
+      <h2>{{ 'PILOTAGE.TRESORERIE' | translate }}</h2>
+      <div class="tuiles">
+        <div class="tuile">
+          <span>{{ 'PILOTAGE.ENCOURS' | translate }}</span>
+          <strong>{{ d.tiersPayant.total | number }}</strong>
+          <small><a routerLink="/tiers-payant/factures">{{ 'PILOTAGE.VOIR_FACTURES' | translate }}</a></small>
+        </div>
+        <div class="tuile solde">
+          <span>{{ 'PILOTAGE.MOINS_30' | translate }}</span>
+          <strong>{{ d.tiersPayant.recent | number }}</strong>
+        </div>
+        <div class="tuile attente">
+          <span>{{ 'PILOTAGE.DE_31_A_60' | translate }}</span>
+          <strong>{{ d.tiersPayant.moyen | number }}</strong>
+        </div>
+        <div class="tuile refus">
+          <span>{{ 'PILOTAGE.PLUS_60' | translate }}</span>
+          <strong>{{ d.tiersPayant.ancien | number }}</strong>
+        </div>
+      </div>
+
+      <h2>{{ 'PILOTAGE.QUALITE' | translate }}</h2>
+      <div class="tuiles">
+        <div class="tuile">
+          <span>{{ 'PILOTAGE.TAUX_MARGE' | translate }}</span>
+          <strong>{{ d.activite.tauxMarge === null ? '—' : d.activite.tauxMarge + ' %' }}</strong>
+        </div>
+        <div class="tuile">
+          <span>{{ 'PILOTAGE.ANNULATIONS' | translate }}</span>
+          <strong>{{ d.qualite.annulations }}</strong>
+        </div>
+        <div class="tuile">
+          <span>{{ 'PILOTAGE.ECART_CAISSE' | translate }}</span>
+          <strong>{{ d.qualite.ecartCaisse | number }}</strong>
+          <small>{{ 'PILOTAGE.NB_SESSIONS' | translate: { n: d.qualite.sessionsFermees } }}</small>
+        </div>
+        <div class="tuile">
+          <span>{{ 'PILOTAGE.SUBSTITUTION' | translate }}</span>
+          <strong>{{ d.qualite.tauxSubstitution === null ? '—' : d.qualite.tauxSubstitution + ' %' }}</strong>
+          <small>{{ 'PILOTAGE.SUR_ORDONNANCE' | translate }}</small>
+        </div>
+        <div class="tuile">
+          <span>{{ 'PILOTAGE.GRATUITES' | translate }}</span>
+          <strong>{{ d.activite.gratuites | number }}</strong>
+          <small>{{ 'PILOTAGE.AU_PRIX_ACHAT' | translate }}</small>
+        </div>
+      </div>
+
+      <p class="note">{{ 'PILOTAGE.NOTE' | translate }}</p>
+    </div>
+  }
+</div>

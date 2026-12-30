@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LivraisonService } from 'services/stock-lots/livraison.service';
 import { FournisseurService } from 'services/referentiel/fournisseur.service';
+import { jourLocal } from 'core/structure/jour';
 import { Livraison } from 'core/types/Livraison';
 import { Fournisseur } from 'core/types/Fournisseur';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
@@ -18,6 +19,7 @@ const LIMITE_PAR_PAGE_DEFAUT = 50;
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './livraison-list.component.html',
+  styleUrls: ['../../../../shared/styles/ecrans.scss'],
 })
 export class LivraisonListComponent {
   private readonly livraisonService = inject(LivraisonService);
@@ -33,6 +35,15 @@ export class LivraisonListComponent {
   filtreFournisseur = '';
   filtreDateDebut = '';
   filtreDateFin = '';
+
+  readonly periodes = [
+    { cle: 'toutes', debut: '' },
+    { cle: 'aujourdhui', debut: jourLocal() },
+    { cle: 'semaine', debut: jourLocal(6) },
+    { cle: 'mois', debut: jourLocal(29) },
+  ];
+  /** Nombre de livraisons par période, avec le fournisseur choisi. */
+  readonly nombres = signal<Record<string, number>>({});
 
   constructor() {
     this.fournisseurService.list().subscribe((fournisseurs) => this.fournisseurs.set(fournisseurs));
@@ -55,6 +66,24 @@ export class LivraisonListComponent {
     this.charger();
   }
 
+  periodeActive(debut: string): boolean {
+    return this.filtreDateDebut === debut && !this.filtreDateFin;
+  }
+
+  filtrerPeriode(debut: string): void {
+    this.filtreDateDebut = debut;
+    this.filtreDateFin = '';
+    this.rechercher();
+  }
+
+  unites(livraison: Livraison): number {
+    return livraison.lots.reduce((s, l) => s + l.quantite, 0);
+  }
+
+  valeur(livraison: Livraison): number {
+    return livraison.lots.reduce((s, l) => s + l.quantite * l.prixAchatReel, 0);
+  }
+
   nomFournisseur(livraison: Livraison): string {
     return typeof livraison.fournisseur === 'string' ? livraison.fournisseur : livraison.fournisseur.raisonSociale;
   }
@@ -63,9 +92,18 @@ export class LivraisonListComponent {
     return typeof livraison.utilisateur === 'string' ? livraison.utilisateur : livraison.utilisateur.name;
   }
 
+  private compter(): void {
+    for (const periode of this.periodes) {
+      this.livraisonService
+        .listPagine({ fournisseur: this.filtreFournisseur || undefined, dateDebut: periode.debut || undefined, page: 1, limite: 1 })
+        .subscribe(({ total }) => this.nombres.update((n) => ({ ...n, [periode.cle]: total })));
+    }
+  }
+
   charger(): void {
     this.loading.set(true);
     this.error.set(null);
+    this.compter();
 
     this.livraisonService
       .listPagine({

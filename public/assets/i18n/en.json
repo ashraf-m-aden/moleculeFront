@@ -248,6 +248,12 @@
     "FILTRES": {
       "DATE_DU": "From",
       "DATE_AU": "to"
+    },
+    "PERIODES": {
+      "toutes": "All time",
+      "aujourdhui": "Today",
+      "semaine": "Last 7 days",
+      "mois": "Last 30 days"
     }
   },
   "ADMIN": {
@@ -580,6 +586,11 @@
           "P1": "This screen shows a batch's full identity (expiry, actual purchase price, supplier) and the history of every movement that affected it.",
           "P2": "This is what lets you answer a recall quickly: what's left of this batch, and what movements it went through."
         }
+      },
+      "TUILES": {
+        "tous": "All batches",
+        "bientot": "Expiring within 90 days",
+        "urgent": "Expiring within 30 days"
       }
     },
     "LIVRAISONS": {
@@ -609,7 +620,9 @@
           "TITRE": "Delivery detail",
           "P1": "The detail of a reception: every batch created that day, with its quantity, expiry and location at the time of receipt."
         }
-      }
+      },
+      "COL_UNITES": "Units",
+      "COL_VALEUR": "Purchase value"
     },
     "INVENTAIRES": {
       "TITLE": "Inventory",
@@ -662,7 +675,14 @@
           "P1": "For each counted line: the quantity physically found, the quantity the software computed at that moment, and the discrepancy between the two.",
           "P2": "\"Unknown batch\" means the product or batch number entered doesn't match any existing batch in the system — check this first, it's often a data-entry mistake rather than a real stock discrepancy."
         }
-      }
+      },
+      "TUILES": {
+        "TOUS": "Counts",
+        "AVEC_ECARTS": "With discrepancies"
+      },
+      "NB_ECARTS": "{{n}} discrepancy(ies)",
+      "CONFORME": "Matches",
+      "COL_UTILISATEUR": "Counted by"
     }
   },
   "VENTE_CAISSE": {
@@ -796,7 +816,9 @@
         },
         "PART_ORGANISME": "Covered by {{nom}} ({{taux}} %)",
         "REMISE_GRATUITE": "Free issue"
-      }
+      },
+      "TUILE_ANNULEES": "Cancelled",
+      "NB_ARTICLES": "{{n}} item(s)"
     },
     "SESSIONS": {
       "TITLE": "Cash register sessions",
@@ -837,6 +859,14 @@
           "P1": "The session's identity, and if it's open, the counting form to close it.",
           "P2": "Once closed, the theoretical/counted reconciliation and the discrepancy per payment method stay available here."
         }
+      },
+      "COL_FERMETURE": "Closed",
+      "COL_FOND": "Cash float",
+      "TUILES": {
+        "toutes": "All sessions",
+        "ouvertes": "Open",
+        "fermees": "Closed",
+        "ecart": "With a cash discrepancy"
       }
     }
   },
@@ -1108,6 +1138,75 @@
       "SIGNATURE_ORGANISME": "Received by the organisation (date, stamp)",
       "NIF": "NIF",
       "VIREMENT": "Payment by bank transfer:"
+    }
+  },
+  "PILOTAGE": {
+    "TITLE": "Performance",
+    "ERREUR_CHARGEMENT": "Could not load the indicators",
+    "PERIODES": {
+      "aujourdhui": "Today",
+      "semaine": "7 days",
+      "mois": "30 days",
+      "annee": "12 months"
+    },
+    "ACTIVITE": "Activity",
+    "CA": "Revenue",
+    "TICKETS": "Receipts",
+    "PANIER": "Average basket",
+    "MARGE": "Gross margin",
+    "VS_PRECEDENT": "vs previous period",
+    "SANS_COMPARAISON": "No comparison available",
+    "CA_PAR_JOUR": "Revenue per day",
+    "CA_PAR_MOIS": "Revenue per month",
+    "CA_PAR_HEURE": "Revenue per hour",
+    "VOIR_CHIFFRES": "Show figures",
+    "AUCUNE_VENTE": "No sales in this period",
+    "STOCK": "Stock",
+    "VALEUR_STOCK": "Stock value",
+    "AU_PRIX_ACHAT": "at purchase price",
+    "ROTATION": "Turnover",
+    "FOIS_PAR_AN": "times a year, at this period's pace",
+    "PERIMANT_90": "Expiring within 90 days",
+    "VOIR_LOTS": "View batches",
+    "PERIME": "Already expired",
+    "PERIME_AIDE": "still in stock, to remove",
+    "COUVERTURE": "Coverage",
+    "JOURS_DE_VENTE": "days of sales in stock",
+    "RUPTURES": "Products out of stock",
+    "DU_CATALOGUE": "of the active catalogue",
+    "RUPTURES_INDISPENSABLES": "Essential products out of stock",
+    "AUCUNE_RUPTURE": "No essential product is out of stock",
+    "DORMANTS": "Stock with no sales in this period",
+    "AUCUN_DORMANT": "Everything in stock has sold",
+    "PRODUIT": "Product",
+    "QUANTITE": "Quantity",
+    "RENTABILITE": "Profitability",
+    "PAR_RAYON": "Sales by department",
+    "DONT_MARGE": "margin {{montant}}",
+    "PAR_OPERATEUR": "Sales by operator",
+    "NB_TICKETS": "{{n}} receipt(s)",
+    "MEILLEURS": "Most profitable products",
+    "FAIBLES": "Least profitable products",
+    "TRESORERIE": "Third-party payments due",
+    "ENCOURS": "Total outstanding",
+    "VOIR_FACTURES": "View invoices",
+    "MOINS_30": "30 days or less",
+    "DE_31_A_60": "31 to 60 days",
+    "PLUS_60": "Over 60 days",
+    "QUALITE": "Control and quality",
+    "TAUX_MARGE": "Margin rate",
+    "ANNULATIONS": "Cancelled sales",
+    "ECART_CAISSE": "Cumulative cash discrepancy",
+    "NB_SESSIONS": "{{n}} closed session(s)",
+    "SUBSTITUTION": "Substitution",
+    "SUR_ORDONNANCE": "of lines dispensed on prescription",
+    "GRATUITES": "Free issues",
+    "NOTE": "Amounts in DJF. Margin excludes tax and uses the actual purchase price of each batch sold. Shrinkage is not tracked yet: no stock destruction is recorded.",
+    "AIDE": {
+      "TITRE": "Performance",
+      "P1": "The pharmacy's figures over the chosen period: activity, stock, profitability, amounts owed by third-party payers. The arrow compares with the period of the same length just before.",
+      "P2": "Turnover is how many times the stock renews in a year. Coverage is how many days of sales it represents. Read them with the value expiring within 90 days: stock bought too early or too much ends up destroyed.",
+      "P3": "Free issues do not count as revenue, nor do cancelled sales."
     }
   }
 }

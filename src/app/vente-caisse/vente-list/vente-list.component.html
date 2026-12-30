@@ -9,70 +9,93 @@
     </h1>
   </div>
 
-  <div class="filtres-bar">
-    <select name="filtreStatut" [(ngModel)]="filtreStatut" (change)="rechercher()">
-      <option value="">{{ 'VENTE_CAISSE.VENTES.FILTER_STATUT_TOUS' | translate }}</option>
-      <option value="finalisee">{{ 'VENTE_CAISSE.VENTES.STATUT_FINALISEE' | translate }}</option>
-      <option value="annulee">{{ 'VENTE_CAISSE.VENTES.STATUT_ANNULEE' | translate }}</option>
-    </select>
-    <select name="filtreUtilisateur" [(ngModel)]="filtreUtilisateur" (change)="rechercher()">
-      <option value="">{{ 'VENTE_CAISSE.VENTES.FILTER_OPERATEUR_TOUS' | translate }}</option>
-      @for (operateur of operateurs(); track operateur._id) {
-        <option [value]="operateur._id">{{ operateur.name }}</option>
-      }
-    </select>
-    <span class="filtres-bar__plage">
-      {{ 'SHARED.FILTRES.DATE_DU' | translate }}
-      <input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" />
-      {{ 'SHARED.FILTRES.DATE_AU' | translate }}
-      <input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" />
-    </span>
+  <div class="tuiles">
+    @for (p of periodes; track p.cle) {
+      <button type="button" class="tuile" [class.actif]="periodeActive(p.debut)" (click)="filtrerPeriode(p.debut)">
+        <span>{{ 'SHARED.PERIODES.' + p.cle | translate }}</span>
+        <strong>{{ nombres()[p.cle] ?? '…' }}</strong>
+      </button>
+    }
+    <button type="button" class="tuile refus" [class.actif]="filtreStatut === 'annulee'" (click)="basculerAnnulees()">
+      <span>{{ 'VENTE_CAISSE.VENTES.TUILE_ANNULEES' | translate }}</span>
+      <strong>{{ nombres()['annulees'] ?? '…' }}</strong>
+    </button>
   </div>
 
+  <form class="barre" (ngSubmit)="rechercher()">
+    <label>
+      {{ 'VENTE_CAISSE.VENTES.COL_STATUT' | translate }}
+      <select name="filtreStatut" [(ngModel)]="filtreStatut" (change)="rechercher()">
+        <option value="">{{ 'VENTE_CAISSE.VENTES.FILTER_STATUT_TOUS' | translate }}</option>
+        <option value="finalisee">{{ 'VENTE_CAISSE.VENTES.STATUT_FINALISEE' | translate }}</option>
+        <option value="annulee">{{ 'VENTE_CAISSE.VENTES.STATUT_ANNULEE' | translate }}</option>
+      </select>
+    </label>
+    <label class="large">
+      {{ 'VENTE_CAISSE.VENTES.COL_UTILISATEUR' | translate }}
+      <select name="filtreUtilisateur" [(ngModel)]="filtreUtilisateur" (change)="rechercher()">
+        <option value="">{{ 'VENTE_CAISSE.VENTES.FILTER_OPERATEUR_TOUS' | translate }}</option>
+        @for (operateur of operateurs(); track operateur._id) {
+          <option [value]="operateur._id">{{ operateur.name }}</option>
+        }
+      </select>
+    </label>
+    <label>{{ 'SHARED.FILTRES.DATE_DU' | translate }}<input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" /></label>
+    <label>{{ 'SHARED.FILTRES.DATE_AU' | translate }}<input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" /></label>
+  </form>
+
   @if (error()) {
-    <p class="state-message state-message--error">{{ error() | translate }}</p>
+    <p class="state-message state-message--error">{{ error()! | translate }}</p>
   }
 
   @if (loading()) {
     <p class="state-message">…</p>
   } @else if (ventes().length === 0) {
-    <p class="state-message">{{ 'VENTE_CAISSE.VENTES.EMPTY' | translate }}</p>
+    <div class="vide"><strong>{{ 'VENTE_CAISSE.VENTES.EMPTY' | translate }}</strong></div>
   } @else {
-    <div class="data-table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{{ 'VENTE_CAISSE.VENTES.COL_NUMERO' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.VENTES.COL_DATE' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.VENTES.COL_PRODUITS' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.VENTES.COL_TOTAL' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.VENTES.COL_UTILISATEUR' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.VENTES.COL_STATUT' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.VENTES.COL_ACTIONS' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (vente of ventes(); track vente._id) {
+    <div class="panneau">
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
             <tr>
-              <td>#{{ vente.numero }}</td>
-              <td>{{ vente.dateVente | date: 'dd/MM/yyyy HH:mm' }}</td>
-              <td>{{ nomsProduits(vente) }}</td>
-              <td>{{ vente.total | number }}</td>
-              <td>{{ nomUtilisateur(vente) }}</td>
-              <td>
-                @if (vente.statut === 'annulee') {
-                  <span class="badge badge--danger">{{ 'VENTE_CAISSE.VENTES.STATUT_ANNULEE' | translate }}</span>
-                } @else {
-                  <span class="badge badge--success">{{ 'VENTE_CAISSE.VENTES.STATUT_FINALISEE' | translate }}</span>
-                }
-              </td>
-              <td class="data-table__actions">
-                <a [routerLink]="['/vente-caisse/ventes', vente._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
-              </td>
+              <th>{{ 'VENTE_CAISSE.VENTES.COL_NUMERO' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.VENTES.COL_DATE' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.VENTES.COL_PRODUITS' | translate }}</th>
+              <th class="nombre">{{ 'VENTE_CAISSE.VENTES.COL_TOTAL' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.VENTES.COL_UTILISATEUR' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.VENTES.COL_STATUT' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.VENTES.COL_ACTIONS' | translate }}</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (vente of ventes(); track vente._id) {
+              <tr>
+                <td><strong>#{{ vente.numero }}</strong></td>
+                <td>
+                  {{ vente.dateVente | date: 'dd/MM/yyyy' }}
+                  <small>{{ vente.dateVente | date: 'HH:mm' }}</small>
+                </td>
+                <td>
+                  {{ premiersProduits(vente) }}
+                  <small>{{ 'VENTE_CAISSE.VENTES.NB_ARTICLES' | translate: { n: articles(vente) } }}</small>
+                </td>
+                <td class="nombre"><strong>{{ vente.total | number }}</strong></td>
+                <td>{{ nomUtilisateur(vente) }}</td>
+                <td>
+                  @if (vente.statut === 'annulee') {
+                    <span class="badge badge--danger">{{ 'VENTE_CAISSE.VENTES.STATUT_ANNULEE' | translate }}</span>
+                  } @else {
+                    <span class="badge badge--success">{{ 'VENTE_CAISSE.VENTES.STATUT_FINALISEE' | translate }}</span>
+                  }
+                </td>
+                <td class="data-table__actions">
+                  <a [routerLink]="['/vente-caisse/ventes', vente._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
     <app-pagination
       [page]="page()"

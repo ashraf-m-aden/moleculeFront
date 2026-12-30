@@ -600,6 +600,17 @@ Les formules de rotation/couverture et les paliers de péremption avec valeur pe
 testés en prod, dans les agrégations Mongo de Totalis — à copier, voir
 [`reuse-totalis.md`](reuse-totalis.md#pilotage--indicateurs).
 
+**Règles retenues par l'écran Pilotage** *(à confirmer avec le titulaire)* :
+
+- Chiffre d'affaires TTC des ventes finalisées ; une remise gratuite n'en fait pas partie (elle est
+  comptée à son prix d'achat), une vente annulée non plus.
+- Marge hors taxes, au prix d'achat réel des lots vendus. Le taux de TVA est celui de la fiche produit
+  au moment du calcul : la ligne de vente ne le fige pas.
+- Rotation = coût des sorties ÷ stock moyen (début et fin de période, au prix d'achat), ramenée à
+  l'année. Couverture = valeur du stock ÷ coût moyen des sorties par jour.
+- Encours tiers payant : les règlements d'une enveloppe soldent les ventes les plus anciennes d'abord.
+- Pas encore mesurés : la démarque (aucun mouvement de destruction n'existe) et le crédit client.
+
 ## 14. Traçabilité et conformité
 
 **Journal d'audit** sur les actions sensibles : changement de prix, annulation de vente, ajustement de

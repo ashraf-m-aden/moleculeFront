@@ -248,6 +248,12 @@
     "FILTRES": {
       "DATE_DU": "Du",
       "DATE_AU": "au"
+    },
+    "PERIODES": {
+      "toutes": "Depuis toujours",
+      "aujourdhui": "Aujourd'hui",
+      "semaine": "7 derniers jours",
+      "mois": "30 derniers jours"
     }
   },
   "ADMIN": {
@@ -580,6 +586,11 @@
           "P1": "Cet écran montre l'identité complète d'un lot (péremption, prix d'achat réel, fournisseur) et l'historique de tous les mouvements qui l'ont affecté.",
           "P2": "C'est ce qui permet de répondre vite à un rappel de lot : que reste-t-il de ce lot, et par quels mouvements est-il passé."
         }
+      },
+      "TUILES": {
+        "tous": "Tous les lots",
+        "bientot": "Périment sous 90 jours",
+        "urgent": "Périment sous 30 jours"
       }
     },
     "LIVRAISONS": {
@@ -609,7 +620,9 @@
           "TITRE": "Détail d'une livraison",
           "P1": "Le détail d'une réception : tous les lots créés ce jour-là, avec leur quantité, péremption et emplacement au moment de la réception."
         }
-      }
+      },
+      "COL_UNITES": "Unités",
+      "COL_VALEUR": "Valeur d'achat"
     },
     "INVENTAIRES": {
       "TITLE": "Inventaire",
@@ -662,7 +675,14 @@
           "P1": "Pour chaque ligne comptée : la quantité physiquement trouvée, la quantité que le logiciel calculait à cet instant, et l'écart entre les deux.",
           "P2": "« Lot inconnu » signifie que le produit ou le numéro de lot saisi ne correspond à aucun lot existant dans le système — à vérifier en priorité, c'est souvent une erreur de saisie plutôt qu'un vrai écart de stock."
         }
-      }
+      },
+      "TUILES": {
+        "TOUS": "Comptages",
+        "AVEC_ECARTS": "Avec écarts"
+      },
+      "NB_ECARTS": "{{n}} écart(s)",
+      "CONFORME": "Conforme",
+      "COL_UTILISATEUR": "Compté par"
     }
   },
   "VENTE_CAISSE": {
@@ -796,7 +816,9 @@
         },
         "PART_ORGANISME": "Pris en charge par {{nom}} ({{taux}} %)",
         "REMISE_GRATUITE": "Remise gratuite"
-      }
+      },
+      "TUILE_ANNULEES": "Annulées",
+      "NB_ARTICLES": "{{n}} article(s)"
     },
     "SESSIONS": {
       "TITLE": "Sessions de caisse",
@@ -837,6 +859,14 @@
           "P1": "Identité de la session, et si elle est ouverte, le formulaire de comptage pour la fermer.",
           "P2": "Une fois fermée, le rapprochement théorique/compté et l'écart par moyen de paiement restent consultables ici."
         }
+      },
+      "COL_FERMETURE": "Fermeture",
+      "COL_FOND": "Fond de caisse",
+      "TUILES": {
+        "toutes": "Toutes les sessions",
+        "ouvertes": "Ouvertes",
+        "fermees": "Fermées",
+        "ecart": "Avec écart de caisse"
       }
     }
   },
@@ -1108,6 +1138,75 @@
       "SIGNATURE_ORGANISME": "Reçu par l’organisme (date, cachet)",
       "NIF": "NIF",
       "VIREMENT": "Règlement par virement :"
+    }
+  },
+  "PILOTAGE": {
+    "TITLE": "Pilotage",
+    "ERREUR_CHARGEMENT": "Impossible de charger les indicateurs",
+    "PERIODES": {
+      "aujourdhui": "Aujourd'hui",
+      "semaine": "7 jours",
+      "mois": "30 jours",
+      "annee": "12 mois"
+    },
+    "ACTIVITE": "Activité",
+    "CA": "Chiffre d'affaires",
+    "TICKETS": "Tickets",
+    "PANIER": "Panier moyen",
+    "MARGE": "Marge brute",
+    "VS_PRECEDENT": "vs période précédente",
+    "SANS_COMPARAISON": "Pas de comparaison disponible",
+    "CA_PAR_JOUR": "Chiffre d'affaires par jour",
+    "CA_PAR_MOIS": "Chiffre d'affaires par mois",
+    "CA_PAR_HEURE": "Chiffre d'affaires par heure",
+    "VOIR_CHIFFRES": "Voir les chiffres",
+    "AUCUNE_VENTE": "Aucune vente sur la période",
+    "STOCK": "Stock",
+    "VALEUR_STOCK": "Valeur du stock",
+    "AU_PRIX_ACHAT": "au prix d'achat",
+    "ROTATION": "Rotation",
+    "FOIS_PAR_AN": "fois par an, au rythme de la période",
+    "PERIMANT_90": "Périme sous 90 jours",
+    "VOIR_LOTS": "Voir les lots",
+    "PERIME": "Déjà périmé",
+    "PERIME_AIDE": "encore en stock, à sortir",
+    "COUVERTURE": "Couverture",
+    "JOURS_DE_VENTE": "jours de vente en stock",
+    "RUPTURES": "Produits en rupture",
+    "DU_CATALOGUE": "du catalogue actif",
+    "RUPTURES_INDISPENSABLES": "Indispensables en rupture",
+    "AUCUNE_RUPTURE": "Aucun produit indispensable en rupture",
+    "DORMANTS": "Stock sans aucune vente sur la période",
+    "AUCUN_DORMANT": "Tout ce qui est en stock s'est vendu",
+    "PRODUIT": "Produit",
+    "QUANTITE": "Quantité",
+    "RENTABILITE": "Rentabilité",
+    "PAR_RAYON": "Ventes par rayon",
+    "DONT_MARGE": "marge {{montant}}",
+    "PAR_OPERATEUR": "Ventes par opérateur",
+    "NB_TICKETS": "{{n}} ticket(s)",
+    "MEILLEURS": "Produits les plus rentables",
+    "FAIBLES": "Produits les moins rentables",
+    "TRESORERIE": "Tiers payant à encaisser",
+    "ENCOURS": "Encours total",
+    "VOIR_FACTURES": "Voir les factures",
+    "MOINS_30": "30 jours ou moins",
+    "DE_31_A_60": "31 à 60 jours",
+    "PLUS_60": "Plus de 60 jours",
+    "QUALITE": "Contrôle et qualité",
+    "TAUX_MARGE": "Taux de marge",
+    "ANNULATIONS": "Ventes annulées",
+    "ECART_CAISSE": "Écart de caisse cumulé",
+    "NB_SESSIONS": "{{n}} session(s) fermée(s)",
+    "SUBSTITUTION": "Substitution",
+    "SUR_ORDONNANCE": "des lignes délivrées sur ordonnance",
+    "GRATUITES": "Remises gratuites",
+    "NOTE": "Montants en DJF. La marge est calculée hors taxes, à partir du prix d'achat réel de chaque lot vendu. La démarque n'est pas encore suivie : aucune destruction de stock n'est enregistrée.",
+    "AIDE": {
+      "TITRE": "Pilotage",
+      "P1": "Les chiffres de l'officine sur la période choisie : activité, stock, rentabilité, sommes dues par les organismes. La flèche compare avec la période de même durée juste avant.",
+      "P2": "La rotation dit combien de fois le stock se renouvelle en un an. La couverture dit combien de jours de vente il représente. À lire avec la valeur qui périme sous 90 jours : du stock acheté trop tôt ou trop gros finit détruit.",
+      "P3": "Une remise gratuite ne compte pas dans le chiffre d'affaires, une vente annulée non plus."
     }
   }
 }

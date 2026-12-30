@@ -9,59 +9,72 @@
     </h1>
   </div>
 
-  <form class="search-bar" (ngSubmit)="rechercher()">
-    <select class="search-bar__input" name="filtreFournisseur" [(ngModel)]="filtreFournisseur">
-      <option value="">{{ 'STOCK_LOTS.LIVRAISONS.FILTER_FOURNISSEUR_TOUS' | translate }}</option>
-      @for (fournisseur of fournisseurs(); track fournisseur._id) {
-        <option [value]="fournisseur._id">{{ fournisseur.raisonSociale }}</option>
-      }
-    </select>
-    <button class="btn-secondary" type="submit"><app-action-icon nom="search" />{{ 'STOCK_LOTS.LOTS.SEARCH_BUTTON' | translate }}</button>
-  </form>
-
-  <div class="filtres-bar">
-    <span class="filtres-bar__plage">
-      {{ 'SHARED.FILTRES.DATE_DU' | translate }}
-      <input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" />
-      {{ 'SHARED.FILTRES.DATE_AU' | translate }}
-      <input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" />
-    </span>
+  <div class="tuiles">
+    @for (p of periodes; track p.cle) {
+      <button type="button" class="tuile" [class.actif]="periodeActive(p.debut)" (click)="filtrerPeriode(p.debut)">
+        <span>{{ 'SHARED.PERIODES.' + p.cle | translate }}</span>
+        <strong>{{ nombres()[p.cle] ?? '…' }}</strong>
+      </button>
+    }
   </div>
 
+  <form class="barre" (ngSubmit)="rechercher()">
+    <label class="large">
+      {{ 'STOCK_LOTS.LIVRAISONS.COL_FOURNISSEUR' | translate }}
+      <select name="filtreFournisseur" [(ngModel)]="filtreFournisseur" (change)="rechercher()">
+        <option value="">{{ 'STOCK_LOTS.LIVRAISONS.FILTER_FOURNISSEUR_TOUS' | translate }}</option>
+        @for (fournisseur of fournisseurs(); track fournisseur._id) {
+          <option [value]="fournisseur._id">{{ fournisseur.raisonSociale }}</option>
+        }
+      </select>
+    </label>
+    <label>{{ 'SHARED.FILTRES.DATE_DU' | translate }}<input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" /></label>
+    <label>{{ 'SHARED.FILTRES.DATE_AU' | translate }}<input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" /></label>
+  </form>
+
   @if (error()) {
-    <p class="state-message state-message--error">{{ error() | translate }}</p>
+    <p class="state-message state-message--error">{{ error()! | translate }}</p>
   }
 
   @if (loading()) {
     <p class="state-message">…</p>
   } @else if (livraisons().length === 0) {
-    <p class="state-message">{{ 'STOCK_LOTS.LIVRAISONS.EMPTY' | translate }}</p>
+    <div class="vide"><strong>{{ 'STOCK_LOTS.LIVRAISONS.EMPTY' | translate }}</strong></div>
   } @else {
-    <div class="data-table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_DATE' | translate }}</th>
-            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_FOURNISSEUR' | translate }}</th>
-            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_NB_LOTS' | translate }}</th>
-            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_UTILISATEUR' | translate }}</th>
-            <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_ACTIONS' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (livraison of livraisons(); track livraison._id) {
+    <div class="panneau">
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
             <tr>
-              <td>{{ livraison.dateReception | date: 'dd/MM/yyyy HH:mm' }}</td>
-              <td>{{ nomFournisseur(livraison) }}</td>
-              <td>{{ livraison.lots.length }}</td>
-              <td>{{ nomUtilisateur(livraison) }}</td>
-              <td class="data-table__actions">
-                <a [routerLink]="['/stock-lots/livraisons', livraison._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LIVRAISONS.VOIR' | translate }}</a>
-              </td>
+              <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_DATE' | translate }}</th>
+              <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_FOURNISSEUR' | translate }}</th>
+              <th class="nombre">{{ 'STOCK_LOTS.LIVRAISONS.COL_NB_LOTS' | translate }}</th>
+              <th class="nombre">{{ 'STOCK_LOTS.LIVRAISONS.COL_UNITES' | translate }}</th>
+              <th class="nombre">{{ 'STOCK_LOTS.LIVRAISONS.COL_VALEUR' | translate }}</th>
+              <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_UTILISATEUR' | translate }}</th>
+              <th>{{ 'STOCK_LOTS.LIVRAISONS.COL_ACTIONS' | translate }}</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (livraison of livraisons(); track livraison._id) {
+              <tr>
+                <td>
+                  <strong>{{ livraison.dateReception | date: 'dd/MM/yyyy' }}</strong>
+                  <small>{{ livraison.dateReception | date: 'HH:mm' }}</small>
+                </td>
+                <td>{{ nomFournisseur(livraison) }}</td>
+                <td class="nombre">{{ livraison.lots.length }}</td>
+                <td class="nombre">{{ unites(livraison) | number }}</td>
+                <td class="nombre">{{ valeur(livraison) | number: '1.0-0' }}</td>
+                <td>{{ nomUtilisateur(livraison) }}</td>
+                <td class="data-table__actions">
+                  <a [routerLink]="['/stock-lots/livraisons', livraison._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LIVRAISONS.VOIR' | translate }}</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
     <app-pagination
       [page]="page()"

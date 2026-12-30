@@ -18,6 +18,7 @@ const LIMITE_PAR_PAGE_DEFAUT = 50;
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './inventaire-list.component.html',
+  styleUrls: ['../../../../shared/styles/ecrans.scss'],
 })
 export class InventaireListComponent {
   private readonly authService = inject(AuthService);
@@ -32,6 +33,9 @@ export class InventaireListComponent {
   filtreDateDebut = '';
   filtreDateFin = '';
   filtreAvecEcarts = false;
+
+  /** Nombre de comptages (tous / avec écarts) sur la période choisie. */
+  readonly nombres = signal<Record<string, number>>({});
 
   constructor() {
     this.charger();
@@ -53,6 +57,25 @@ export class InventaireListComponent {
     this.charger();
   }
 
+  filtrerEcarts(avecEcarts: boolean): void {
+    this.filtreAvecEcarts = avecEcarts;
+    this.rechercher();
+  }
+
+  private compter(): void {
+    for (const avecEcarts of [false, true]) {
+      this.inventaireService
+        .listPagine({
+          dateDebut: this.filtreDateDebut || undefined,
+          dateFin: this.filtreDateFin || undefined,
+          avecEcarts: avecEcarts || undefined,
+          page: 1,
+          limite: 1,
+        })
+        .subscribe(({ total }) => this.nombres.update((n) => ({ ...n, [avecEcarts ? 'ecarts' : 'tous']: total })));
+    }
+  }
+
   peutCompter(): boolean {
     return hasModuleAccess(this.authService.user()?.roles ?? [], ModuleName.STOCK_LOTS, 'ecriture');
   }
@@ -64,6 +87,7 @@ export class InventaireListComponent {
   charger(): void {
     this.loading.set(true);
     this.error.set(null);
+    this.compter();
 
     this.inventaireService
       .listPagine({

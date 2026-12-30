@@ -20,6 +20,7 @@ const LIMITE_PAR_PAGE_DEFAUT = 50;
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './lot-list.component.html',
+  styleUrls: ['../../../../shared/styles/ecrans.scss'],
 })
 export class LotListComponent {
   private readonly lotService = inject(LotService);
@@ -41,6 +42,10 @@ export class LotListComponent {
   filtreFournisseur = '';
   filtrePeremption = '';
 
+  readonly peremptions = ['', 'bientot', 'urgent'] as const;
+  /** Nombre de lots par fenêtre de péremption, avec les autres filtres en cours. */
+  readonly nombres = signal<Record<string, number>>({});
+
   constructor() {
     this.fournisseurService.list().subscribe((fournisseurs) => this.fournisseurs.set(fournisseurs));
     this.charger();
@@ -60,6 +65,31 @@ export class LotListComponent {
   rechercher(): void {
     this.page.set(1);
     this.charger();
+  }
+
+  filtrerPeremption(peremption: string): void {
+    this.filtrePeremption = peremption;
+    this.rechercher();
+  }
+
+  /** « J-12 » avant la péremption, « J+3 » une fois dépassée. */
+  echeance(jours: number): string {
+    return `J${jours >= 0 ? '-' : '+'}${Math.abs(jours)}`;
+  }
+
+  private compter(): void {
+    for (const peremption of this.peremptions) {
+      this.lotService
+        .listPagine({
+          q: this.recherche || undefined,
+          statut: this.filtreStatut || undefined,
+          fournisseur: this.filtreFournisseur || undefined,
+          peremption: peremption || undefined,
+          page: 1,
+          limite: 1,
+        })
+        .subscribe(({ total }) => this.nombres.update((n) => ({ ...n, [peremption]: total })));
+    }
   }
 
   produitDe(lot: Lot): ProduitLot {
@@ -84,6 +114,7 @@ export class LotListComponent {
   charger(): void {
     this.loading.set(true);
     this.error.set(null);
+    this.compter();
 
     this.lotService
       .listPagine({

@@ -136,8 +136,8 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     icon: 'pilotage',
     nameKey: 'DASHBOARD.MODULES.PILOTAGE.NAME',
     descKey: 'DASHBOARD.MODULES.PILOTAGE.DESC',
-    lotLabel: 'Lot 8',
-    routerLink: null,
+    lotLabel: null,
+    routerLink: ['/pilotage'],
   },
   // Administration regroupe désormais comptes ET paramètres (identité de
   // l'officine, fiscalité) — même périmètre de rôles exact (TITULAIRE/ADMIN

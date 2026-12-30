@@ -110,6 +110,18 @@ button.tuile {
   }
 }
 
+.panneau .data-table {
+  .nombre {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  td small {
+    display: block;
+    color: $color-text-secondary;
+  }
+}
+
 .panneau {
   margin-bottom: 1.25rem;
   overflow: hidden;

@@ -51,6 +51,11 @@ export const routes: Routes = [
         loadComponent: () => import('./alertes/alerte-list/alerte-list.component').then((m) => m.AlerteListComponent),
       },
       {
+        path: 'pilotage',
+        canActivate: [moduleAccessGuard(ModuleName.PILOTAGE)],
+        loadComponent: () => import('./pilotage/pilotage.component').then((m) => m.PilotageComponent),
+      },
+      {
         path: 'vente-caisse',
         canActivate: [moduleAccessGuard(ModuleName.VENTE_CAISSE)],
         loadChildren: () => import('./vente-caisse/vente-caisse.routes').then((m) => m.venteCaisseRoutes),

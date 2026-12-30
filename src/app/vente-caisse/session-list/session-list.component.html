@@ -9,83 +9,90 @@
     </h1>
   </div>
 
-  <form class="search-bar" (ngSubmit)="rechercher()">
-    <input
-      class="search-bar__input"
-      type="text"
-      name="filtrePoste"
-      [(ngModel)]="filtrePoste"
-      [placeholder]="'VENTE_CAISSE.SESSIONS.FILTER_POSTE_PLACEHOLDER' | translate"
-    />
+  <div class="tuiles">
+    @for (v of vues; track v.cle) {
+      <button
+        type="button"
+        class="tuile"
+        [class.solde]="v.cle === 'ouvertes'"
+        [class.attente]="v.cle === 'ecart'"
+        [class.actif]="filtreStatut === v.statut && seulementEcarts === v.ecart"
+        (click)="filtrerVue(v.statut, v.ecart)"
+      >
+        <span>{{ 'VENTE_CAISSE.SESSIONS.TUILES.' + v.cle | translate }}</span>
+        <strong>{{ nombres()[v.cle] ?? '…' }}</strong>
+      </button>
+    }
+  </div>
+
+  <form class="barre" (ngSubmit)="rechercher()">
+    <label class="large">
+      {{ 'VENTE_CAISSE.SESSIONS.COL_POSTE' | translate }}
+      <input type="search" name="filtrePoste" [(ngModel)]="filtrePoste" [placeholder]="'VENTE_CAISSE.SESSIONS.FILTER_POSTE_PLACEHOLDER' | translate" />
+    </label>
+    <label>{{ 'SHARED.FILTRES.DATE_DU' | translate }}<input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" /></label>
+    <label>{{ 'SHARED.FILTRES.DATE_AU' | translate }}<input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" /></label>
     <button class="btn-secondary" type="submit"><app-action-icon nom="search" />{{ 'STOCK_LOTS.LOTS.SEARCH_BUTTON' | translate }}</button>
   </form>
 
-  <div class="filtres-bar">
-    <select name="filtreStatut" [(ngModel)]="filtreStatut" (change)="rechercher()">
-      <option value="">{{ 'VENTE_CAISSE.SESSIONS.FILTER_STATUT_TOUS' | translate }}</option>
-      <option value="ouverte">{{ 'VENTE_CAISSE.SESSIONS.STATUT_OUVERTE' | translate }}</option>
-      <option value="fermee">{{ 'VENTE_CAISSE.SESSIONS.STATUT_FERMEE' | translate }}</option>
-    </select>
-    <span class="filtres-bar__plage">
-      {{ 'SHARED.FILTRES.DATE_DU' | translate }}
-      <input type="date" name="filtreDateDebut" [(ngModel)]="filtreDateDebut" (change)="rechercher()" />
-      {{ 'SHARED.FILTRES.DATE_AU' | translate }}
-      <input type="date" name="filtreDateFin" [(ngModel)]="filtreDateFin" (change)="rechercher()" />
-    </span>
-  </div>
-
   @if (error()) {
-    <p class="state-message state-message--error">{{ error() | translate }}</p>
+    <p class="state-message state-message--error">{{ error()! | translate }}</p>
   }
 
   @if (loading()) {
     <p class="state-message">…</p>
   } @else if (sessions().length === 0) {
-    <p class="state-message">{{ 'VENTE_CAISSE.SESSIONS.EMPTY' | translate }}</p>
+    <div class="vide"><strong>{{ 'VENTE_CAISSE.SESSIONS.EMPTY' | translate }}</strong></div>
   } @else {
-    <div class="data-table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{{ 'VENTE_CAISSE.SESSIONS.COL_POSTE' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.VENTES.COL_UTILISATEUR' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.SESSIONS.COL_OUVERTURE' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.VENTES.COL_STATUT' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.SESSIONS.COL_ECART' | translate }}</th>
-            <th>{{ 'VENTE_CAISSE.VENTES.COL_ACTIONS' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (session of sessions(); track session._id) {
+    <div class="panneau">
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
             <tr>
-              <td>{{ session.poste }}</td>
-              <td>{{ nomUtilisateur(session) }}</td>
-              <td>{{ session.dateOuverture | date: 'dd/MM/yyyy HH:mm' }}</td>
-              <td>
-                @if (session.statut === 'ouverte') {
-                  <span class="badge badge--success">{{ 'VENTE_CAISSE.SESSIONS.STATUT_OUVERTE' | translate }}</span>
-                } @else {
-                  <span class="badge badge--muted">{{ 'VENTE_CAISSE.SESSIONS.STATUT_FERMEE' | translate }}</span>
-                }
-              </td>
-              <td>
-                @if (session.ecartTotal != null) {
-                  @if (session.ecartTotal === 0) {
-                    <span class="badge badge--success">0</span>
-                  } @else {
-                    <span class="badge badge--warning">{{ session.ecartTotal > 0 ? '+' : '' }}{{ session.ecartTotal }}</span>
-                  }
-                } @else {
-                  —
-                }
-              </td>
-              <td class="data-table__actions">
-                <a [routerLink]="['/vente-caisse/sessions', session._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
-              </td>
+              <th>{{ 'VENTE_CAISSE.SESSIONS.COL_POSTE' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.VENTES.COL_UTILISATEUR' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.SESSIONS.COL_OUVERTURE' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.SESSIONS.COL_FERMETURE' | translate }}</th>
+              <th class="nombre">{{ 'VENTE_CAISSE.SESSIONS.COL_FOND' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.VENTES.COL_STATUT' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.SESSIONS.COL_ECART' | translate }}</th>
+              <th>{{ 'VENTE_CAISSE.VENTES.COL_ACTIONS' | translate }}</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (session of sessions(); track session._id) {
+              <tr>
+                <td><strong>{{ session.poste }}</strong></td>
+                <td>{{ nomUtilisateur(session) }}</td>
+                <td>{{ session.dateOuverture | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ session.dateFermeture ? (session.dateFermeture | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+                <td class="nombre">{{ session.fondCaisseOuverture | number }}</td>
+                <td>
+                  @if (session.statut === 'ouverte') {
+                    <span class="badge badge--success">{{ 'VENTE_CAISSE.SESSIONS.STATUT_OUVERTE' | translate }}</span>
+                  } @else {
+                    <span class="badge badge--muted">{{ 'VENTE_CAISSE.SESSIONS.STATUT_FERMEE' | translate }}</span>
+                  }
+                </td>
+                <td>
+                  @if (session.ecartTotal != null) {
+                    @if (session.ecartTotal === 0) {
+                      <span class="badge badge--success">0</span>
+                    } @else {
+                      <span class="badge badge--warning">{{ session.ecartTotal > 0 ? '+' : '' }}{{ session.ecartTotal | number }}</span>
+                    }
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="data-table__actions">
+                  <a [routerLink]="['/vente-caisse/sessions', session._id]"><app-action-icon nom="eye" />{{ 'STOCK_LOTS.LOTS.VOIR' | translate }}</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
     <app-pagination
       [page]="page()"
