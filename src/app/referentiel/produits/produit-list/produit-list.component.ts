@@ -1,7 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { ProduitFormComponent } from '../produit-form/produit-form.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ProduitService } from 'services/referentiel/produit.service';
 import { AuthService } from 'services/core/auth.service';
@@ -53,14 +55,18 @@ const COLONNES_MODELE_PRODUITS = [
 @Component({
   selector: 'app-produit-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent, PaginationComponent, ActionIconComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, CsvImportComponent, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './produit-list.component.html',
+  styleUrls: ['../../../../shared/styles/ecrans.scss', './produit-list.component.scss'],
 })
 export class ProduitListComponent {
   private readonly produitService = inject(ProduitService);
   private readonly authService = inject(AuthService);
   private readonly translate = inject(TranslateService);
   private readonly confirmService = inject(ConfirmService);
+  private readonly dialog = inject(MatDialog);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly rayonLabels = RAYON_LABELS;
   readonly rayonOptions = RAYON_OPTIONS;
@@ -76,6 +82,8 @@ export class ProduitListComponent {
   readonly totalPages = signal(1);
   readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   recherche = '';
+  /** Nombre de produits par raccourci, sans les autres filtres. */
+  readonly nombres = signal<{ tous?: number; ordonnance?: number; indispensable?: number }>({});
   filtreRayon = '';
   filtreListe = '';
   filtreOrdonnance = false;
@@ -83,6 +91,38 @@ export class ProduitListComponent {
 
   constructor() {
     this.charger();
+    // Arrivée directe sur /nouveau ou /:id : la liste ouvre le dialogue.
+    const id = this.route.snapshot.paramMap.get('id') ?? undefined;
+    if (id || this.route.snapshot.url.at(-1)?.path === 'nouveau') this.ouvrir(id);
+  }
+
+  ouvrir(id?: string): void {
+    this.dialog
+      .open(ProduitFormComponent, { data: { id }, width: '1100px', maxWidth: '96vw', autoFocus: 'first-tabbable' })
+      .afterClosed()
+      .subscribe((enregistre) => {
+        if (this.route.snapshot.paramMap.has('id') || this.route.snapshot.url.at(-1)?.path === 'nouveau') {
+          this.router.navigate(['/referentiel/produits']);
+        } else if (enregistre) {
+          this.charger();
+        }
+      });
+  }
+
+  raccourci(quoi: 'tous' | 'ordonnance' | 'indispensable'): void {
+    this.filtreOrdonnance = quoi === 'ordonnance';
+    this.filtreIndispensable = quoi === 'indispensable';
+    this.rechercher();
+  }
+
+  private compter(): void {
+    for (const [cle, filtre] of [
+      ['tous', {}],
+      ['ordonnance', { ordonnanceObligatoire: true }],
+      ['indispensable', { indispensable: true }],
+    ] as const) {
+      this.produitService.listPagine({ ...filtre, page: 1, limite: 1 }).subscribe(({ total }) => this.nombres.update((n) => ({ ...n, [cle]: total })));
+    }
   }
 
   changerPage(page: number): void {
@@ -116,6 +156,7 @@ export class ProduitListComponent {
   charger(): void {
     this.loading.set(true);
     this.error.set(null);
+    this.compter();
 
     this.produitService
       .listPagine({

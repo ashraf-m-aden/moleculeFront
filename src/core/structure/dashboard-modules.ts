@@ -122,8 +122,13 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     icon: 'clients',
     nameKey: 'DASHBOARD.MODULES.CLIENTS.NAME',
     descKey: 'DASHBOARD.MODULES.CLIENTS.DESC',
-    lotLabel: 'Lot 7',
-    routerLink: null,
+    lotLabel: null,
+    routerLink: ['/tiers-payant/organismes'],
+    subLinks: [
+      { labelKey: 'TIERS_PAYANT.ORGANISMES.TITLE', routerLink: ['/tiers-payant/organismes'] },
+      { labelKey: 'TIERS_PAYANT.FACTURES.TITLE', routerLink: ['/tiers-payant/factures'] },
+      { labelKey: 'TIERS_PAYANT.ENVELOPPES.TITLE', routerLink: ['/tiers-payant/enveloppes'] },
+    ],
   },
   {
     module: ModuleName.PILOTAGE,
@@ -151,6 +156,7 @@ export const DASHBOARD_MODULES: readonly DashboardModuleDescriptor[] = [
     routerLink: ['/admin/comptes'],
     subLinks: [
       { labelKey: 'ADMIN.COMPTES.TITLE', routerLink: ['/admin/comptes'] },
+      { labelKey: 'ADMIN.JOURNAL.TITLE', routerLink: ['/admin/journal'] },
       { labelKey: 'PARAMETRES.CENTRE.TITLE', routerLink: ['/parametres/centre'] },
       { labelKey: 'PARAMETRES.FISCALITE.TITLE', routerLink: ['/parametres/fiscalite'] },
     ],

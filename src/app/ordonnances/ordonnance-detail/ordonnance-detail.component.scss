@@ -31,59 +31,48 @@
   align-items: center;
 }
 
-// ---------- bandeau infos ----------
-.carte {
-  @include card-base;
-  padding: $spacing-6;
-  max-width: 820px;
-  margin-bottom: $spacing-5;
+// ---------- synthèse ----------
+.tuile .jauge {
+  width: 100%;
+  margin-top: 0.35rem;
 }
 
-.ordonnance-infos {
+.renouveler {
+  padding: 0.3rem 0.8rem;
+  font: inherit;
+  font-size: $font-xs;
+  color: #fff;
+  background: $color-primary;
+  border: 0;
+  border-radius: $radius-full;
+  cursor: pointer;
+}
+
+.infos {
   display: flex;
   flex-wrap: wrap;
-  gap: $spacing-5;
-}
+  gap: $spacing-6;
+  margin: 0 0 $spacing-5;
 
-.ordonnance-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
+  dt {
+    font-size: $font-xs;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-text-muted;
+  }
 
-.ordonnance-info__label {
-  font-size: $font-xs;
-  font-weight: $font-semibold;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: $color-text-muted;
-}
-
-.ordonnance-info__valeur {
-  font-size: $font-sm;
-  color: $color-text-primary;
-}
-
-.ordonnance-renouveler {
-  margin-bottom: $spacing-5;
-}
-
-// ---------- lignes ----------
-.section-titre {
-  margin-bottom: $spacing-4;
-
-  h2 {
-    font-family: $font-display;
-    font-weight: $font-medium;
-    font-size: $font-lg;
+  dd {
     margin: 0;
+    font-size: $font-sm;
   }
 }
 
+// ---------- lignes ----------
 .lignes-liste {
   display: flex;
   flex-direction: column;
   gap: $spacing-4;
+  padding: $spacing-5;
 }
 
 .ligne-produit {
@@ -156,6 +145,12 @@
     background: $color-bg-secondary;
     border-radius: $radius-md;
   }
+}
+
+// Vente annulée : reste lisible, mais ne compte plus.
+.ordonnance-delivrances li.ordonnance-delivrances__annulee {
+  text-decoration: line-through;
+  opacity: 0.6;
 }
 
 .ordonnance-delivrances__meta {

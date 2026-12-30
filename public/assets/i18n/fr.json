@@ -6,8 +6,10 @@
     "PASSWORD_FIELD": "Mot de passe",
     "LOGIN_BUTTON": "Se connecter",
     "LOGIN_ERROR": "Identifiant ou mot de passe incorrect",
+    "LOGIN_TROP_ESSAIS": "Trop d'essais de connexion. Patientez 15 minutes avant de réessayer.",
     "LOGOUT_BUTTON": "Déconnexion",
-    "DEV_QUICK_LOGIN": "Connexion rapide (développement)"
+    "DEV_QUICK_LOGIN": "Connexion rapide (développement)",
+    "DEMO_COMPTES": "Démonstration : choisissez un compte"
   },
   "SHELL": {
     "NOTIFICATIONS": {
@@ -61,7 +63,7 @@
       },
       "CLIENTS": {
         "NAME": "Clients",
-        "DESC": "Crédit, tiers payant, bordereaux de facturation."
+        "DESC": "Tiers payant : organismes, factures et règlements."
       },
       "PILOTAGE": {
         "NAME": "Pilotage",
@@ -161,7 +163,8 @@
         "SAVE": "Enregistrer",
         "SUCCES_CREATION": "Produit créé.",
         "SUCCES_MODIFICATION": "Produit modifié."
-      }
+      },
+      "LISTE": "Liste réglementaire"
     },
     "FOURNISSEURS": {
       "TITLE": "Fournisseurs",
@@ -291,6 +294,24 @@
         "SUCCES_CREATION": "Compte créé.",
         "SUCCES_MODIFICATION": "Compte modifié."
       }
+    },
+    "JOURNAL": {
+      "TITLE": "Journal des actions",
+      "CHERCHER": "Rechercher",
+      "MODULE": "Module",
+      "TOUS": "Tous",
+      "QUI": "Qui",
+      "QUAND": "Quand",
+      "ACTION": "Action",
+      "OBJET": "Sur",
+      "DETAIL": "Détail",
+      "VIDE": "Aucune action enregistrée.",
+      "ERREUR": "Le journal n’a pas pu être chargé.",
+      "AIDE": {
+        "TITRE": "Le journal",
+        "P1": "Chaque action faite dans le logiciel est inscrite ici : qui, quand, sur quoi.",
+        "P2": "Le journal ne peut être ni modifié ni effacé."
+      }
     }
   },
   "PROFIL": {
@@ -345,7 +366,12 @@
       "SUBMIT": "Enregistrer",
       "SUCCES": "Paramètres enregistrés.",
       "ERREUR_CHARGEMENT": "Impossible de charger les paramètres",
-      "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer les paramètres"
+      "ERREUR_ENREGISTREMENT": "Impossible d'enregistrer les paramètres",
+      "SECTION_MENTIONS": "Mentions de facturation",
+      "NIF": "Numéro fiscal (NIF)",
+      "BANQUE_NOM": "Banque",
+      "BANQUE_COMPTE": "Numéro de compte / IBAN",
+      "MENTIONS_AIDE": "Portées sur les factures des organismes pour lesquels vous les activez (Tiers payant → Organismes)."
     },
     "FISCALITE": {
       "TITLE": "Fiscalité",
@@ -686,7 +712,11 @@
         "TEXTE": "« {{produit}} » est à ordonnance obligatoire. Choisissez le motif qui justifie la délivrance, tracé pour l'inspection.",
         "MOTIF": "Motif tracé",
         "PRECISION": "Précision (facultatif)",
-        "CONFIRMER": "Confirmer et continuer"
+        "CONFIRMER": "Confirmer et continuer",
+        "DE": "Ordonnance de {{patient}}",
+        "VOIR": "voir l'ordonnance",
+        "LIEE": "Ordonnance",
+        "DEPASSE": "Reste à délivrer : {{reste}}"
       },
       "SECTION_PAIEMENT": "Paiement",
       "COL_MOYEN": "Moyen",
@@ -716,6 +746,17 @@
         "P1": "Scannez ou recherchez un produit, ajustez la quantité, puis appuyez sur F12 pour encaisser — éventuellement avec plusieurs moyens de paiement (paiement mixte).",
         "P2": "Le lot délivré est choisi automatiquement par le système (FEFO : le lot qui périme le plus tôt en premier) — vous n'avez rien à choisir vous-même.",
         "P3": "Un produit à ordonnance obligatoire bloque l'encaissement (F12) tant qu'un motif n'a pas été choisi avec F9 — seuls certains rôles peuvent le faire. F8 met le ticket en cours de côté pour reprendre un client plus tard ; rien n'est réservé en stock pendant ce temps."
+      },
+      "PEC": {
+        "AUCUNE": "Client seul",
+        "ORGANISME": "Organisme",
+        "GRATUIT": "Gratuit",
+        "PART": "Part de l'organisme",
+        "BENEFICIAIRE": "Bénéficiaire",
+        "NUMERO_BON": "N° de bon",
+        "MOTIF": "Motif de la gratuité",
+        "MATRICULE": "Matricule",
+        "NUMERO_PRISE_EN_CHARGE": "N° de prise en charge"
       }
     },
     "VENTES": {
@@ -752,7 +793,9 @@
         "AIDE": {
           "TITRE": "Détail d'un ticket",
           "P1": "Le détail d'une vente : produits vendus, paiements, et le rendu éventuel pour un paiement en espèces."
-        }
+        },
+        "PART_ORGANISME": "Pris en charge par {{nom}} ({{taux}} %)",
+        "REMISE_GRATUITE": "Remise gratuite"
       }
     },
     "SESSIONS": {
@@ -782,7 +825,7 @@
         "ECART_SOUS_TEXTE_OK": "Le compté correspond exactement au théorique calculé.",
         "ECART_SOUS_TEXTE_PROBLEME": "Le compté ne correspond pas au théorique calculé — à vérifier avant de considérer la caisse soldée.",
         "SECTION_FERMETURE": "Fermer la session",
-        "COMPTAGE_INTRO": "Saisissez le montant physiquement compté pour chaque moyen de paiement utilisé pendant cette session — laissez à vide ce qui n'a pas servi.",
+        "COMPTAGE_INTRO": "Saisissez le montant physiquement compté pour chaque moyen de paiement. Pour les espèces, comptez tout le tiroir, fond de départ compris.",
         "GROUPE_CARTES": "Cartes bancaires",
         "GROUPE_MOBILE": "Mobile money & portefeuilles",
         "GROUPE_INTERNATIONAL": "Transferts internationaux",
@@ -821,6 +864,14 @@
       "TITRE": "Les alertes",
       "P1": "Cet écran regroupe ce qui exige votre attention : ruptures et seuils de stock, péremptions proches, écarts d'inventaire ou de caisse, sessions non fermées, commandes en retard.",
       "P2": "Chaque alerte se Traite (résolue) ou s'Ignore (motif obligatoire) — un geste explicite, jamais automatique."
+    },
+    "TOUTES": "Toutes",
+    "TYPE": "Type d’alerte",
+    "VUES": {
+      "active": "À traiter",
+      "traitee": "Traitées",
+      "ignoree": "Ignorées",
+      "toutes": "Tout"
     }
   },
   "ORDONNANCES": {
@@ -890,13 +941,173 @@
       "QUANTITE_A_DELIVRER": "Quantité à délivrer",
       "PRODUIT_DELIVRE": "Produit délivré",
       "SUBSTITUTION_MOTIF": "Motif de la substitution",
-      "ACTION_DELIVRER": "Délivrer",
-      "ERREUR_DELIVRANCE": "Impossible d'enregistrer cette délivrance",
+      "ACTION_DELIVRER": "Délivrer au comptoir",
       "AIDE": {
         "TITRE": "Détail d'une ordonnance",
-        "P1": "Chaque ligne affiche ce qui a déjà été délivré et ce qu'il reste — la délivrance peut se faire en plusieurs fois, sur plusieurs visites.",
+        "P1": "Chaque ligne affiche ce qui a déjà été délivré et ce qu'il reste. Saisissez les quantités puis ouvrez le comptoir : la délivrance est enregistrée quand la vente est validée.",
         "P2": "Délivrer un produit différent de celui prescrit (substitution) exige un motif, toujours tracé."
-      }
+      },
+      "ERREUR_QUANTITE": "Saisissez une quantité entière, sans dépasser le reste à délivrer.",
+      "ERREUR_MOTIF": "Indiquez le motif de la substitution.",
+      "ERREUR_PRODUIT": "Ce produit n'est pas disponible à la vente.",
+      "ERREUR_DOUBLON": "Le même produit figure deux fois : délivrez ces lignes en deux ventes.",
+      "DELIVRANCE_ANNULEE": "Vente annulée",
+      "VOIR_VENTE": "voir la vente",
+      "DELIVRE": "Délivré",
+      "RESTE": "Reste à délivrer",
+      "CONFIRM_RENOUVELLEMENT": "Renouveler cette ordonnance pour un nouveau cycle ?"
+    },
+    "ETATS": {
+      "toutes": "Toutes",
+      "ouverte": "Ouvertes",
+      "soldee": "Soldées"
+    },
+    "AUTRES_LIGNES": "+ {{nombre}} autre(s) produit(s)",
+    "DELIVRE_A": "Délivré à {{part}} %"
+  },
+  "TIERS_PAYANT": {
+    "ANNULER": "Annuler",
+    "ENREGISTRER": "Enregistrer",
+    "MODIFIER": "Modifier",
+    "VOIR": "Voir",
+    "STATUT": "Statut",
+    "ORGANISME": "Organisme",
+    "TOTAL": "Total",
+    "RESTE": "Reste à régler",
+    "ERREUR_CHARGEMENT": "Impossible de charger les données.",
+    "ERREUR_ENREGISTREMENT": "Enregistrement impossible.",
+    "STATUTS": {
+      "emise": "En attente de paiement",
+      "partiellement_reglee": "Partiellement réglée",
+      "reglee": "Réglée",
+      "annulee": "Annulée"
+    },
+    "ORGANISMES": {
+      "TITLE": "Organismes",
+      "NOUVEAU": "Nouvel organisme",
+      "NOM": "Nom",
+      "TAUX": "Prise en charge (%)",
+      "CONTACT": "Contact",
+      "TELEPHONE": "Téléphone",
+      "ADRESSE": "Adresse",
+      "ACTIF": "Actif",
+      "INACTIF": "Inactif",
+      "A_FACTURER": "Hors enveloppe (DJF)",
+      "A_ENCAISSER": "À encaisser (DJF)",
+      "VIDE": "Aucun organisme.",
+      "ENREGISTRE": "Organisme enregistré.",
+      "AIDE": {
+        "TITRE": "Les organismes",
+        "P1": "Les assurances, mutuelles et employeurs qui paient une part des achats. Le taux est le maximum qu'ils prennent en charge.",
+        "P2": "« Hors enveloppe » : factures pas encore mises dans une enveloppe. « À encaisser » : enveloppes pas encore réglées."
+      },
+      "REFERENCES": "Références demandées au comptoir",
+      "REGLAGES": {
+        "masque": "Non demandé",
+        "facultatif": "Facultatif",
+        "obligatoire": "Obligatoire"
+      },
+      "MENTIONS": "Mentions sur ses factures",
+      "MENTION_NIF": "Numéro fiscal (NIF)",
+      "MENTION_BANQUE": "Coordonnées bancaires",
+      "PARTENAIRES": "Organismes partenaires",
+      "CHERCHER": "Rechercher un organisme",
+      "SES_FACTURES": "Ses factures",
+      "MODIFIER_TITRE": "Modifier l’organisme"
+    },
+    "FACTURES": {
+      "TITLE": "Factures organismes",
+      "RECUPERER": "Récupérer",
+      "INVITE": "Choisissez un organisme et une période, puis récupérez ses factures.",
+      "VIDE": "Aucune facture.",
+      "ETATS": {
+        "toutes": "Toutes",
+        "attente": "En attente de paiement",
+        "recouvrees": "Recouvrées",
+        "en_attente": "En attente",
+        "recouvree": "Recouvrée",
+        "refusees": "Refusées",
+        "refusee": "Refusée"
+      },
+      "SELECTION": "{{nombre}} facture(s) choisie(s) · {{total}} DJF",
+      "METTRE": "Mettre dans l’enveloppe",
+      "TOUT": "Tout choisir",
+      "DATE": "Date",
+      "VENTE": "Ticket",
+      "TOTAL_VENTE": "Total vente",
+      "PART": "Part organisme",
+      "AIDE": {
+        "TITRE": "Les factures",
+        "P1": "Chaque vente prise en charge est une facture. Choisissez un organisme et une période, puis récupérez.",
+        "P2": "Cochez des factures pour les mettre dans une enveloppe. Une facture est recouvrée quand son enveloppe est entièrement réglée."
+      },
+      "CHOISIR": "Choisir un organisme…",
+      "CE_MOIS": "Ce mois-ci",
+      "MOIS_DERNIER": "Le mois dernier",
+      "AUCUNE_RECHERCHE": "Aucune facture affichée",
+      "NOMBRE": "{{nombre}} facture(s)"
+    },
+    "ENVELOPPES": {
+      "TITLE": "Enveloppes",
+      "UNE": "Enveloppe",
+      "NOUVELLE": "Nouvelle enveloppe",
+      "NOM": "Nom de l’enveloppe",
+      "DESTINATAIRE": "Organisme destinataire",
+      "CREER": "Créer l’enveloppe",
+      "VIDE": "Aucune enveloppe.",
+      "NB_FACTURES": "Factures",
+      "TOUS_ORGANISMES": "Tous les organismes",
+      "TOUS_STATUTS": "Tous les statuts",
+      "ENREGISTREE": "Enveloppe enregistrée.",
+      "CONTENU": "Factures de l’enveloppe",
+      "AJOUTER": "Ajouter des factures",
+      "AJOUTER_CHOIX": "Ajouter ({{nombre}})",
+      "RIEN_A_AJOUTER": "Aucune facture disponible pour cet organisme.",
+      "SANS_FACTURE": "Cette enveloppe est vide.",
+      "RETIRER": "Retirer",
+      "CONFIRM_RETRAIT": "Retirer la facture du ticket {{numero}} de l’enveloppe ?",
+      "RENOMMER": "Renommer",
+      "ANNULER": "Annuler l’enveloppe",
+      "MOTIF_ANNULATION": "Motif d’annulation de l’enveloppe",
+      "APERCU": "Aperçu de la facture",
+      "MASQUER": "Masquer l’aperçu",
+      "IMPRIMER": "Imprimer la facture",
+      "REGLEMENTS": "Règlements",
+      "MONTANT_REGLE": "Montant reçu",
+      "MOYEN": "Moyen de règlement",
+      "REFERENCE": "Référence",
+      "ENREGISTRER_REGLEMENT": "Enregistrer le règlement",
+      "AIDE": {
+        "TITRE": "Les enveloppes",
+        "P1": "Une enveloppe réunit les factures à faire payer par un organisme. Donnez-lui un nom et un destinataire.",
+        "P2": "Ajoutez ou retirez des factures tant qu’elle n’est pas réglée, imprimez la facture, puis notez les règlements reçus."
+      },
+      "REFUSER": "Refusée",
+      "MOTIF_REFUS": "Motif du refus de la facture du ticket {{numero}}",
+      "REFUSEES": "Factures refusées par l’organisme",
+      "REGLE": "Déjà réglé",
+      "AUCUN_REGLEMENT": "Aucun règlement enregistré.",
+      "HISTORIQUE": "Historique des actions"
+    },
+    "DOCUMENT": {
+      "FACTURE": "Facture",
+      "NUMERO": "Facture n°",
+      "DATE": "Date",
+      "PERIODE": "Période",
+      "ADRESSEE_A": "Adressée à",
+      "OBJET": "Objet",
+      "OBJET_TEXTE": "Prise en charge de {{nombre}} dispensation(s) à vos bénéficiaires.",
+      "TAUX": "Taux",
+      "TOTAL_VENTES": "Total des dispensations",
+      "PART_ASSURES": "Déjà payé par les bénéficiaires",
+      "PART_ORGANISME": "Part organisme",
+      "DEJA_REGLE": "Déjà réglé",
+      "NET": "Net à payer",
+      "ARRETEE": "Arrêtée la présente facture à la somme de",
+      "SIGNATURE_OFFICINE": "Cachet et signature de l’officine",
+      "SIGNATURE_ORGANISME": "Reçu par l’organisme (date, cachet)",
+      "NIF": "NIF",
+      "VIREMENT": "Règlement par virement :"
     }
   }
 }

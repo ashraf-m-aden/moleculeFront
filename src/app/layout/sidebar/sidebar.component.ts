@@ -1,3 +1,5 @@
+import { environment } from 'environments/environment';
+import { version } from '../../../../package.json';
 import { Component, computed, effect, inject, Input, Output, EventEmitter, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -17,6 +19,9 @@ import { LogoComponent } from 'shared/logo/logo.component';
   styleUrl: './sidebar.component.scss',
 })
 export class SidebarComponent {
+  /** Celle de package.json : la changer avec `npm version patch`. */
+  readonly version = version;
+  readonly demo = environment.demo;
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 

@@ -6,6 +6,7 @@
     "baseUrl": "./src/",
     "outDir": "./dist/out-tsc",
     "skipLibCheck": true,
+    "resolveJsonModule": true,
     "isolatedModules": true,
     "esModuleInterop": true,
     "experimentalDecorators": true,

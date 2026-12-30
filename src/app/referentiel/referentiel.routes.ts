@@ -18,13 +18,13 @@ export const referentielRoutes: Routes = [
     path: 'produits/nouveau',
     canActivate: [moduleAccessGuard(ModuleName.REFERENTIEL, 'ecriture')],
     loadComponent: () =>
-      import('./produits/produit-form/produit-form.component').then((m) => m.ProduitFormComponent),
+      import('./produits/produit-list/produit-list.component').then((m) => m.ProduitListComponent),
   },
   {
     path: 'produits/:id',
     canActivate: [moduleAccessGuard(ModuleName.REFERENTIEL, 'ecriture')],
     loadComponent: () =>
-      import('./produits/produit-form/produit-form.component').then((m) => m.ProduitFormComponent),
+      import('./produits/produit-list/produit-list.component').then((m) => m.ProduitListComponent),
   },
   {
     path: 'fournisseurs',
@@ -35,12 +35,12 @@ export const referentielRoutes: Routes = [
     path: 'fournisseurs/nouveau',
     canActivate: [moduleAccessGuard(ModuleName.REFERENTIEL, 'ecriture')],
     loadComponent: () =>
-      import('./fournisseurs/fournisseur-form/fournisseur-form.component').then((m) => m.FournisseurFormComponent),
+      import('./fournisseurs/fournisseur-list/fournisseur-list.component').then((m) => m.FournisseurListComponent),
   },
   {
     path: 'fournisseurs/:id',
     canActivate: [moduleAccessGuard(ModuleName.REFERENTIEL, 'ecriture')],
     loadComponent: () =>
-      import('./fournisseurs/fournisseur-form/fournisseur-form.component').then((m) => m.FournisseurFormComponent),
+      import('./fournisseurs/fournisseur-list/fournisseur-list.component').then((m) => m.FournisseurListComponent),
   },
 ];

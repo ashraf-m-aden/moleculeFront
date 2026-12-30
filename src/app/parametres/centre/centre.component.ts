@@ -31,6 +31,9 @@ export class CentreComponent {
   pharmacieNom = '';
   pharmacieAdresse = '';
   pharmacieTelephone = '';
+  nif = '';
+  banqueNom = '';
+  banqueCompte = '';
 
   constructor() {
     this.parametreService.get().subscribe({
@@ -39,6 +42,9 @@ export class CentreComponent {
         this.pharmacieAdresse = parametre.pharmacieAdresse;
         this.pharmacieTelephone = parametre.pharmacieTelephone;
         this.logo.set(parametre.logo);
+        this.nif = parametre.nif ?? '';
+        this.banqueNom = parametre.banqueNom ?? '';
+        this.banqueCompte = parametre.banqueCompte ?? '';
         this.loading.set(false);
       },
       error: () => {
@@ -83,6 +89,9 @@ export class CentreComponent {
         pharmacieAdresse: this.pharmacieAdresse,
         pharmacieTelephone: this.pharmacieTelephone,
         logo: this.logo(),
+        nif: this.nif,
+        banqueNom: this.banqueNom,
+        banqueCompte: this.banqueCompte,
       })
       .subscribe({
         next: () => {

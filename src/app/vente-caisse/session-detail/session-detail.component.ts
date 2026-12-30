@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
+import { forkJoin } from 'rxjs';
 import { SessionCaisseService } from 'services/vente-caisse/session-caisse.service';
 import { TypePaiementService } from 'services/vente-caisse/type-paiement.service';
 import { VenteService } from 'services/vente-caisse/vente.service';
@@ -163,17 +164,19 @@ export class SessionDetailComponent {
    * fermeture (théoriqueFermeture), ceci ne sert qu'à décider quoi afficher.
    */
   private chargerComptageInitial(session: SessionCaisse): void {
-    this.venteService.listPagine({ sessionCaisse: session._id, limite: 1000 }).subscribe(({ items }) => {
-      const totalParType = new Map<string, number>();
-      for (const vente of items) {
-        if (vente.statut !== 'finalisee') continue;
+    forkJoin({
+      ventes: this.venteService.listPagine({ sessionCaisse: session._id, limite: 1000 }),
+      remboursements: this.venteService.listPagine({ sessionRemboursement: session._id, limite: 1000 }),
+    }).subscribe(({ ventes, remboursements }) => {
+      const mouvementes = new Set<string>();
+      for (const vente of [...ventes.items.filter((v) => v.statut === 'finalisee'), ...remboursements.items]) {
         for (const paiement of vente.paiements) {
-          const id = typeof paiement.typePaiement === 'string' ? paiement.typePaiement : paiement.typePaiement._id;
-          totalParType.set(id, (totalParType.get(id) ?? 0) + paiement.montant);
+          if (paiement.montant <= 0) continue;
+          mouvementes.add(typeof paiement.typePaiement === 'string' ? paiement.typePaiement : paiement.typePaiement._id);
         }
       }
 
-      const utilises = this.typesPaiement().filter((t) => t.code === CODE_ESPECES || (totalParType.get(t._id) ?? 0) > 0);
+      const utilises = this.typesPaiement().filter((t) => t.code === CODE_ESPECES || mouvementes.has(t._id));
       this.comptage = utilises.map((t) => ({ typePaiement: t._id, nom: t.nom, montant: null }));
     });
   }

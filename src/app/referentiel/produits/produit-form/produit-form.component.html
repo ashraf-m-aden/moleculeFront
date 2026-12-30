@@ -1,7 +1,5 @@
-<div class="page">
-  <div class="page-header">
-    <div class="page-header__title-group">
-      <app-retour-bouton vers="/referentiel/produits" />
+<div class="dlg">
+  <header>
       <div class="produit-titre">
         @if (idEdition) {
           <span class="produit-titre__eyebrow">{{ 'REFERENTIEL.PRODUITS.FORM.TITLE_EDIT' | translate }}</span>
@@ -17,9 +15,9 @@
           <p class="produit-titre__sous">{{ sousTitreIdentite() }}</p>
         }
       </div>
-    </div>
-  </div>
+  </header>
 
+  <div class="dlg__corps">
   @if (idEdition) {
     <div class="produit-chips">
       <span class="badge">{{ rayonLabels[modele.rayon] }}</span>
@@ -274,7 +272,7 @@
         </fieldset>
 
         <div class="form-actions">
-          <a class="btn-secondary" routerLink="/referentiel/produits"><app-action-icon nom="x" />{{ 'REFERENTIEL.PRODUITS.FORM.CANCEL' | translate }}</a>
+          <button type="button" class="btn-secondary" (click)="fermer()">{{ 'REFERENTIEL.PRODUITS.FORM.CANCEL' | translate }}</button>
           <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
             <app-action-icon nom="check" />{{ 'REFERENTIEL.PRODUITS.FORM.SAVE' | translate }}
           </button>
@@ -282,4 +280,5 @@
       </form>
     </div>
   }
+  </div>
 </div>

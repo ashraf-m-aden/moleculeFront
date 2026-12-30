@@ -1,0 +1,255 @@
+.sous-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -1rem 0 1.25rem;
+  color: var(--color-text-secondary);
+}
+
+.tuile .jauge {
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.rien {
+  margin: 0;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.historique {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--color-gray-200);
+    font-size: 0.9rem;
+  }
+
+  li:last-child {
+    border-bottom: 0;
+  }
+
+  em {
+    color: var(--color-text-secondary);
+  }
+
+  strong {
+    margin-left: auto;
+  }
+}
+
+.historique strong.quoi {
+  margin-left: 0;
+}
+
+// La facture est une feuille : noir sur blanc quel que soit le thème.
+.facture {
+  display: none;
+  max-width: 210mm;
+  margin: 1.5rem auto 0;
+  padding: 14mm;
+  background: #fff;
+  color: #1c2321;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 1px solid var(--color-gray-200);
+  --encre: #154a38;
+
+  &--apercu {
+    display: block;
+  }
+
+  strong,
+  span {
+    display: block;
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    color: var(--encre);
+    font-size: 26px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 2px 18px;
+    margin: 0;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+  }
+}
+
+.facture__tete {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--encre);
+}
+
+.facture__emetteur {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+
+  img {
+    max-width: 90px;
+    max-height: 70px;
+  }
+
+  strong {
+    font-size: 17px;
+    color: var(--encre);
+  }
+}
+
+.facture__titre {
+  text-align: right;
+}
+
+.facture__parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 18px 0;
+
+  > div {
+    padding: 10px 14px;
+    border: 1px solid #d5ddd9;
+    border-radius: 6px;
+  }
+
+  .facture__destinataire {
+    order: 2;
+    background: #f3f6f4;
+  }
+
+  strong {
+    font-size: 14px;
+  }
+}
+
+.facture__etiquette {
+  margin-bottom: 4px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5d6b66;
+}
+
+.facture table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 7px 8px;
+    background: var(--encre);
+    color: #fff;
+    font-size: 11px;
+    text-align: left;
+  }
+
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e2e8e5;
+  }
+
+  tbody tr:nth-child(even) td {
+    background: #f7f9f8;
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.facture__totaux {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+  break-inside: avoid;
+
+  dl {
+    min-width: 280px;
+    column-gap: 0;
+  }
+
+  dt {
+    padding-right: 18px;
+  }
+
+  .facture__net {
+    margin-top: 6px;
+    padding: 8px 0 0;
+    border-top: 2px solid var(--encre);
+    color: var(--encre);
+    font-size: 15px;
+    font-weight: 700;
+  }
+}
+
+.facture__banque {
+  margin: 10px 0 0;
+
+  strong {
+    display: inline;
+  }
+}
+
+.facture__arretee {
+  margin: 18px 0 0;
+
+  strong {
+    display: inline;
+  }
+}
+
+.facture__signatures {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  margin-top: 30px;
+  break-inside: avoid;
+
+  div {
+    width: 45%;
+    height: 80px;
+    padding-top: 6px;
+    border-top: 1px solid #9aa8a2;
+    color: #5d6b66;
+    font-size: 11px;
+  }
+}
+
+// À l'impression, seule la facture sort.
+@media print {
+  .ecran {
+    display: none;
+  }
+
+  .facture {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

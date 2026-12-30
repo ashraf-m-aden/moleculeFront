@@ -1,0 +1,33 @@
+@use 'assets/scss/tokens' as *;
+
+.cartes {
+  margin-bottom: 1.25rem;
+}
+
+.produits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0;
+  }
+
+  strong {
+    white-space: nowrap;
+  }
+}
+
+.pied {
+  margin-top: auto;
+
+  small {
+    display: block;
+    margin-top: 0.3rem;
+    color: $color-text-secondary;
+  }
+}

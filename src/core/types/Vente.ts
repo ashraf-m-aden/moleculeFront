@@ -1,3 +1,4 @@
+import { References } from './TiersPayant';
 // Reflet de molecule-plus-back/app/models/vente.js —
 // docs/metier-officine.md §8.2/§8.3. Une ligne vend des LOTS, pas un produit
 // (§7.1) : `lots[]` peut couvrir plusieurs lots si le FEFO doit enchaîner,
@@ -43,6 +44,13 @@ export interface Vente {
   lignes: LigneVente[];
   paiements: PaiementVente[];
   total: number;
+  /** `paiements` ne porte que la part du client. */
+  tiersPayant?: References & {
+    organisme: string | { _id: string; nom: string };
+    montant: number;
+    taux: number;
+  };
+  gratuite?: { motif: string; accordeePar: string | { _id: string; name: string } };
   motifAnnulation?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -53,6 +61,9 @@ export interface LigneVenteInput {
   produit: string;
   quantite: number;
   motifOrdonnance?: string;
+  /** Ligne d'ordonnance délivrée par cette ligne. */
+  ligneOrdonnance?: string;
+  substitutionMotif?: string;
 }
 
 export interface PaiementVenteInput {
@@ -62,6 +73,9 @@ export interface PaiementVenteInput {
 }
 
 export interface VenteInput {
+  ordonnance?: string;
   lignes: LigneVenteInput[];
   paiements: PaiementVenteInput[];
+  tiersPayant?: { organisme: string; montant: number } & References;
+  gratuite?: { motif: string };
 }

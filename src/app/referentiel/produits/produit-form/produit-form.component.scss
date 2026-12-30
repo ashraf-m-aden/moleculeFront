@@ -142,3 +142,20 @@
   color: $color-text-muted;
   font-family: $font-mono;
 }
+
+// En dialogue : les boutons restent visibles pendant qu'on fait défiler.
+.form-actions {
+  position: sticky;
+  bottom: -1.25rem;
+  padding: 0.85rem 0;
+  background: #fff;
+}
+
+.dlg > header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.dlg > header .produit-titre__sous {
+  margin: 0.15rem 0 0;
+}

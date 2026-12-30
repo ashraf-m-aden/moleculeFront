@@ -1,0 +1,51 @@
+@use 'assets/scss/tokens' as *;
+
+.raccourcis {
+  display: flex;
+  flex-basis: 100%;
+  gap: 0.5rem;
+
+  button {
+    padding: 0.25rem 0.75rem;
+    font: inherit;
+    font-size: 0.78rem;
+    color: $color-primary-dark;
+    background: $color-primary-lighter;
+    border: 0;
+    border-radius: $radius-full;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: $color-text-secondary;
+}
+
+.choisie td {
+  background: $color-primary-lighter;
+}
+
+.motif {
+  display: block;
+  color: $color-text-secondary;
+}
+
+.coche {
+  width: 2.5rem;
+
+  input {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: $color-primary;
+  }
+}

@@ -1,0 +1,108 @@
+@use 'assets/scss/tokens' as *;
+
+.gravite-critique,
+.gravite-haute {
+  --ton: var(--color-danger);
+}
+
+.gravite-moyenne {
+  --ton: var(--color-warning);
+}
+
+.gravite-basse {
+  --ton: var(--color-gray-400);
+}
+
+.vues {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid $color-gray-200;
+  border-radius: $radius-md;
+
+  button {
+    height: 2.6rem;
+    padding: 0 1rem;
+    font: inherit;
+    font-size: 0.85rem;
+    color: $color-text-secondary;
+    background: $color-white;
+    border: 0;
+    cursor: pointer;
+  }
+
+  button.actif {
+    color: #fff;
+    background: $color-primary;
+  }
+}
+
+.fil {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: $color-white;
+    border: 1px solid $color-gray-200;
+    border-left: 4px solid var(--ton);
+    border-radius: $radius-xl;
+    box-shadow: $shadow-sm;
+  }
+
+  li.nouvelle {
+    background: $color-primary-lighter;
+  }
+}
+
+.texte {
+  flex: 1;
+  min-width: 16rem;
+
+  p {
+    margin: 0 0 0.25rem;
+    font-size: 0.9rem;
+  }
+
+  small {
+    color: $color-text-secondary;
+  }
+}
+
+.titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.motif {
+  color: $color-text-secondary;
+  font-style: italic;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.discret {
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: $color-text-secondary;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}

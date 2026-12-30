@@ -1,0 +1,103 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'TIERS_PAYANT.ENVELOPPES.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'TIERS_PAYANT.ENVELOPPES.AIDE.TITRE' | translate"
+        [paragraphes]="['TIERS_PAYANT.ENVELOPPES.AIDE.P1' | translate, 'TIERS_PAYANT.ENVELOPPES.AIDE.P2' | translate]"
+      />
+    </h1>
+    @if (peutEcrire()) {
+      <button type="button" class="btn-primary" (click)="ouvrir()">
+        <app-action-icon nom="plus" />{{ 'TIERS_PAYANT.ENVELOPPES.NOUVELLE' | translate }}
+      </button>
+    }
+  </div>
+
+  <div class="barre">
+    <label class="large">
+      {{ 'TIERS_PAYANT.ORGANISME' | translate }}
+      <select name="filtreOrganisme" [(ngModel)]="filtreOrganisme" (change)="rechercher()">
+        <option value="">{{ 'TIERS_PAYANT.ENVELOPPES.TOUS_ORGANISMES' | translate }}</option>
+        @for (o of organismes(); track o._id) {
+          <option [value]="o._id">{{ o.nom }}</option>
+        }
+      </select>
+    </label>
+    <div class="filtres">
+      <button type="button" [class.actif]="!filtreStatut" (click)="filtrerStatut('')">{{ 'TIERS_PAYANT.ENVELOPPES.TOUS_STATUTS' | translate }}</button>
+      @for (s of statuts; track s) {
+        <button type="button" [class.actif]="filtreStatut === s" (click)="filtrerStatut(s)">{{ 'TIERS_PAYANT.STATUTS.' + s | translate }}</button>
+      }
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error()! | translate }}</p>
+  }
+
+  @if (enveloppes().length === 0) {
+    <div class="vide">
+      <strong>{{ 'TIERS_PAYANT.ENVELOPPES.VIDE' | translate }}</strong>
+      {{ 'TIERS_PAYANT.ENVELOPPES.AIDE.P1' | translate }}
+    </div>
+  } @else {
+    <div class="cartes">
+      @for (e of enveloppes(); track e._id) {
+        <a class="carte" [routerLink]="['/tiers-payant/enveloppes', e._id]">
+          <div class="carte__tete">
+            <div>
+              <h3>{{ e.nom }}</h3>
+              <p>{{ e.organisme.nom }} · {{ 'TIERS_PAYANT.FACTURES.NOMBRE' | translate: { nombre: e.lignes.length } }}</p>
+            </div>
+            <span class="badge" [class]="'badge ' + badges[e.statut]">{{ 'TIERS_PAYANT.STATUTS.' + e.statut | translate }}</span>
+          </div>
+          <dl class="carte__montants">
+            <div>
+              <dt>{{ 'TIERS_PAYANT.TOTAL' | translate }}</dt>
+              <dd>{{ e.total | number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'TIERS_PAYANT.RESTE' | translate }}</dt>
+              <dd>{{ e.reste | number }}</dd>
+            </div>
+          </dl>
+          <div class="jauge"><i [style.width.%]="part(e)"></i></div>
+        </a>
+      }
+    </div>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" [limite]="limite()" (pageChange)="changerPage($event)" (limiteChange)="changerLimite($event)" />
+  }
+</div>
+
+<ng-template #formulaire>
+  <form class="dlg" (ngSubmit)="creer()">
+    <header>
+      <h2>{{ 'TIERS_PAYANT.ENVELOPPES.NOUVELLE' | translate }}</h2>
+    </header>
+    <div class="dlg__corps">
+      @if (error()) {
+        <p class="state-message state-message--error">{{ error()! | translate }}</p>
+      }
+      <div class="form-field">
+        <label for="destinataire">{{ 'TIERS_PAYANT.ENVELOPPES.DESTINATAIRE' | translate }}</label>
+        <select id="destinataire" name="destinataire" [(ngModel)]="nouvelle.organisme">
+          <option value="">{{ 'TIERS_PAYANT.FACTURES.CHOISIR' | translate }}</option>
+          @for (o of organismes(); track o._id) {
+            <option [value]="o._id">{{ o.nom }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="nom">{{ 'TIERS_PAYANT.ENVELOPPES.NOM' | translate }}</label>
+        <input id="nom" name="nom" [(ngModel)]="nouvelle.nom" />
+      </div>
+    </div>
+    <footer>
+      <button type="button" class="btn-secondary" (click)="fermer()">{{ 'TIERS_PAYANT.ANNULER' | translate }}</button>
+      <button type="submit" class="btn-primary" [disabled]="!nouvelle.nom.trim() || !nouvelle.organisme || working()">
+        <app-action-icon nom="check" />{{ 'TIERS_PAYANT.ENVELOPPES.CREER' | translate }}
+      </button>
+    </footer>
+  </form>
+</ng-template>

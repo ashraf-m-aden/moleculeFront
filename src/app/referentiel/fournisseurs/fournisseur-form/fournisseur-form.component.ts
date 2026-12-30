@@ -1,14 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
 import { FournisseurService } from 'services/referentiel/fournisseur.service';
 import { FeedbackService } from 'services/core/feedback.service';
 import { FournisseurInput } from 'core/types/Fournisseur';
 import { TYPE_FOURNISSEUR_OPTIONS } from 'core/structure/fournisseur-labels';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
-import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 function modeleVide(): FournisseurInput {
@@ -28,14 +27,15 @@ function modeleVide(): FournisseurInput {
 @Component({
   selector: 'app-fournisseur-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, ActionIconComponent],
   templateUrl: './fournisseur-form.component.html',
+  styleUrls: ['../../../../shared/styles/ecrans.scss'],
 })
 export class FournisseurFormComponent {
   private readonly fournisseurService = inject(FournisseurService);
   private readonly feedback = inject(FeedbackService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  private readonly dialogRef = inject(MatDialogRef<FournisseurFormComponent>);
+  private readonly donnees = inject<{ id?: string } | null>(MAT_DIALOG_DATA);
 
   readonly typeOptions = TYPE_FOURNISSEUR_OPTIONS;
 
@@ -47,7 +47,7 @@ export class FournisseurFormComponent {
   modele: FournisseurInput = modeleVide();
 
   constructor() {
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.donnees?.id;
     if (id) {
       this.idEdition = id;
       this.loading.set(true);
@@ -65,6 +65,10 @@ export class FournisseurFormComponent {
     }
   }
 
+  fermer(): void {
+    this.dialogRef.close();
+  }
+
   submit(): void {
     this.saving.set(true);
     this.error.set(null);
@@ -76,7 +80,7 @@ export class FournisseurFormComponent {
     requete.subscribe({
       next: () => {
         this.feedback.succes(this.idEdition ? 'REFERENTIEL.FOURNISSEURS.FORM.SUCCES_MODIFICATION' : 'REFERENTIEL.FOURNISSEURS.FORM.SUCCES_CREATION');
-        this.router.navigate(['/referentiel/fournisseurs']);
+        this.dialogRef.close(true);
       },
       error: (err) => {
         this.saving.set(false);

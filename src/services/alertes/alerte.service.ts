@@ -17,7 +17,7 @@ export class AlerteService {
    * fraîcheur de la liste dépend de sa consultation.
    */
   listPagine(
-    query: { statut?: StatutAlerte; criticite?: CriticiteAlerte; type?: TypeAlerte; page?: number; limite?: number } = {},
+    query: { statut?: StatutAlerte | 'active'; criticite?: CriticiteAlerte; type?: TypeAlerte; page?: number; limite?: number } = {},
   ): Observable<Page<Alerte>> {
     let params = new HttpParams();
     if (query.statut) params = params.set('statut', query.statut);
@@ -44,6 +44,13 @@ export class AlerteService {
     let params = new HttpParams();
     if (statut) params = params.set('statut', statut);
     return this.http.get<{ total: number }>(`${this.baseUrl}/compte`, { params });
+  }
+
+  repartition(query: { statut?: StatutAlerte | 'active'; type?: TypeAlerte } = {}): Observable<Record<CriticiteAlerte, number>> {
+    let params = new HttpParams();
+    if (query.statut) params = params.set('statut', query.statut);
+    if (query.type) params = params.set('type', query.type);
+    return this.http.get<Record<CriticiteAlerte, number>>(`${this.baseUrl}/repartition`, { params });
   }
 
   marquerVue(id: string): Observable<Alerte> {

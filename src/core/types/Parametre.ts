@@ -15,6 +15,9 @@ export interface Parametre {
   pharmacieAdresse: string;
   pharmacieTelephone: string;
   logo: Logo | null;
+  nif?: string;
+  banqueNom?: string;
+  banqueCompte?: string;
   tauxTVADefaut: number;
   createdAt: string;
   updatedAt: string;
@@ -25,6 +28,9 @@ export interface ParametreInput {
   pharmacieAdresse?: string;
   pharmacieTelephone?: string;
   logo?: Logo | null;
+  nif?: string;
+  banqueNom?: string;
+  banqueCompte?: string;
   tauxTVADefaut?: number;
 }
 

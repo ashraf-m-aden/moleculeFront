@@ -1,0 +1,382 @@
+<div class="page">
+  <div class="ecran">
+    <div class="page-header">
+      <div class="page-header__title-group">
+        <app-retour-bouton vers="/tiers-payant/enveloppes" />
+        <h1>
+          {{ enveloppe()?.nom }}
+          <app-aide-bouton
+            [titre]="'TIERS_PAYANT.ENVELOPPES.AIDE.TITRE' | translate"
+            [paragraphes]="['TIERS_PAYANT.ENVELOPPES.AIDE.P2' | translate]"
+          />
+        </h1>
+      </div>
+      @if (enveloppe(); as e) {
+        <div class="page-header__actions">
+          <button type="button" class="btn-secondary" (click)="apercu.set(!apercu())">
+            <app-action-icon nom="eye" />{{ (apercu() ? 'TIERS_PAYANT.ENVELOPPES.MASQUER' : 'TIERS_PAYANT.ENVELOPPES.APERCU') | translate }}
+          </button>
+          <button type="button" class="btn-primary" [disabled]="!e.lignes.length || e.statut === 'annulee'" (click)="imprimer()">
+            <app-action-icon nom="download" />{{ 'TIERS_PAYANT.ENVELOPPES.IMPRIMER' | translate }}
+          </button>
+          @if (modifiable(e)) {
+            <button type="button" class="btn-secondary" [disabled]="working()" (click)="renommer(e)">
+              <app-action-icon nom="edit" />{{ 'TIERS_PAYANT.ENVELOPPES.RENOMMER' | translate }}
+            </button>
+          }
+          @if (modifiable(e) && e.montantRegle === 0) {
+            <button type="button" class="btn-danger" [disabled]="working()" (click)="annuler()">
+              <app-action-icon nom="x" />{{ 'TIERS_PAYANT.ENVELOPPES.ANNULER' | translate }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="state-message state-message--error">{{ error()! | translate }}</p>
+    }
+
+    @if (enveloppe(); as e) {
+      <p class="sous-titre">
+        {{ e.organisme.nom }} · {{ reference(e) }}
+        <span class="badge" [class]="'badge ' + badges[e.statut]">{{ 'TIERS_PAYANT.STATUTS.' + e.statut | translate }}</span>
+      </p>
+      @if (e.motifAnnulation) {
+        <p class="state-message">{{ e.motifAnnulation }}</p>
+      }
+
+      <div class="tuiles">
+        <div class="tuile">
+          <span>{{ 'TIERS_PAYANT.TOTAL' | translate }}</span>
+          <strong>{{ e.total | number }}</strong>
+          <small>{{ 'TIERS_PAYANT.FACTURES.NOMBRE' | translate: { nombre: e.lignes.length } }}</small>
+        </div>
+        <div class="tuile solde">
+          <span>{{ 'TIERS_PAYANT.ENVELOPPES.REGLE' | translate }}</span>
+          <strong>{{ e.montantRegle | number }}</strong>
+          <div class="jauge"><i [style.width.%]="part(e)"></i></div>
+        </div>
+        <div class="tuile attente">
+          <span>{{ 'TIERS_PAYANT.RESTE' | translate }}</span>
+          <strong>{{ e.reste | number }}</strong>
+          <small>DJF</small>
+        </div>
+      </div>
+
+      <section class="panneau">
+        <header>
+          <h2>{{ 'TIERS_PAYANT.ENVELOPPES.CONTENU' | translate }}</h2>
+          @if (modifiable(e)) {
+            <button type="button" class="btn-primary" (click)="ouvrirAjout(e)">
+              <app-action-icon nom="plus" />{{ 'TIERS_PAYANT.ENVELOPPES.AJOUTER' | translate }}
+            </button>
+          }
+        </header>
+        @if (e.lignes.length === 0) {
+          <p class="rien">{{ 'TIERS_PAYANT.ENVELOPPES.SANS_FACTURE' | translate }}</p>
+        } @else {
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ 'TIERS_PAYANT.FACTURES.DATE' | translate }}</th>
+                  <th>{{ 'TIERS_PAYANT.FACTURES.VENTE' | translate }}</th>
+                  @for (champ of colonnes(); track champ) {
+                    <th>{{ libelles[champ] | translate }}</th>
+                  }
+                  <th>{{ 'TIERS_PAYANT.FACTURES.TOTAL_VENTE' | translate }}</th>
+                  <th>{{ 'TIERS_PAYANT.FACTURES.PART' | translate }}</th>
+                  @if (modifiable(e)) {
+                    <th></th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (l of lignes(); track l.vente) {
+                  <tr>
+                    <td>{{ l.dateVente | date: 'dd/MM/yyyy' }}</td>
+                    <td><a [routerLink]="['/vente-caisse/ventes', l.vente]">#{{ l.numeroVente }}</a></td>
+                    @for (champ of colonnes(); track champ) {
+                      <td>{{ l[champ] || '—' }}</td>
+                    }
+                    <td class="data-table__col-total">{{ l.totalVente | number }}</td>
+                    <td class="data-table__col-total"><strong>{{ l.montant | number }}</strong></td>
+                    @if (modifiable(e)) {
+                      <td class="data-table__actions">
+                        <button type="button" [disabled]="working()" (click)="refuser(l.vente, l.numeroVente)">
+                          <app-action-icon nom="x" />{{ 'TIERS_PAYANT.ENVELOPPES.REFUSER' | translate }}
+                        </button>
+                        <button type="button" [disabled]="working()" (click)="retirer(l.vente, l.numeroVente)">
+                          <app-action-icon nom="upload" />{{ 'TIERS_PAYANT.ENVELOPPES.RETIRER' | translate }}
+                        </button>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      @if (e.refusees?.length) {
+        <section class="panneau">
+          <header><h2>{{ 'TIERS_PAYANT.ENVELOPPES.REFUSEES' | translate }}</h2></header>
+          <ul class="historique">
+            @for (r of e.refusees; track $index) {
+              <li>
+                <span>{{ r.date | date: 'dd/MM/yyyy' }} · #{{ r.numeroVente }} · {{ r.beneficiaire || '—' }}</span>
+                <em>{{ r.motif }}</em>
+                <strong>{{ r.montant | number }} DJF</strong>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (e.statut !== 'annulee') {
+        <section class="panneau">
+          <header>
+            <h2>{{ 'TIERS_PAYANT.ENVELOPPES.REGLEMENTS' | translate }}</h2>
+            @if (modifiable(e) && e.reste > 0) {
+              <button type="button" class="btn-primary" (click)="ouvrirReglement(e)">
+                <app-action-icon nom="check" />{{ 'TIERS_PAYANT.ENVELOPPES.ENREGISTRER_REGLEMENT' | translate }}
+              </button>
+            }
+          </header>
+          @if (e.reglements.length === 0) {
+            <p class="rien">{{ 'TIERS_PAYANT.ENVELOPPES.AUCUN_REGLEMENT' | translate }}</p>
+          } @else {
+            <ul class="historique">
+              @for (r of e.reglements; track r._id) {
+                <li>
+                  <span>{{ r.date | date: 'dd/MM/yyyy' }} · {{ r.typePaiement.nom }}@if (r.reference) { · {{ r.reference }} }</span>
+                  <em>{{ r.utilisateur.name }}</em>
+                  <strong>{{ r.montant | number }} DJF</strong>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+  </div>
+
+  @if (historique().length) {
+    <section class="panneau ecran">
+      <header><h2>{{ 'TIERS_PAYANT.ENVELOPPES.HISTORIQUE' | translate }}</h2></header>
+      <ul class="historique">
+        @for (h of historique(); track h._id) {
+          <li>
+            <span>{{ h.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ h.nom }}</span>
+            <strong class="quoi">{{ h.action }}</strong>
+            <em>{{ h.detail }}</em>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <!-- La facture envoyée à l'organisme : à l'impression, et en aperçu. -->
+  @if (enveloppe(); as e) {
+    <article class="facture" [class.facture--apercu]="apercu()">
+      <header class="facture__tete">
+        <div class="facture__emetteur">
+          @if (parametre()?.logo; as logo) {
+            <img [src]="logo.data" alt="" />
+          }
+          <div>
+            <strong>{{ parametre()?.pharmacieNom }}</strong>
+            <span>{{ parametre()?.pharmacieAdresse }}</span>
+            <span>{{ parametre()?.pharmacieTelephone }}</span>
+            @if (e.organisme.mentions?.nif && parametre()?.nif) {
+              <span>{{ 'TIERS_PAYANT.DOCUMENT.NIF' | translate }} : {{ parametre()!.nif }}</span>
+            }
+          </div>
+        </div>
+        <div class="facture__titre">
+          <h2>{{ 'TIERS_PAYANT.DOCUMENT.FACTURE' | translate }}</h2>
+          <dl>
+            <dt>{{ 'TIERS_PAYANT.DOCUMENT.NUMERO' | translate }}</dt>
+            <dd>{{ reference(e) }}</dd>
+            <dt>{{ 'TIERS_PAYANT.DOCUMENT.DATE' | translate }}</dt>
+            <dd>{{ e.createdAt | date: 'dd/MM/yyyy' }}</dd>
+            @if (lignes().length) {
+              <dt>{{ 'TIERS_PAYANT.DOCUMENT.PERIODE' | translate }}</dt>
+              <dd>{{ lignes()[0].dateVente | date: 'dd/MM/yyyy' }} – {{ lignes()[lignes().length - 1].dateVente | date: 'dd/MM/yyyy' }}</dd>
+            }
+          </dl>
+        </div>
+      </header>
+
+      <section class="facture__parties">
+        <div class="facture__destinataire">
+          <span class="facture__etiquette">{{ 'TIERS_PAYANT.DOCUMENT.ADRESSEE_A' | translate }}</span>
+          <strong>{{ e.organisme.nom }}</strong>
+          <span>{{ e.organisme.adresse }}</span>
+          <span>{{ e.organisme.contact }}</span>
+          <span>{{ e.organisme.telephone }}</span>
+        </div>
+        <div>
+          <span class="facture__etiquette">{{ 'TIERS_PAYANT.DOCUMENT.OBJET' | translate }}</span>
+          <strong>{{ e.nom }}</strong>
+          <span>{{ 'TIERS_PAYANT.DOCUMENT.OBJET_TEXTE' | translate: { nombre: e.lignes.length } }}</span>
+        </div>
+      </section>
+
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'TIERS_PAYANT.FACTURES.DATE' | translate }}</th>
+            <th>{{ 'TIERS_PAYANT.FACTURES.VENTE' | translate }}</th>
+            @for (champ of colonnes(); track champ) {
+              <th>{{ libelles[champ] | translate }}</th>
+            }
+            <th class="num">{{ 'TIERS_PAYANT.FACTURES.TOTAL_VENTE' | translate }}</th>
+            <th class="num">{{ 'TIERS_PAYANT.DOCUMENT.TAUX' | translate }}</th>
+            <th class="num">{{ 'TIERS_PAYANT.FACTURES.PART' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of lignes(); track l.vente) {
+            <tr>
+              <td>{{ l.dateVente | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ l.numeroVente }}</td>
+              @for (champ of colonnes(); track champ) {
+                <td>{{ l[champ] || '—' }}</td>
+              }
+              <td class="num">{{ l.totalVente | number }}</td>
+              <td class="num">{{ l.taux }} %</td>
+              <td class="num">{{ l.montant | number }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="facture__totaux">
+        <dl>
+          <dt>{{ 'TIERS_PAYANT.DOCUMENT.TOTAL_VENTES' | translate }}</dt>
+          <dd>{{ totalVentes() | number }} DJF</dd>
+          <dt>{{ 'TIERS_PAYANT.DOCUMENT.PART_ASSURES' | translate }}</dt>
+          <dd>{{ totalVentes() - e.total | number }} DJF</dd>
+          @if (e.montantRegle) {
+            <dt>{{ 'TIERS_PAYANT.DOCUMENT.PART_ORGANISME' | translate }}</dt>
+            <dd>{{ e.total | number }} DJF</dd>
+            <dt>{{ 'TIERS_PAYANT.DOCUMENT.DEJA_REGLE' | translate }}</dt>
+            <dd>{{ e.montantRegle | number }} DJF</dd>
+          }
+          <dt class="facture__net">{{ 'TIERS_PAYANT.DOCUMENT.NET' | translate }}</dt>
+          <dd class="facture__net">{{ e.total - e.montantRegle | number }} DJF</dd>
+        </dl>
+      </div>
+
+      @if (montantEnLettres(e.total); as lettres) {
+        <p class="facture__arretee">
+          {{ 'TIERS_PAYANT.DOCUMENT.ARRETEE' | translate }} <strong>{{ lettres }} francs Djibouti</strong>.
+        </p>
+      }
+
+      @if (e.organisme.mentions?.banque && parametre()?.banqueCompte) {
+        <p class="facture__banque">
+          {{ 'TIERS_PAYANT.DOCUMENT.VIREMENT' | translate }} <strong>{{ parametre()!.banqueNom }} {{ parametre()!.banqueCompte }}</strong>
+        </p>
+      }
+
+      <footer class="facture__signatures">
+        <div>{{ 'TIERS_PAYANT.DOCUMENT.SIGNATURE_OFFICINE' | translate }}</div>
+        <div>{{ 'TIERS_PAYANT.DOCUMENT.SIGNATURE_ORGANISME' | translate }}</div>
+      </footer>
+    </article>
+  }
+</div>
+
+<ng-template #ajout>
+  <div class="dlg">
+    <header>
+      <h2>{{ 'TIERS_PAYANT.ENVELOPPES.AJOUTER' | translate }}</h2>
+      <p>{{ enveloppe()?.organisme?.nom }}</p>
+    </header>
+    <div class="dlg__corps">
+      @if (error()) {
+        <p class="state-message state-message--error">{{ error()! | translate }}</p>
+      }
+      @if (disponibles(); as d) {
+        @if (d.length === 0) {
+          <p class="state-message">{{ 'TIERS_PAYANT.ENVELOPPES.RIEN_A_AJOUTER' | translate }}</p>
+        } @else {
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" [attr.aria-label]="'TIERS_PAYANT.FACTURES.TOUT' | translate" [checked]="choix().size === d.length" (change)="toutBasculer()" /></th>
+                <th>{{ 'TIERS_PAYANT.FACTURES.DATE' | translate }}</th>
+                <th>{{ 'TIERS_PAYANT.FACTURES.VENTE' | translate }}</th>
+                <th>{{ 'VENTE_CAISSE.COMPTOIR.PEC.BENEFICIAIRE' | translate }}</th>
+                <th>{{ 'TIERS_PAYANT.FACTURES.PART' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of d; track f.vente) {
+                <tr>
+                  <td><input type="checkbox" [attr.aria-label]="'#' + f.numeroVente" [checked]="choix().has(f.vente)" (change)="basculer(f.vente)" /></td>
+                  <td>{{ f.dateVente | date: 'dd/MM/yyyy' }}</td>
+                  <td>#{{ f.numeroVente }}</td>
+                  <td>
+                    {{ f.beneficiaire || f.matricule || '—' }}
+                    @if (f.refus) {
+                      <span class="badge badge--danger">{{ 'TIERS_PAYANT.FACTURES.ETATS.refusee' | translate }} : {{ f.refus.motif }}</span>
+                    }
+                  </td>
+                  <td class="data-table__col-total">{{ f.montant | number }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      }
+    </div>
+    <footer>
+      <button type="button" class="btn-secondary" (click)="fermer()">{{ 'TIERS_PAYANT.ANNULER' | translate }}</button>
+      <button type="button" class="btn-primary" [disabled]="!choix().size || working()" (click)="ajouter()">
+        <app-action-icon nom="check" />{{ 'TIERS_PAYANT.ENVELOPPES.AJOUTER_CHOIX' | translate: { nombre: choix().size } }}
+      </button>
+    </footer>
+  </div>
+</ng-template>
+
+<ng-template #paiement>
+  <form class="dlg" (ngSubmit)="regler()">
+    <header>
+      <h2>{{ 'TIERS_PAYANT.ENVELOPPES.ENREGISTRER_REGLEMENT' | translate }}</h2>
+      <p>{{ 'TIERS_PAYANT.RESTE' | translate }} : {{ enveloppe()?.reste | number }} DJF</p>
+    </header>
+    <div class="dlg__corps">
+      @if (error()) {
+        <p class="state-message state-message--error">{{ error()! | translate }}</p>
+      }
+      <div class="form-field">
+        <label for="montant">{{ 'TIERS_PAYANT.ENVELOPPES.MONTANT_REGLE' | translate }}</label>
+        <input id="montant" type="number" min="1" [max]="enveloppe()?.reste ?? null" name="montant" [(ngModel)]="reglement.montant" />
+      </div>
+      <div class="form-field">
+        <label for="moyen">{{ 'TIERS_PAYANT.ENVELOPPES.MOYEN' | translate }}</label>
+        <select id="moyen" name="typePaiement" [(ngModel)]="reglement.typePaiement">
+          <option value="">—</option>
+          @for (t of typesPaiement(); track t._id) {
+            <option [value]="t._id">{{ t.nom }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="reference">{{ 'TIERS_PAYANT.ENVELOPPES.REFERENCE' | translate }}</label>
+        <input id="reference" name="reference" [(ngModel)]="reglement.reference" />
+      </div>
+    </div>
+    <footer>
+      <button type="button" class="btn-secondary" (click)="fermer()">{{ 'TIERS_PAYANT.ANNULER' | translate }}</button>
+      <button type="submit" class="btn-primary" [disabled]="!reglement.montant || !reglement.typePaiement || working()">
+        <app-action-icon nom="check" />{{ 'TIERS_PAYANT.ENREGISTRER' | translate }}
+      </button>
+    </footer>
+  </form>
+</ng-template>

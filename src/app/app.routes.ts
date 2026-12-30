@@ -61,6 +61,11 @@ export const routes: Routes = [
         loadChildren: () => import('./ordonnances/ordonnances.routes').then((m) => m.ordonnancesRoutes),
       },
       {
+        path: 'tiers-payant',
+        canActivate: [moduleAccessGuard(ModuleName.CLIENTS)],
+        loadChildren: () => import('./tiers-payant/tiers-payant.routes').then((m) => m.tiersPayantRoutes),
+      },
+      {
         path: 'admin',
         canActivate: [moduleAccessGuard(ModuleName.ADMIN)],
         loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes),

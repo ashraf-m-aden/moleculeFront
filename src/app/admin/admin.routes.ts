@@ -8,6 +8,10 @@ import { ModuleName } from 'core/structure/module-access';
 // explicitement par cohérence avec le module referentiel, même si ici les deux ensembles de rôles
 // sont identiques.
 export const adminRoutes: Routes = [
+  {
+    path: 'journal',
+    loadComponent: () => import('./journal/journal-list.component').then((m) => m.JournalListComponent),
+  },
   { path: '', redirectTo: 'comptes', pathMatch: 'full' },
   {
     path: 'comptes',

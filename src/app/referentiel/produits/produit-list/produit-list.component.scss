@@ -1,0 +1,35 @@
+@use 'assets/scss/tokens' as *;
+
+td small {
+  display: block;
+  color: $color-text-secondary;
+}
+
+.puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.2rem;
+
+  span {
+    padding: 0.1rem 0.55rem;
+    font-size: 0.7rem;
+    color: $color-primary-dark;
+    background: $color-primary-lighter;
+    border-radius: $radius-full;
+  }
+
+  .ordo {
+    color: var(--color-warning-dark);
+    background: rgba(var(--color-warning-rgb), 0.14);
+  }
+
+  .indis {
+    color: var(--color-danger-dark);
+    background: rgba(var(--color-danger-rgb), 0.12);
+  }
+}
+
+.inactif td {
+  opacity: 0.55;
+}

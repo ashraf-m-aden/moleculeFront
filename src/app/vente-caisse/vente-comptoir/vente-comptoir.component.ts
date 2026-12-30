@@ -9,6 +9,7 @@ import { VenteService } from 'services/vente-caisse/vente.service';
 import { SessionCaisseService } from 'services/vente-caisse/session-caisse.service';
 import { VenteAttenteService, LigneCaisse, TicketEnAttente } from 'services/vente-caisse/vente-attente.service';
 import { AuthService } from 'services/core/auth.service';
+import { DelivranceComptoirService } from 'services/ordonnances/delivrance-comptoir.service';
 import { FeedbackService } from 'services/core/feedback.service';
 import { ConfirmService } from 'shared/confirm/confirm.service';
 import { Produit } from 'core/types/Produit';
@@ -20,6 +21,8 @@ import { hasAnyRole } from 'core/structure/role';
 import { ROLES_DISPENSATION } from 'core/structure/vente-caisse-roles';
 import { MOTIFS_LEVEE_ORDONNANCE } from 'core/structure/vente-caisse-motifs';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
+import { PriseEnChargeComponent } from './prise-en-charge/prise-en-charge.component';
+import { PriseEnCharge, aPayer, corpsPriseEnCharge, priseEnChargeValide, priseEnChargeVide } from './prise-en-charge/prise-en-charge';
 import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 interface LignePaiementCaisse {
@@ -42,7 +45,7 @@ interface LignePaiementCaisse {
 @Component({
   selector: 'app-vente-comptoir',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, ActionIconComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, PriseEnChargeComponent, AideBoutonComponent, ActionIconComponent],
   templateUrl: './vente-comptoir.component.html',
   styleUrl: './vente-comptoir.component.scss',
 })
@@ -57,6 +60,7 @@ export class VenteComptoirComponent {
   private readonly confirmService = inject(ConfirmService);
   readonly attente = inject(VenteAttenteService);
   private readonly router = inject(Router);
+  private readonly delivrance = inject(DelivranceComptoirService);
 
   @ViewChild('champScan') champScan?: ElementRef<HTMLInputElement>;
 
@@ -89,6 +93,8 @@ export class VenteComptoirComponent {
       next: (session) => {
         this.session.set(session);
         this.attente.charger(session._id);
+        // Après la session : sans caisse ouverte, les lignes attendent son ouverture.
+        this.lignes.push(...this.delivrance.prendre());
         this.venteService.listPagine({ sessionCaisse: session._id, limite: 1 }).subscribe((page) => {
           this.dernierTicket.set(page.items[0] ?? null);
         });
@@ -180,9 +186,30 @@ export class VenteComptoirComponent {
     return Math.round(this.lignes.reduce((somme, l) => somme + this.totalLigne(l), 0));
   }
 
-  /** Ordonnance obligatoire et aucun motif encore choisi — ligne comptée dans le total mais qui bloque F12. */
+  /** Ordonnance obligatoire, ni saisie ni motif — ligne comptée dans le total mais qui bloque F12. */
   ligneBloquee(ligne: LigneCaisse): boolean {
-    return ligne.produit.ordonnanceObligatoire && !ligne.motifOrdonnance.trim();
+    return ligne.produit.ordonnanceObligatoire && !ligne.ordonnance && !ligne.motifOrdonnance.trim();
+  }
+
+  /** Plus que ce que l'ordonnance laisse à délivrer. */
+  depasseOrdonnance(ligne: LigneCaisse): boolean {
+    return !!ligne.ordonnance && ligne.quantite > ligne.ordonnance.reste;
+  }
+
+  priseEnCharge: PriseEnCharge = priseEnChargeVide();
+
+  /** Ce que le client paie : le total moins l'organisme, rien pour une remise gratuite. */
+  aPayer(): number {
+    return aPayer(this.total(), this.priseEnCharge);
+  }
+
+  peutOffrir(): boolean {
+    return hasAnyRole(this.auth.user()?.roles ?? [], ...ROLES_DISPENSATION);
+  }
+
+  /** L'ordonnance que ce ticket délivre, le cas échéant. */
+  ordonnanceDuTicket(): LigneCaisse['ordonnance'] {
+    return this.lignes.find((l) => l.ordonnance)?.ordonnance;
   }
 
   /** Rôle de l'opérateur connecté non habilité à la dispensation — aucun motif ne débloque cette ligne, il faut un autre opérateur. */
@@ -242,7 +269,7 @@ export class VenteComptoirComponent {
     const ligne = this.paiements[index];
     if (!this.estEspeces(ligne.typePaiement)) return ligne.montant ?? 0;
     const dejaCouvert = this.paiements.slice(0, index).reduce((s, _p, i) => s + this.montantApplique(i), 0);
-    const resteAvant = Math.max(this.total() - dejaCouvert, 0);
+    const resteAvant = Math.max(this.aPayer() - dejaCouvert, 0);
     return Math.min(ligne.montantRecu ?? 0, resteAvant);
   }
 
@@ -258,7 +285,7 @@ export class VenteComptoirComponent {
   }
 
   resteAPayer(): number {
-    return this.total() - this.totalPaiements();
+    return this.aPayer() - this.totalPaiements();
   }
 
   /** Monnaie à rendre, tous moyens espèces confondus — affichée en bas une fois le dû couvert. */
@@ -277,13 +304,13 @@ export class VenteComptoirComponent {
     if (this.paiements.length === 0 || index !== this.paiements.length - 1) return;
     const derniere = this.paiements[this.paiements.length - 1];
     const resteAvant = this.paiements.slice(0, -1).reduce((s, _p, i) => s + this.montantApplique(i), 0);
-    derniere.montant = Math.max(this.total() - resteAvant, 0);
+    derniere.montant = Math.max(this.aPayer() - resteAvant, 0);
   }
 
   lignesValides(): boolean {
     return (
       this.lignes.length > 0 &&
-      this.lignes.every((l) => Number.isInteger(l.quantite) && l.quantite > 0 && !this.ligneBloquee(l) && !this.ligneNonHabilitee(l))
+      this.lignes.every((l) => Number.isInteger(l.quantite) && l.quantite > 0 && !this.depasseOrdonnance(l) && !this.ligneBloquee(l) && !this.ligneNonHabilitee(l))
     );
   }
 
@@ -298,31 +325,53 @@ export class VenteComptoirComponent {
     if (this.paiements.length === 0) {
       this.paiements.push({ typePaiement: '', montant: null, montantRecu: null });
     }
+    // Le ticket a pu changer depuis le choix de l'organisme.
+    const organisme = this.priseEnCharge.organisme;
+    if (organisme) this.priseEnCharge.montant = Math.round((this.total() * organisme.tauxPriseEnCharge) / 100);
     this.panneauPaiement.set(true);
   }
 
   peutValider(): boolean {
     return (
       this.lignesValides() &&
-      this.paiements.length > 0 &&
-      this.paiements.every((p) => p.typePaiement && (this.estEspeces(p.typePaiement) ? p.montantRecu != null && p.montantRecu >= 0 : p.montant != null && p.montant >= 0)) &&
-      this.totalPaiements() === this.total() &&
+      priseEnChargeValide(this.total(), this.priseEnCharge) &&
+      this.paiementsValides() &&
       !this.saving()
     );
   }
 
+  /** Rien à saisir quand l'organisme ou la gratuité couvre tout. */
+  private paiementsValides(): boolean {
+    if (this.aPayer() === 0) return true;
+    return (
+      this.paiements.length > 0 &&
+      this.paiements.every((p) => p.typePaiement && (this.estEspeces(p.typePaiement) ? p.montantRecu != null && p.montantRecu >= 0 : p.montant != null && p.montant >= 0)) &&
+      this.totalPaiements() === this.aPayer()
+    );
+  }
+
   valider(): void {
+    const ordonnance = this.ordonnanceDuTicket();
     const payload: VenteInput = {
+      ...(ordonnance ? { ordonnance: ordonnance.id } : {}),
       lignes: this.lignes.map((l) => ({
         produit: l.produit._id,
         quantite: l.quantite,
-        ...(l.produit.ordonnanceObligatoire ? { motifOrdonnance: l.motifOrdonnance } : {}),
+        ...(l.ordonnance
+          ? { ligneOrdonnance: l.ordonnance.ligneId, substitutionMotif: l.ordonnance.substitutionMotif }
+          : l.produit.ordonnanceObligatoire
+            ? { motifOrdonnance: l.motifOrdonnance }
+            : {}),
       })),
-      paiements: this.paiements.map((p, index) => ({
-        typePaiement: p.typePaiement,
-        montant: Number(this.montantApplique(index)),
-        ...(p.montantRecu != null ? { montantRecu: Number(p.montantRecu) } : {}),
-      })),
+      paiements:
+        this.aPayer() === 0
+          ? []
+          : this.paiements.map((p, index) => ({
+              typePaiement: p.typePaiement,
+              montant: Number(this.montantApplique(index)),
+              ...(p.montantRecu != null ? { montantRecu: Number(p.montantRecu) } : {}),
+            })),
+      ...corpsPriseEnCharge(this.priseEnCharge),
     };
 
     this.saving.set(true);
@@ -352,6 +401,7 @@ export class VenteComptoirComponent {
     this.attente.ajouter({ lignes: this.lignes, total: this.total(), utilisateur: this.auth.user()?.name ?? '' });
     this.lignes = [];
     this.paiements = [];
+    this.priseEnCharge = priseEnChargeVide();
     this.feedback.succes('VENTE_CAISSE.COMPTOIR.ATTENTE.SUCCES_MISE_DE_COTE');
     this.focusScan();
   }
@@ -398,6 +448,7 @@ export class VenteComptoirComponent {
         if (ok) {
           this.lignes = [];
           this.paiements = [];
+          this.priseEnCharge = priseEnChargeVide();
           this.focusScan();
         }
       });

@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { MatDialogRef } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
 import { OrdonnanceService } from 'services/ordonnances/ordonnance.service';
 import { ProduitService } from 'services/referentiel/produit.service';
@@ -9,7 +9,6 @@ import { FeedbackService } from 'services/core/feedback.service';
 import { OrdonnanceInput, LigneOrdonnanceInput } from 'core/types/Ordonnance';
 import { Produit } from 'core/types/Produit';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
-import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 function modeleVide(): OrdonnanceInput {
@@ -36,14 +35,15 @@ function modeleVide(): OrdonnanceInput {
 @Component({
   selector: 'app-ordonnance-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, ActionIconComponent],
   templateUrl: './ordonnance-form.component.html',
+  styleUrls: ['../../../shared/styles/ecrans.scss', './ordonnance-form.component.scss'],
 })
 export class OrdonnanceFormComponent {
   private readonly ordonnanceService = inject(OrdonnanceService);
   private readonly produitService = inject(ProduitService);
   private readonly feedback = inject(FeedbackService);
-  private readonly router = inject(Router);
+  private readonly dialogRef = inject(MatDialogRef<OrdonnanceFormComponent>);
 
   readonly produits = signal<Produit[]>([]);
   readonly saving = signal(false);
@@ -76,6 +76,10 @@ export class OrdonnanceFormComponent {
     return this.produits().filter((p) => p._id !== produit._id && p.groupeGenerique === produit.groupeGenerique);
   }
 
+  fermer(): void {
+    this.dialogRef.close();
+  }
+
   submit(): void {
     this.saving.set(true);
     this.error.set(null);
@@ -83,7 +87,7 @@ export class OrdonnanceFormComponent {
     this.ordonnanceService.creer(this.modele).subscribe({
       next: (ordonnance) => {
         this.feedback.succes('ORDONNANCES.FORM.SUCCES_CREATION');
-        this.router.navigate(['/ordonnances', ordonnance._id]);
+        this.dialogRef.close(ordonnance);
       },
       error: (err) => {
         this.saving.set(false);

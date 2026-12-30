@@ -10,6 +10,7 @@ import { hasAnyRole } from 'core/structure/role';
 import { ROLES_ANNULATION_VENTE } from 'core/structure/vente-caisse-roles';
 import { Vente, LigneVente, ProduitLigneVente, PaiementVente, LotLigneVente } from 'core/types/Vente';
 import { TypePaiement } from 'core/types/TypePaiement';
+import { CHAMPS_PRISE_EN_CHARGE, LIBELLES_CHAMPS } from 'core/types/TiersPayant';
 import { Parametre } from 'core/types/Parametre';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
 import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
@@ -52,6 +53,14 @@ export class VenteDetailComponent {
 
   nomProduit(ligne: LigneVente): string {
     return typeof ligne.produit === 'string' ? ligne.produit : (ligne.produit as ProduitLigneVente).nom;
+  }
+
+  readonly champsPec = CHAMPS_PRISE_EN_CHARGE;
+  readonly libellesPec = LIBELLES_CHAMPS;
+
+  nomOrganisme(vente: Vente): string {
+    const organisme = vente.tiersPayant?.organisme;
+    return typeof organisme === 'object' ? organisme.nom : '';
   }
 
   nomTypePaiement(paiement: PaiementVente): string {

@@ -1,8 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
+import { MatDialog } from '@angular/material/dialog';
+import { OrdonnanceFormComponent } from '../ordonnance-form/ordonnance-form.component';
 import { OrdonnanceService } from 'services/ordonnances/ordonnance.service';
 import { STATUT_ORDONNANCE_LABELS, STATUT_ORDONNANCE_BADGE, STATUT_ORDONNANCE_OPTIONS } from 'core/structure/ordonnance-labels';
 import { Ordonnance, StatutOrdonnance } from 'core/types/Ordonnance';
@@ -17,9 +20,17 @@ const LIMITE_PAR_PAGE_DEFAUT = 50;
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './ordonnance-list.component.html',
+  styleUrls: ['../../../shared/styles/ecrans.scss', './ordonnance-list.component.scss'],
 })
 export class OrdonnanceListComponent {
   private readonly ordonnanceService = inject(OrdonnanceService);
+
+  private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
+
+  readonly etats = ['', 'ouverte', 'soldee'] as const;
+  /** Nombre d'ordonnances par statut, avec les autres filtres en cours. */
+  readonly nombres = signal<Record<string, number>>({});
 
   readonly statutLabels = STATUT_ORDONNANCE_LABELS;
   readonly statutBadge = STATUT_ORDONNANCE_BADGE;
@@ -39,6 +50,41 @@ export class OrdonnanceListComponent {
 
   constructor() {
     this.charger();
+  }
+
+  filtrerStatut(statut: string): void {
+    this.filtreStatut = statut;
+    this.rechercher();
+  }
+
+  nouvelle(): void {
+    this.dialog
+      .open(OrdonnanceFormComponent, { width: '860px', maxWidth: '96vw', autoFocus: 'first-tabbable' })
+      .afterClosed()
+      .subscribe((ordonnance?: Ordonnance) => {
+        if (ordonnance) this.router.navigate(['/ordonnances', ordonnance._id]);
+      });
+  }
+
+  progres(o: Ordonnance): number {
+    const prescrit = o.lignes.reduce((s, l) => s + l.quantitePrescrite, 0);
+    const reste = o.lignes.reduce((s, l) => s + l.resteADelivrer, 0);
+    return prescrit ? Math.round(((prescrit - reste) / prescrit) * 100) : 0;
+  }
+
+  private compter(): void {
+    for (const etat of this.etats) {
+      this.ordonnanceService
+        .listPagine({
+          patient: this.recherchePatient || undefined,
+          statut: etat || undefined,
+          dateDebut: this.filtreDateDebut || undefined,
+          dateFin: this.filtreDateFin || undefined,
+          page: 1,
+          limite: 1,
+        })
+        .subscribe(({ total }) => this.nombres.update((n) => ({ ...n, [etat]: total })));
+    }
   }
 
   changerPage(page: number): void {
@@ -68,6 +114,7 @@ export class OrdonnanceListComponent {
   charger(): void {
     this.loading.set(true);
     this.error.set(null);
+    this.compter();
 
     this.ordonnanceService
       .listPagine({

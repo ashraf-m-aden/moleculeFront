@@ -59,6 +59,25 @@
         </div>
       </fieldset>
 
+      <fieldset class="form-section">
+        <legend>{{ 'PARAMETRES.CENTRE.SECTION_MENTIONS' | translate }}</legend>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>{{ 'PARAMETRES.CENTRE.NIF' | translate }}</label>
+            <input type="text" name="nif" [(ngModel)]="nif" />
+          </div>
+          <div class="form-field">
+            <label>{{ 'PARAMETRES.CENTRE.BANQUE_NOM' | translate }}</label>
+            <input type="text" name="banqueNom" [(ngModel)]="banqueNom" />
+          </div>
+          <div class="form-field">
+            <label>{{ 'PARAMETRES.CENTRE.BANQUE_COMPTE' | translate }}</label>
+            <input type="text" name="banqueCompte" [(ngModel)]="banqueCompte" />
+          </div>
+        </div>
+        <p class="state-message">{{ 'PARAMETRES.CENTRE.MENTIONS_AIDE' | translate }}</p>
+      </fieldset>
+
       <div class="form-actions">
         <button class="btn-primary" type="button" [disabled]="saving()" (click)="enregistrer()">
           <app-action-icon nom="check" />{{ 'PARAMETRES.CENTRE.SUBMIT' | translate }}

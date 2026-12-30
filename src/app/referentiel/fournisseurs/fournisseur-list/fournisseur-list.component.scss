@@ -1,0 +1,39 @@
+@use 'assets/scss/tokens' as *;
+
+.cartes {
+  margin-bottom: 1.25rem;
+}
+
+.inactif {
+  opacity: 0.6;
+}
+
+.fiche {
+  margin: 0;
+  font-size: 0.85rem;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0;
+  }
+
+  dt {
+    color: $color-text-secondary;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.carte__pied {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid $color-gray-200;
+}

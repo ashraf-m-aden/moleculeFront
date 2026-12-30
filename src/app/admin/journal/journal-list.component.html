@@ -1,0 +1,79 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'ADMIN.JOURNAL.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'ADMIN.JOURNAL.AIDE.TITRE' | translate"
+        [paragraphes]="['ADMIN.JOURNAL.AIDE.P1' | translate, 'ADMIN.JOURNAL.AIDE.P2' | translate]"
+      />
+    </h1>
+  </div>
+
+  <form class="barre" (ngSubmit)="rechercher()">
+    <label class="large">
+      {{ 'ADMIN.JOURNAL.CHERCHER' | translate }}
+      <input type="search" name="q" [(ngModel)]="filtre.q" />
+    </label>
+    <label>
+      {{ 'ADMIN.JOURNAL.MODULE' | translate }}
+      <select name="module" [(ngModel)]="filtre.module" (change)="rechercher()">
+        <option value="">{{ 'ADMIN.JOURNAL.TOUS' | translate }}</option>
+        @for (m of modules; track m[0]) {
+          <option [value]="m[0]">{{ m[1] }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      {{ 'ADMIN.JOURNAL.QUI' | translate }}
+      <select name="utilisateur" [(ngModel)]="filtre.utilisateur" (change)="rechercher()">
+        <option value="">{{ 'ADMIN.JOURNAL.TOUS' | translate }}</option>
+        @for (a of acteurs(); track a._id) {
+          <option [value]="a._id">{{ a.nom }}</option>
+        }
+      </select>
+    </label>
+    <label>{{ 'SHARED.FILTRES.DATE_DU' | translate }}<input type="date" name="dateDebut" [(ngModel)]="filtre.dateDebut" (change)="rechercher()" /></label>
+    <label>{{ 'SHARED.FILTRES.DATE_AU' | translate }}<input type="date" name="dateFin" [(ngModel)]="filtre.dateFin" (change)="rechercher()" /></label>
+    <button class="btn-secondary" type="submit"><app-action-icon nom="search" />{{ 'ADMIN.JOURNAL.CHERCHER' | translate }}</button>
+  </form>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error()! | translate }}</p>
+  }
+
+  @if (loading() && entrees().length === 0) {
+    <p class="state-message">…</p>
+  } @else if (entrees().length === 0) {
+    <div class="vide"><strong>{{ 'ADMIN.JOURNAL.VIDE' | translate }}</strong></div>
+  } @else {
+    <section class="panneau">
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ 'ADMIN.JOURNAL.QUAND' | translate }}</th>
+              <th>{{ 'ADMIN.JOURNAL.QUI' | translate }}</th>
+              <th>{{ 'ADMIN.JOURNAL.MODULE' | translate }}</th>
+              <th>{{ 'ADMIN.JOURNAL.ACTION' | translate }}</th>
+              <th>{{ 'ADMIN.JOURNAL.OBJET' | translate }}</th>
+              <th>{{ 'ADMIN.JOURNAL.DETAIL' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of entrees(); track e._id) {
+              <tr>
+                <td>{{ e.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+                <td [title]="roles(e)">{{ e.nom }}</td>
+                <td><span class="badge badge--muted">{{ libelles[e.module] ?? e.module }}</span></td>
+                <td><strong>{{ e.action }}</strong></td>
+                <td>{{ e.objet || '—' }}</td>
+                <td>{{ e.detail }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" [limite]="limite()" (pageChange)="changerPage($event)" (limiteChange)="changerLimite($event)" />
+  }
+</div>

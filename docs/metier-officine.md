@@ -405,6 +405,11 @@ fermeture.
 - **Fermeture** : comptage physique par moyen de paiement → comparaison au théorique → **écart**
   justifié si au-delà d'une tolérance.
 
+- **Théorique attendu** : ventes de la session, moins les remboursements faits depuis cette caisse,
+  **plus le fond d'ouverture pour les espèces** (le tiroir se compte en entier).
+- **Annulation d'une vente dont la session est fermée** : la session fermée ne bouge pas, l'argent sort
+  de la caisse de la personne qui annule. Elle doit avoir une session ouverte.
+  *(à confirmer avec le titulaire)*
 Plusieurs sessions sont ouvertes en parallèle sur plusieurs postes ; l'écart doit être imputable à un
 opérateur précis, ce qui est impossible avec une caisse unique partagée. Une session non fermée en fin
 de journée est une alerte.
@@ -731,3 +736,22 @@ de données, pas seulement l'interface.
 22. **Qui peut lever un blocage ordonnance** : un adjoint seul, ou le titulaire pour certaines
     classes de produits ? Les stupéfiants sortent du mécanisme — §9.3 impose un blocage dur, non
     levable.
+
+**Décision (§9.2)** : une délivrance d'ordonnance est toujours une vente au comptoir. La quantité
+délivrée est la quantité vendue ; annuler la vente annule la délivrance.
+
+**Décisions tiers payant et gratuité (§10.2)** :
+- Convention réduite à un taux par organisme ; la part proposée peut être baissée au comptoir
+  (plafond), jamais augmentée. Plafonds et produits exclus non modélisés *(à confirmer)*.
+- Références demandées (bénéficiaire, matricule, n° de prise en charge, n° de bon) : chaque
+  organisme règle chacune en « non demandé », « facultatif » ou « obligatoire » (par défaut :
+  bénéficiaire obligatoire, le reste facultatif).
+- Chaque vente prise en charge est une facture. Les factures sont soumises à un organisme dans une
+  enveloppe nommée ; on en ajoute ou retire tant qu'elle n'est pas soldée, sans descendre sous le déjà
+  réglé. Règlements partiels possibles ; une facture est recouvrée quand son enveloppe est soldée. Une
+  vente en enveloppe ne s'annule qu'après en avoir été retirée.
+- Une facture refusée par l'organisme sort de l'enveloppe avec un motif et reste « refusée » tant qu'elle
+  n'est pas remise dans une enveloppe.
+- NIF et coordonnées bancaires de l'officine : saisis dans les Paramètres, portés sur la facture des
+  seuls organismes pour lesquels ils sont activés.
+- Remise gratuite : tout rôle habilité à dispenser, motif obligatoire, sur le ticket entier.

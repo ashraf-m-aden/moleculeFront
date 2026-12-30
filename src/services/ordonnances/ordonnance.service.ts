@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from 'environments/environment';
-import { Ordonnance, OrdonnanceInput, DelivranceInput, StatutOrdonnance } from 'core/types/Ordonnance';
+import { Ordonnance, OrdonnanceInput, StatutOrdonnance } from 'core/types/Ordonnance';
 import { Page } from 'core/types/Page';
 
 @Injectable({ providedIn: 'root' })
@@ -36,11 +36,6 @@ export class OrdonnanceService {
 
   get(id: string): Observable<Ordonnance> {
     return this.http.get<Ordonnance>(`${this.baseUrl}/${id}`);
-  }
-
-  /** Enregistre une ou plusieurs délivrances (partielles ou complètes) sur le cycle courant — toutes validées avant d'en appliquer aucune. */
-  delivrer(id: string, lignes: DelivranceInput[]): Observable<Ordonnance> {
-    return this.http.post<Ordonnance>(`${this.baseUrl}/${id}/delivrer`, { lignes });
   }
 
   /** Ouvre un nouveau cycle — refusé (409) si épuisé ou trop précoce. */

@@ -1,0 +1,161 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'TIERS_PAYANT.FACTURES.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'TIERS_PAYANT.FACTURES.AIDE.TITRE' | translate"
+        [paragraphes]="['TIERS_PAYANT.FACTURES.AIDE.P1' | translate, 'TIERS_PAYANT.FACTURES.AIDE.P2' | translate]"
+      />
+    </h1>
+  </div>
+
+  <form class="barre" (ngSubmit)="recuperer()">
+    <label class="large">
+      {{ 'TIERS_PAYANT.ORGANISME' | translate }}
+      <select name="organisme" [(ngModel)]="recherche.organisme">
+        <option value="">{{ 'TIERS_PAYANT.FACTURES.CHOISIR' | translate }}</option>
+        @for (o of organismes(); track o._id) {
+          <option [value]="o._id">{{ o.nom }}</option>
+        }
+      </select>
+    </label>
+    <label>{{ 'SHARED.FILTRES.DATE_DU' | translate }}<input type="date" name="dateDebut" [(ngModel)]="recherche.dateDebut" /></label>
+    <label>{{ 'SHARED.FILTRES.DATE_AU' | translate }}<input type="date" name="dateFin" [(ngModel)]="recherche.dateFin" /></label>
+    <button type="submit" class="btn-primary" [disabled]="!recherche.organisme">
+      <app-action-icon nom="search" />{{ 'TIERS_PAYANT.FACTURES.RECUPERER' | translate }}
+    </button>
+    <div class="raccourcis">
+      <button type="button" [disabled]="!recherche.organisme" (click)="periode(0)">{{ 'TIERS_PAYANT.FACTURES.CE_MOIS' | translate }}</button>
+      <button type="button" [disabled]="!recherche.organisme" (click)="periode(-1)">{{ 'TIERS_PAYANT.FACTURES.MOIS_DERNIER' | translate }}</button>
+    </div>
+  </form>
+
+  @if (error()) {
+    <p class="state-message state-message--error">{{ error()! | translate }}</p>
+  }
+
+  @if (factures() === null) {
+    <div class="vide">
+      <strong>{{ 'TIERS_PAYANT.FACTURES.AUCUNE_RECHERCHE' | translate }}</strong>
+      {{ 'TIERS_PAYANT.FACTURES.INVITE' | translate }}
+    </div>
+  } @else {
+    <div class="tuiles">
+      @for (e of etats; track e) {
+        <button type="button" class="tuile" [class.attente]="e === 'attente'" [class.refus]="e === 'refusees'" [class.solde]="e === 'recouvrees'" [class.actif]="etat() === e" (click)="changerEtat(e)">
+          <span>{{ 'TIERS_PAYANT.FACTURES.ETATS.' + e | translate }}</span>
+          <strong>{{ somme(filtrer(e)) | number }}</strong>
+          <small>{{ 'TIERS_PAYANT.FACTURES.NOMBRE' | translate: { nombre: filtrer(e).length } }}</small>
+        </button>
+      }
+    </div>
+
+    @if (affichees().length === 0) {
+      <div class="vide"><strong>{{ 'TIERS_PAYANT.FACTURES.VIDE' | translate }}</strong></div>
+    } @else {
+      <section class="panneau">
+        <header>
+          <h2>{{ nomOrganisme() }}</h2>
+          @if (peutEcrire()) {
+            <div class="actions">
+              <span>{{ 'TIERS_PAYANT.FACTURES.SELECTION' | translate: { nombre: choix().size, total: (totalChoisi() | number) } }}</span>
+              <button type="button" class="btn-primary" [disabled]="!choix().size" (click)="ranger()">
+                <app-action-icon nom="package" />{{ 'TIERS_PAYANT.FACTURES.METTRE' | translate }}
+              </button>
+            </div>
+          }
+        </header>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                @if (peutEcrire()) {
+                  <th class="coche">
+                    <input type="checkbox" [attr.aria-label]="'TIERS_PAYANT.FACTURES.TOUT' | translate" [disabled]="!disponibles().length" [checked]="disponibles().length > 0 && choix().size === disponibles().length" (change)="toutBasculer()" />
+                  </th>
+                }
+                <th>{{ 'TIERS_PAYANT.FACTURES.DATE' | translate }}</th>
+                <th>{{ 'TIERS_PAYANT.FACTURES.VENTE' | translate }}</th>
+                <th>{{ 'VENTE_CAISSE.COMPTOIR.PEC.BENEFICIAIRE' | translate }}</th>
+                <th>{{ 'TIERS_PAYANT.FACTURES.TOTAL_VENTE' | translate }}</th>
+                <th>{{ 'TIERS_PAYANT.FACTURES.PART' | translate }}</th>
+                <th>{{ 'TIERS_PAYANT.ENVELOPPES.UNE' | translate }}</th>
+                <th>{{ 'TIERS_PAYANT.STATUT' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of affichees(); track f.vente) {
+                <tr [class.choisie]="choix().has(f.vente)">
+                  @if (peutEcrire()) {
+                    <td class="coche">
+                      @if (!f.enveloppe) {
+                        <input type="checkbox" [attr.aria-label]="'#' + f.numeroVente" [checked]="choix().has(f.vente)" (change)="basculer(f.vente)" />
+                      }
+                    </td>
+                  }
+                  <td>{{ f.dateVente | date: 'dd/MM/yyyy' }}</td>
+                  <td><a [routerLink]="['/vente-caisse/ventes', f.vente]">#{{ f.numeroVente }}</a></td>
+                  <td>{{ f.beneficiaire || f.matricule || '—' }}</td>
+                  <td class="data-table__col-total">{{ f.totalVente | number }}</td>
+                  <td class="data-table__col-total"><strong>{{ f.montant | number }}</strong></td>
+                  <td>
+                    @if (f.enveloppe; as e) {
+                      <a [routerLink]="['/tiers-payant/enveloppes', e._id]">{{ e.nom }}</a>
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td>
+                    @if (f.refus) {
+                      <span class="badge badge--danger">{{ 'TIERS_PAYANT.FACTURES.ETATS.refusee' | translate }}</span>
+                      <small class="motif">{{ f.refus.motif }}</small>
+                    } @else {
+                      <span class="badge" [class]="f.recouvree ? 'badge badge--success' : 'badge badge--warning'">
+                        {{ 'TIERS_PAYANT.FACTURES.ETATS.' + (f.recouvree ? 'recouvree' : 'en_attente') | translate }}
+                      </span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>
+
+<ng-template #rangement>
+  <form class="dlg" (ngSubmit)="mettreEnEnveloppe()">
+    <header>
+      <h2>{{ 'TIERS_PAYANT.FACTURES.METTRE' | translate }}</h2>
+      <p>{{ nomOrganisme() }} · {{ 'TIERS_PAYANT.FACTURES.SELECTION' | translate: { nombre: choix().size, total: (totalChoisi() | number) } }}</p>
+    </header>
+    <div class="dlg__corps">
+      @if (error()) {
+        <p class="state-message state-message--error">{{ error()! | translate }}</p>
+      }
+      <div class="form-field">
+        <label for="cible">{{ 'TIERS_PAYANT.ENVELOPPES.UNE' | translate }}</label>
+        <select id="cible" name="cible" [(ngModel)]="cible">
+          <option value="">{{ 'TIERS_PAYANT.ENVELOPPES.NOUVELLE' | translate }}</option>
+          @for (e of enveloppes(); track e._id) {
+            <option [value]="e._id">{{ e.nom }}</option>
+          }
+        </select>
+      </div>
+      @if (!cible) {
+        <div class="form-field">
+          <label for="nom-enveloppe">{{ 'TIERS_PAYANT.ENVELOPPES.NOM' | translate }}</label>
+          <input id="nom-enveloppe" name="nom" [(ngModel)]="nom" />
+        </div>
+      }
+    </div>
+    <footer>
+      <button type="button" class="btn-secondary" (click)="fermer()">{{ 'TIERS_PAYANT.ANNULER' | translate }}</button>
+      <button type="submit" class="btn-primary" [disabled]="(!cible && !nom.trim()) || working()">
+        <app-action-icon nom="check" />{{ 'TIERS_PAYANT.ENREGISTRER' | translate }}
+      </button>
+    </footer>
+  </form>
+</ng-template>

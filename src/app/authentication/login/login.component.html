@@ -43,9 +43,9 @@
       </button>
     </form>
 
-    @if (!estProduction) {
+    @if (comptesProposes) {
       <div class="login-dev">
-        <p class="login-dev__label">{{ 'AUTH.DEV_QUICK_LOGIN' | translate }}</p>
+        <p class="login-dev__label">{{ (demo ? 'AUTH.DEMO_COMPTES' : 'AUTH.DEV_QUICK_LOGIN') | translate }}</p>
         <div class="login-dev__grid">
           @for (role of rolesDev; track role.value) {
             <button

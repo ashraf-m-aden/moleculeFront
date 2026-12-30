@@ -1,0 +1,46 @@
+<div class="pec">
+  <div class="pec__modes" role="group">
+    <button type="button" [class.actif]="valeur.mode === 'aucune'" (click)="changerMode('aucune')">
+      {{ 'VENTE_CAISSE.COMPTOIR.PEC.AUCUNE' | translate }}
+    </button>
+    <button type="button" [class.actif]="valeur.mode === 'organisme'" (click)="changerMode('organisme')">
+      {{ 'VENTE_CAISSE.COMPTOIR.PEC.ORGANISME' | translate }}
+    </button>
+    @if (peutOffrir) {
+      <button type="button" [class.actif]="valeur.mode === 'gratuit'" (click)="changerMode('gratuit')">
+        {{ 'VENTE_CAISSE.COMPTOIR.PEC.GRATUIT' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (valeur.mode === 'organisme') {
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="pec-organisme">{{ 'VENTE_CAISSE.COMPTOIR.PEC.ORGANISME' | translate }}</label>
+        <select id="pec-organisme" name="pecOrganisme" [ngModel]="valeur.organisme?._id ?? ''" (ngModelChange)="choisir($event)">
+          <option value="">—</option>
+          @for (o of organismes(); track o._id) {
+            <option [value]="o._id">{{ o.nom }} ({{ o.tauxPriseEnCharge }} %)</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="pec-montant">{{ 'VENTE_CAISSE.COMPTOIR.PEC.PART' | translate }}</label>
+        <input id="pec-montant" type="number" min="1" name="pecMontant" [(ngModel)]="valeur.montant" />
+      </div>
+      @if (valeur.organisme) {
+        @for (champ of champsDemandes(); track champ) {
+          <div class="form-field">
+            <label [for]="'pec-' + champ">{{ libelles[champ] | translate }}</label>
+            <input [id]="'pec-' + champ" type="text" [name]="'pec-' + champ" [(ngModel)]="valeur[champ]" />
+          </div>
+        }
+      }
+    </div>
+  } @else if (valeur.mode === 'gratuit') {
+    <div class="form-field">
+      <label for="pec-motif">{{ 'VENTE_CAISSE.COMPTOIR.PEC.MOTIF' | translate }}</label>
+      <input id="pec-motif" type="text" name="pecMotif" [(ngModel)]="valeur.motif" />
+    </div>
+  }
+</div>

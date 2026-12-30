@@ -336,3 +336,18 @@
     display: none;
   }
 }
+
+.sidebar__version {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  opacity: 0.55;
+}
+
+.sidebar__demo {
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}

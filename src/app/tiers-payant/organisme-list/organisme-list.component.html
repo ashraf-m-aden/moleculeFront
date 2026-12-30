@@ -1,0 +1,144 @@
+<div class="page">
+  <div class="page-header">
+    <h1>
+      {{ 'TIERS_PAYANT.ORGANISMES.TITLE' | translate }}
+      <app-aide-bouton
+        [titre]="'TIERS_PAYANT.ORGANISMES.AIDE.TITRE' | translate"
+        [paragraphes]="['TIERS_PAYANT.ORGANISMES.AIDE.P1' | translate, 'TIERS_PAYANT.ORGANISMES.AIDE.P2' | translate]"
+      />
+    </h1>
+    @if (peutEcrire()) {
+      <button type="button" class="btn-primary" (click)="ouvrir()">
+        <app-action-icon nom="plus" />{{ 'TIERS_PAYANT.ORGANISMES.NOUVEAU' | translate }}
+      </button>
+    }
+  </div>
+
+  <div class="tuiles">
+    <div class="tuile">
+      <span>{{ 'TIERS_PAYANT.ORGANISMES.PARTENAIRES' | translate }}</span>
+      <strong>{{ actifs() }}</strong>
+    </div>
+    <div class="tuile attente">
+      <span>{{ 'TIERS_PAYANT.ORGANISMES.A_FACTURER' | translate }}</span>
+      <strong>{{ aFacturer() | number }}</strong>
+    </div>
+    <div class="tuile solde">
+      <span>{{ 'TIERS_PAYANT.ORGANISMES.A_ENCAISSER' | translate }}</span>
+      <strong>{{ aEncaisser() | number }}</strong>
+    </div>
+  </div>
+
+  <div class="barre">
+    <label class="large">
+      {{ 'TIERS_PAYANT.ORGANISMES.CHERCHER' | translate }}
+      <input type="search" name="filtre" [ngModel]="filtre()" (ngModelChange)="filtre.set($event)" />
+    </label>
+  </div>
+
+  @if (visibles().length === 0) {
+    <div class="vide"><strong>{{ 'TIERS_PAYANT.ORGANISMES.VIDE' | translate }}</strong></div>
+  } @else {
+    <div class="cartes">
+      @for (o of visibles(); track o._id) {
+        <article class="carte" [class.inactif]="!o.enabled">
+          <div class="carte__tete">
+            <div>
+              <h3>{{ o.nom }}</h3>
+              <p>{{ o.contact || '—' }}@if (o.telephone) { · {{ o.telephone }} }</p>
+            </div>
+            <div class="taux">{{ o.tauxPriseEnCharge }}<small>%</small></div>
+          </div>
+          <dl class="carte__montants">
+            <div>
+              <dt>{{ 'TIERS_PAYANT.ORGANISMES.A_FACTURER' | translate }}</dt>
+              <dd>{{ soldes()[o._id]?.aFacturer ?? 0 | number }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'TIERS_PAYANT.ORGANISMES.A_ENCAISSER' | translate }}</dt>
+              <dd>{{ soldes()[o._id]?.aEncaisser ?? 0 | number }}</dd>
+            </div>
+          </dl>
+          <div class="puces">
+            @for (champ of demandes(o); track champ) {
+              <span>{{ libelles[champ] | translate }}{{ o.champs[champ] === 'obligatoire' ? ' *' : '' }}</span>
+            }
+          </div>
+          <div class="carte__pied">
+            <span class="badge" [class]="o.enabled ? 'badge badge--success' : 'badge badge--muted'">
+              {{ (o.enabled ? 'TIERS_PAYANT.ORGANISMES.ACTIF' : 'TIERS_PAYANT.ORGANISMES.INACTIF') | translate }}
+            </span>
+            <a class="btn-secondary" routerLink="/tiers-payant/factures" [queryParams]="{ organisme: o._id }">
+              <app-action-icon nom="eye" />{{ 'TIERS_PAYANT.ORGANISMES.SES_FACTURES' | translate }}
+            </a>
+            @if (peutEcrire()) {
+              <button type="button" class="btn-secondary" (click)="ouvrir(o)">
+                <app-action-icon nom="edit" />{{ 'TIERS_PAYANT.MODIFIER' | translate }}
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>
+
+<ng-template #formulaire>
+  <form class="dlg" #form="ngForm" (ngSubmit)="enregistrer()">
+    <header>
+      <h2>{{ (edition ? 'TIERS_PAYANT.ORGANISMES.MODIFIER_TITRE' : 'TIERS_PAYANT.ORGANISMES.NOUVEAU') | translate }}</h2>
+    </header>
+    <div class="dlg__corps">
+      @if (error()) {
+        <p class="state-message state-message--error">{{ error()! | translate }}</p>
+      }
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="nom">{{ 'TIERS_PAYANT.ORGANISMES.NOM' | translate }}</label>
+          <input id="nom" name="nom" required [(ngModel)]="saisie.nom" />
+        </div>
+        <div class="form-field">
+          <label for="taux">{{ 'TIERS_PAYANT.ORGANISMES.TAUX' | translate }}</label>
+          <input id="taux" name="taux" type="number" min="1" max="100" required [(ngModel)]="saisie.tauxPriseEnCharge" />
+        </div>
+        <div class="form-field">
+          <label for="contact">{{ 'TIERS_PAYANT.ORGANISMES.CONTACT' | translate }}</label>
+          <input id="contact" name="contact" [(ngModel)]="saisie.contact" />
+        </div>
+        <div class="form-field">
+          <label for="telephone">{{ 'TIERS_PAYANT.ORGANISMES.TELEPHONE' | translate }}</label>
+          <input id="telephone" name="telephone" [(ngModel)]="saisie.telephone" />
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="adresse">{{ 'TIERS_PAYANT.ORGANISMES.ADRESSE' | translate }}</label>
+        <input id="adresse" name="adresse" [(ngModel)]="saisie.adresse" />
+      </div>
+
+      <h3>{{ 'TIERS_PAYANT.ORGANISMES.REFERENCES' | translate }}</h3>
+      @for (champ of champs; track champ) {
+        <div class="reglage">
+          <span>{{ libelles[champ] | translate }}</span>
+          <div class="segments" role="group" [attr.aria-label]="libelles[champ] | translate">
+            @for (r of reglagesPossibles; track r) {
+              <button type="button" [class.actif]="saisie.champs[champ] === r" [attr.aria-pressed]="saisie.champs[champ] === r" (click)="saisie.champs[champ] = r">
+                {{ 'TIERS_PAYANT.ORGANISMES.REGLAGES.' + r | translate }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <h3>{{ 'TIERS_PAYANT.ORGANISMES.MENTIONS' | translate }}</h3>
+      <label class="case"><input type="checkbox" name="mentionNif" [(ngModel)]="saisie.mentions!.nif" />{{ 'TIERS_PAYANT.ORGANISMES.MENTION_NIF' | translate }}</label>
+      <label class="case"><input type="checkbox" name="mentionBanque" [(ngModel)]="saisie.mentions!.banque" />{{ 'TIERS_PAYANT.ORGANISMES.MENTION_BANQUE' | translate }}</label>
+      <label class="case"><input type="checkbox" name="enabled" [(ngModel)]="saisie.enabled" />{{ 'TIERS_PAYANT.ORGANISMES.ACTIF' | translate }}</label>
+    </div>
+    <footer>
+      <button type="button" class="btn-secondary" (click)="fermer()">{{ 'TIERS_PAYANT.ANNULER' | translate }}</button>
+      <button type="submit" class="btn-primary" [disabled]="form.invalid || working()">
+        <app-action-icon nom="check" />{{ 'TIERS_PAYANT.ENREGISTRER' | translate }}
+      </button>
+    </footer>
+  </form>
+</ng-template>

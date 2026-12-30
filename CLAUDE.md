@@ -1647,6 +1647,10 @@ module `ordonnances` pour le détail du modèle/contrat HTTP.
   la saisie de délivrance inline (apparition conditionnelle du `<select>` de substitution/motif) et le
   rendu de la barre de progression.
 
+**Écran des alertes (présentation actuelle)** : par défaut « À traiter » (`statut=active` = nouvelle + vue),
+tuiles par criticité (`GET /alertes/repartition`, appelé après la liste car seule la liste relance la
+détection), tri par gravité côté serveur (un tri sur le libellé rangeait « basse » avant « haute »).
+
 ## Filtres de liste — tous les écrans à tableau
 
 Demandé explicitement par l'utilisateur après une critique ("propose-moi des filtres utilisables"
@@ -1739,3 +1743,40 @@ et toute décision de récupération/adaptation de code Totalis se note dans `re
 provisionnement vit dans le mono repo Totalis (`hms-provisioning`, application `molecule`) : un front, un
 backend et une base `db_<établissement>` par officine, à la même adresse (`/api/` vers le backend).
 Le build du conteneur est `npm run build-docker` (`environment.docker.ts` : API sur la même origine).
+
+## Ordonnance → comptoir
+
+Remplace la mention « pas de lien avec `vente-comptoir` » du § `ordonnances` : l'écran d'ordonnance ne
+délivre plus lui-même. Les quantités saisies partent au comptoir (`DelivranceComptoirService`, en
+mémoire), et la délivrance est enregistrée par la validation de la vente.
+
+## Présentation des écrans — `shared/styles/ecrans.scss`
+
+Tuiles, barre de recherche, cartes, panneaux, état vide et dialogues communs (Clients, Ordonnances, Référentiel). Une adresse de fiche (`/referentiel/produits/:id`) ouvre la
+liste avec le dialogue.
+La création et la modification se font en dialogue depuis la liste ; `/ordonnances/nouvelle` renvoie à
+la liste.
+
+## Image de démonstration — branche `demo`
+
+Un push sur `demo` publie `nejishow/molecule-front:demo` et `molecule-back:demo` (jamais `latest`) :
+`build-demo` côté front (mention « DÉMO » et comptes proposés à la connexion), `DEMO=true` côté API
+(les huit comptes, mot de passe public, sont recréés à chaque démarrage). Le drapeau vient du nom de la
+branche, pas du code : fusionner `demo` dans `main` ne rend pas la production « démo ».
+
+## Journal des actions — qui a fait quoi, quand
+
+Côté API, `services/journal.js` consigne toute requête réussie qui modifie quelque chose (collection
+`Journal`, sans route de modification ni de suppression). Une nouvelle route de ce genre doit être
+ajoutée à `ACTIONS` : un test le vérifie. Écran `/admin/journal` (Titulaire, Admin) ; chaque
+enveloppe affiche son propre historique. Le corps des requêtes n'est jamais recopié (mots de passe).
+
+## Tiers payant — `app/tiers-payant/`
+
+Sous le module `CLIENTS` : organismes (références demandées réglables champ par champ), factures et
+enveloppes. Une **facture** est la part d'une vente prise en charge (`GET /factures-organisme`) ; une
+**enveloppe** réunit les factures soumises à un organisme (on en ajoute et retire tant qu'elle n'est pas
+réglée) et porte les règlements. Une facture est recouvrée quand son enveloppe est soldée. Le document
+envoyé est rendu par `enveloppe-detail` (visible à l'impression et en aperçu). Au comptoir, le choix
+« organisme / gratuit » est le composant `vente-comptoir/prise-en-charge/` ; `aPayer()` est la part du
+client, seule soumise aux paiements. Clients et crédit (§10.1) : pas encore construits.

@@ -1,13 +1,14 @@
 {
   "name": "molecule-plus-front",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "build-docker": "ng build --configuration docker",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "build-demo": "ng build --configuration demo"
   },
   "private": true,
   "dependencies": {

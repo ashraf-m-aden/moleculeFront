@@ -1,7 +1,5 @@
-<div class="page">
-  <div class="page-header">
-    <div class="page-header__title-group">
-      <app-retour-bouton vers="/referentiel/fournisseurs" />
+<div class="dlg">
+  <header>
       <h1>
         {{ (idEdition ? 'REFERENTIEL.FOURNISSEURS.FORM.TITLE_EDIT' : 'REFERENTIEL.FOURNISSEURS.FORM.TITLE_NEW') | translate }}
         <app-aide-bouton
@@ -9,9 +7,9 @@
           [paragraphes]="['REFERENTIEL.FOURNISSEURS.AIDE_FORM.P1' | translate, 'REFERENTIEL.FOURNISSEURS.AIDE_FORM.P2' | translate]"
         />
       </h1>
-    </div>
-  </div>
+  </header>
 
+  <div class="dlg__corps">
   @if (error()) {
     <p class="state-message state-message--error">{{ error() | translate }}</p>
   }
@@ -19,7 +17,7 @@
   @if (loading()) {
     <p class="state-message">…</p>
   } @else {
-    <form class="form-card" (ngSubmit)="submit()" #form="ngForm">
+    <form (ngSubmit)="submit()" #form="ngForm">
       <fieldset class="form-section">
         <div class="form-grid">
           <div class="form-field">
@@ -73,11 +71,12 @@
       </fieldset>
 
       <div class="form-actions">
-        <a class="btn-secondary" routerLink="/referentiel/fournisseurs"><app-action-icon nom="x" />{{ 'REFERENTIEL.FOURNISSEURS.FORM.CANCEL' | translate }}</a>
+        <button type="button" class="btn-secondary" (click)="fermer()">{{ 'REFERENTIEL.FOURNISSEURS.FORM.CANCEL' | translate }}</button>
         <button class="btn-primary" type="submit" [disabled]="form.invalid || saving()">
           <app-action-icon nom="check" />{{ 'REFERENTIEL.FOURNISSEURS.FORM.SAVE' | translate }}
         </button>
       </div>
     </form>
   }
+  </div>
 </div>

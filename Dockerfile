@@ -9,7 +9,9 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build-docker
+# `build-demo` pour l'image de démonstration (branche demo).
+ARG BUILD_SCRIPT=build-docker
+RUN npm run $BUILD_SCRIPT
 
 # ============================================================
 #  Stage 2 — Nginx

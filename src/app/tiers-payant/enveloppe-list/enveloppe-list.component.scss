@@ -1,0 +1,28 @@
+@use 'assets/scss/tokens' as *;
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  button {
+    padding: 0.5rem 0.9rem;
+    font: inherit;
+    font-size: 0.8rem;
+    color: $color-text-secondary;
+    background: $color-white;
+    border: 1px solid $color-gray-200;
+    border-radius: $radius-full;
+    cursor: pointer;
+  }
+
+  button.actif {
+    color: #fff;
+    background: $color-primary;
+    border-color: $color-primary;
+  }
+}
+
+.cartes {
+  margin-bottom: 1.25rem;
+}

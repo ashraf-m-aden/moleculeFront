@@ -37,6 +37,13 @@
     </div>
   }
 
+  @if (ordonnanceDuTicket(); as ordonnance) {
+    <p class="state-message">
+      {{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.DE' | translate: { patient: ordonnance.patient } }} ·
+      <a [routerLink]="['/ordonnances', ordonnance.id]">{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.VOIR' | translate }}</a>
+    </p>
+  }
+
   <div class="comptoir__scan">
     <input
       #champScan
@@ -108,8 +115,13 @@
                   <button type="button" class="badge badge--danger comptoir__chip-action" (click)="ouvrirLigneOrdonnance(index)">
                     {{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.BLOQUEE' | translate }}
                   </button>
+                } @else if (ligne.ordonnance) {
+                  <span class="badge badge--success">{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.LIEE' | translate }}</span>
                 } @else if (ligne.produit.ordonnanceObligatoire) {
                   <span class="badge badge--success">{{ ligne.motifOrdonnance }}</span>
+                }
+                @if (depasseOrdonnance(ligne)) {
+                  <span class="badge badge--danger">{{ 'VENTE_CAISSE.COMPTOIR.ORDONNANCE.DEPASSE' | translate: { reste: ligne.ordonnance!.reste } }}</span>
                 }
               </div>
             </div>
@@ -203,9 +215,13 @@
       <div class="comptoir-pay__entete">
         <h2>{{ 'VENTE_CAISSE.COMPTOIR.PAIEMENT.TITRE_PANEL' | translate }}</h2>
         <p class="comptoir-pay__total-du">
-          {{ 'VENTE_CAISSE.COMPTOIR.A_PAYER' | translate }} <strong>{{ total() | number }}</strong>&nbsp;DJF
+          {{ 'VENTE_CAISSE.COMPTOIR.A_PAYER' | translate }} <strong>{{ aPayer() | number }}</strong>&nbsp;DJF
         </p>
       </div>
+
+      <app-prise-en-charge [valeur]="priseEnCharge" [total]="total()" [peutOffrir]="peutOffrir()" />
+
+      @if (aPayer() > 0) {
 
       <div class="comptoir-paylist">
         @for (paiement of paiements; track $index; let index = $index) {
@@ -253,6 +269,7 @@
       <button type="button" class="comptoir-pay__ajouter" (click)="ajouterPaiement()">
         <span>+</span> {{ 'VENTE_CAISSE.COMPTOIR.ADD_PAIEMENT' | translate }}
       </button>
+      }
 
       <div class="comptoir-reste" [class.comptoir-reste--ok]="resteAPayer() <= 0" [class.comptoir-reste--due]="resteAPayer() > 0">
         @if (resteAPayer() > 0) {

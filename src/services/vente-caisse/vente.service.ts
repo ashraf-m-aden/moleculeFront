@@ -22,6 +22,7 @@ export class VenteService {
   listPagine(
     query: {
       sessionCaisse?: string;
+      sessionRemboursement?: string;
       statut?: string;
       utilisateur?: string;
       dateDebut?: string;
@@ -32,6 +33,7 @@ export class VenteService {
   ): Observable<Page<Vente>> {
     let params = new HttpParams();
     if (query.sessionCaisse) params = params.set('sessionCaisse', query.sessionCaisse);
+    if (query.sessionRemboursement) params = params.set('sessionRemboursement', query.sessionRemboursement);
     if (query.statut) params = params.set('statut', query.statut);
     if (query.utilisateur) params = params.set('utilisateur', query.utilisateur);
     if (query.dateDebut) params = params.set('dateDebut', query.dateDebut);

@@ -1,0 +1,30 @@
+@use 'assets/scss/tokens' as *;
+
+.pec {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  margin-bottom: $spacing-4;
+}
+
+.pec__modes {
+  display: flex;
+  gap: $spacing-2;
+
+  button {
+    flex: 1;
+    padding: $spacing-2;
+    border: 1.5px solid $color-gray-200;
+    border-radius: $radius-md;
+    background: transparent;
+    color: $color-text-secondary;
+    cursor: pointer;
+
+    &.actif {
+      border-color: $color-primary;
+      background: $color-primary-lighter;
+      color: $color-primary-dark;
+      font-weight: $font-semibold;
+    }
+  }
+}

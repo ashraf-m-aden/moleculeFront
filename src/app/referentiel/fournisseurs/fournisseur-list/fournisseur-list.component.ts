@@ -1,7 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { FournisseurFormComponent } from '../fournisseur-form/fournisseur-form.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FournisseurService } from 'services/referentiel/fournisseur.service';
 import { AuthService } from 'services/core/auth.service';
@@ -34,14 +36,18 @@ const COLONNES_MODELE_FOURNISSEURS = [
 @Component({
   selector: 'app-fournisseur-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, CsvImportComponent, AideBoutonComponent, PaginationComponent, ActionIconComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, CsvImportComponent, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './fournisseur-list.component.html',
+  styleUrls: ['../../../../shared/styles/ecrans.scss', './fournisseur-list.component.scss'],
 })
 export class FournisseurListComponent {
   private readonly fournisseurService = inject(FournisseurService);
   private readonly authService = inject(AuthService);
   private readonly translate = inject(TranslateService);
   private readonly confirmService = inject(ConfirmService);
+  private readonly dialog = inject(MatDialog);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly typeLabels = TYPE_FOURNISSEUR_LABELS;
   readonly typeOptions = TYPE_FOURNISSEUR_OPTIONS;
@@ -62,6 +68,22 @@ export class FournisseurListComponent {
 
   constructor() {
     this.charger();
+    // Arrivée directe sur /nouveau ou /:id : la liste ouvre le dialogue.
+    const id = this.route.snapshot.paramMap.get('id') ?? undefined;
+    if (id || this.route.snapshot.url.at(-1)?.path === 'nouveau') this.ouvrir(id);
+  }
+
+  ouvrir(id?: string): void {
+    this.dialog
+      .open(FournisseurFormComponent, { data: { id }, width: '760px', maxWidth: '96vw', autoFocus: 'first-tabbable' })
+      .afterClosed()
+      .subscribe((enregistre) => {
+        if (this.route.snapshot.paramMap.has('id') || this.route.snapshot.url.at(-1)?.path === 'nouveau') {
+          this.router.navigate(['/referentiel/fournisseurs']);
+        } else if (enregistre) {
+          this.charger();
+        }
+      });
   }
 
   peutEcrire(): boolean {

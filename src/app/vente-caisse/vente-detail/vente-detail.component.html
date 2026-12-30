@@ -113,6 +113,24 @@
             }
           }
         </div>
+        @if (v.tiersPayant; as tp) {
+          <div class="paiement-ligne">
+            <span class="paiement-ligne__nom">{{ 'VENTE_CAISSE.VENTES.DETAIL.PART_ORGANISME' | translate: { nom: nomOrganisme(v), taux: tp.taux } }}</span>
+            <span class="paiement-ligne__montant">{{ tp.montant | number }}</span>
+          </div>
+          <div class="paiement-ligne__rendu">
+            @for (champ of champsPec; track champ) {
+              @if (tp[champ]) {
+                <div>{{ libellesPec[champ] | translate }} : {{ tp[champ] }}</div>
+              }
+            }
+          </div>
+        }
+        @if (v.gratuite; as g) {
+          <div class="paiement-ligne">
+            <span class="paiement-ligne__nom">{{ 'VENTE_CAISSE.VENTES.DETAIL.REMISE_GRATUITE' | translate }} : {{ g.motif }}</span>
+          </div>
+        }
         <div class="total-ligne">
           <span>{{ 'VENTE_CAISSE.COMPTOIR.TOTAL_VENTE' | translate }}</span>
           <strong>{{ v.total | number }}</strong>
@@ -170,6 +188,18 @@
 
       <div class="ticket__paiements">
         <div class="ticket__paiements-titre">{{ 'VENTE_CAISSE.COMPTOIR.SECTION_PAIEMENT' | translate }}</div>
+        @if (v.tiersPayant; as tp) {
+          <div class="ticket-paiement">
+            <span class="ticket-paiement__nom">{{ nomOrganisme(v) }}@if (tp.beneficiaire) { · {{ tp.beneficiaire }}}</span>
+            <span class="ticket-paiement__leader"></span>
+            <span class="ticket-paiement__montant">{{ tp.montant | number }}</span>
+          </div>
+        }
+        @if (v.gratuite) {
+          <div class="ticket-paiement">
+            <span class="ticket-paiement__nom">{{ 'VENTE_CAISSE.VENTES.DETAIL.REMISE_GRATUITE' | translate }}</span>
+          </div>
+        }
         @for (paiement of v.paiements; track $index) {
           <div class="ticket-paiement">
             <span class="ticket-paiement__nom">{{ nomTypePaiement(paiement) }}</span>

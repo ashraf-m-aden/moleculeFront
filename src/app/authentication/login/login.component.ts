@@ -36,7 +36,9 @@ export class LoginComponent {
   // une base de prod. Si ces comptes n'existent pas en base, les boutons
   // échoueraient de toute façon avec la même erreur qu'un mauvais mot de
   // passe — rien à cacher de plus que "identifiants invalides".
-  readonly estProduction = environment.production;
+  readonly demo = environment.demo;
+  /** En local et sur l'image de démonstration seulement. */
+  readonly comptesProposes = environment.demo || !environment.production;
   readonly rolesDev: readonly RoleOption[] = ROLE_OPTIONS;
 
   submit(): void {
@@ -52,9 +54,9 @@ export class LoginComponent {
         this.loading.set(false);
         this.router.navigate(['/dashboard']);
       },
-      error: () => {
+      error: (err) => {
         this.loading.set(false);
-        this.error.set('AUTH.LOGIN_ERROR');
+        this.error.set(err?.status === 429 ? 'AUTH.LOGIN_TROP_ESSAIS' : 'AUTH.LOGIN_ERROR');
       },
     });
   }

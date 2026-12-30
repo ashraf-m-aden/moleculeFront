@@ -23,6 +23,8 @@ export interface DelivranceOrdonnance {
   substitutionMotif: string | null;
   utilisateur: string | { _id: string; name: string };
   vente: string | null;
+  /** La vente a été annulée : la délivrance ne compte plus dans le reste. */
+  annulee?: boolean;
   date: string;
 }
 
@@ -80,11 +82,3 @@ export interface OrdonnanceInput {
   lignes: LigneOrdonnanceInput[];
 }
 
-export interface DelivranceInput {
-  ligneId: string;
-  quantite: number;
-  /** Omis = produit tel que prescrit. Fourni et différent de `produitPrescrit` = substitution, `substitutionMotif` alors obligatoire. */
-  produitDelivre?: string;
-  substitutionMotif?: string;
-  vente?: string;
-}

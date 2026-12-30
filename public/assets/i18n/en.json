@@ -6,8 +6,10 @@
     "PASSWORD_FIELD": "Password",
     "LOGIN_BUTTON": "Sign in",
     "LOGIN_ERROR": "Incorrect username or password",
+    "LOGIN_TROP_ESSAIS": "Too many sign-in attempts. Wait 15 minutes before trying again.",
     "LOGOUT_BUTTON": "Logout",
-    "DEV_QUICK_LOGIN": "Quick login (development)"
+    "DEV_QUICK_LOGIN": "Quick login (development)",
+    "DEMO_COMPTES": "Demo: pick an account"
   },
   "SHELL": {
     "NOTIFICATIONS": {
@@ -61,7 +63,7 @@
       },
       "CLIENTS": {
         "NAME": "Customers",
-        "DESC": "Credit, third-party payers, billing statements."
+        "DESC": "Third-party payers, invoices and settlements."
       },
       "PILOTAGE": {
         "NAME": "Performance",
@@ -161,7 +163,8 @@
         "SAVE": "Save",
         "SUCCES_CREATION": "Product created.",
         "SUCCES_MODIFICATION": "Product updated."
-      }
+      },
+      "LISTE": "Regulatory list"
     },
     "FOURNISSEURS": {
       "TITLE": "Suppliers",
@@ -291,6 +294,24 @@
         "SUCCES_CREATION": "Account created.",
         "SUCCES_MODIFICATION": "Account updated."
       }
+    },
+    "JOURNAL": {
+      "TITLE": "Activity log",
+      "CHERCHER": "Search",
+      "MODULE": "Module",
+      "TOUS": "All",
+      "QUI": "Who",
+      "QUAND": "When",
+      "ACTION": "Action",
+      "OBJET": "On",
+      "DETAIL": "Details",
+      "VIDE": "No action recorded.",
+      "ERREUR": "The log could not be loaded.",
+      "AIDE": {
+        "TITRE": "The log",
+        "P1": "Every action done in the software is recorded here: who, when, on what.",
+        "P2": "The log can be neither edited nor erased."
+      }
     }
   },
   "PROFIL": {
@@ -345,7 +366,12 @@
       "SUBMIT": "Save",
       "SUCCES": "Settings saved.",
       "ERREUR_CHARGEMENT": "Could not load the settings",
-      "ERREUR_ENREGISTREMENT": "Could not save the settings"
+      "ERREUR_ENREGISTREMENT": "Could not save the settings",
+      "SECTION_MENTIONS": "Billing details",
+      "NIF": "Tax ID (NIF)",
+      "BANQUE_NOM": "Bank",
+      "BANQUE_COMPTE": "Account number / IBAN",
+      "MENTIONS_AIDE": "Printed on invoices of the organisations where you enable them (Third-party payment → Organisations)."
     },
     "FISCALITE": {
       "TITLE": "Tax",
@@ -686,7 +712,11 @@
         "TEXTE": "\"{{produit}}\" requires a prescription. Choose the reason justifying the sale, kept for inspection.",
         "MOTIF": "Logged reason",
         "PRECISION": "Note (optional)",
-        "CONFIRMER": "Confirm and continue"
+        "CONFIRMER": "Confirm and continue",
+        "DE": "Prescription for {{patient}}",
+        "VOIR": "view prescription",
+        "LIEE": "Prescription",
+        "DEPASSE": "Remaining to dispense: {{reste}}"
       },
       "SECTION_PAIEMENT": "Payment",
       "COL_MOYEN": "Method",
@@ -716,6 +746,17 @@
         "P1": "Scan or search for a product, adjust the quantity, then press F12 to check out — possibly with several payment methods (mixed payment).",
         "P2": "The batch delivered is chosen automatically by the system (FEFO: the batch expiring soonest first) — you don't need to pick one yourself.",
         "P3": "A product requiring a prescription blocks checkout (F12) until a reason is chosen with F9 — only some roles can do this. F8 puts the current ticket on hold to serve another customer; nothing is reserved in stock while it waits."
+      },
+      "PEC": {
+        "AUCUNE": "Customer only",
+        "ORGANISME": "Third party",
+        "GRATUIT": "Free",
+        "PART": "Third-party share",
+        "BENEFICIAIRE": "Beneficiary",
+        "NUMERO_BON": "Voucher no.",
+        "MOTIF": "Reason for free issue",
+        "MATRICULE": "Staff / member ID",
+        "NUMERO_PRISE_EN_CHARGE": "Coverage authorisation no."
       }
     },
     "VENTES": {
@@ -752,7 +793,9 @@
         "AIDE": {
           "TITRE": "Receipt detail",
           "P1": "The detail of a sale: products sold, payments, and the change due for a cash payment if any."
-        }
+        },
+        "PART_ORGANISME": "Covered by {{nom}} ({{taux}} %)",
+        "REMISE_GRATUITE": "Free issue"
       }
     },
     "SESSIONS": {
@@ -782,7 +825,7 @@
         "ECART_SOUS_TEXTE_OK": "The counted amount matches the calculated theoretical amount exactly.",
         "ECART_SOUS_TEXTE_PROBLEME": "The counted amount doesn't match the calculated theoretical amount — check before considering the till reconciled.",
         "SECTION_FERMETURE": "Close the session",
-        "COMPTAGE_INTRO": "Enter the physically counted amount for each payment method used during this session — leave blank what wasn't used.",
+        "COMPTAGE_INTRO": "Enter the amount actually counted for each payment method. For cash, count the whole drawer, including the opening float.",
         "GROUPE_CARTES": "Bank cards",
         "GROUPE_MOBILE": "Mobile money & wallets",
         "GROUPE_INTERNATIONAL": "International transfers",
@@ -821,6 +864,14 @@
       "TITRE": "Alerts",
       "P1": "This screen gathers what needs your attention: stock ruptures and low-stock thresholds, upcoming expiries, inventory or cash discrepancies, unclosed sessions, late orders.",
       "P2": "Each alert is Resolved or Dismissed (a reason is required) — an explicit action, never automatic."
+    },
+    "TOUTES": "All",
+    "TYPE": "Alert type",
+    "VUES": {
+      "active": "To handle",
+      "traitee": "Handled",
+      "ignoree": "Ignored",
+      "toutes": "All"
     }
   },
   "ORDONNANCES": {
@@ -890,13 +941,173 @@
       "QUANTITE_A_DELIVRER": "Quantity to dispense",
       "PRODUIT_DELIVRE": "Product dispensed",
       "SUBSTITUTION_MOTIF": "Reason for substitution",
-      "ACTION_DELIVRER": "Dispense",
-      "ERREUR_DELIVRANCE": "Could not save this dispensing",
+      "ACTION_DELIVRER": "Dispense at the counter",
       "AIDE": {
         "TITRE": "Prescription detail",
-        "P1": "Each line shows what has already been dispensed and what remains — dispensing can happen in several steps, across several visits.",
+        "P1": "Each line shows what has been dispensed and what remains. Enter quantities, then open the counter: dispensing is recorded when the sale is confirmed.",
         "P2": "Dispensing a product other than the one prescribed (substitution) requires a reason, always recorded."
-      }
+      },
+      "ERREUR_QUANTITE": "Enter a whole quantity, no more than what remains to dispense.",
+      "ERREUR_MOTIF": "Give the reason for the substitution.",
+      "ERREUR_PRODUIT": "This product is not available for sale.",
+      "ERREUR_DOUBLON": "The same product appears twice: dispense these lines in two sales.",
+      "DELIVRANCE_ANNULEE": "Sale cancelled",
+      "VOIR_VENTE": "view sale",
+      "DELIVRE": "Dispensed",
+      "RESTE": "Left to dispense",
+      "CONFIRM_RENOUVELLEMENT": "Renew this prescription for a new cycle?"
+    },
+    "ETATS": {
+      "toutes": "All",
+      "ouverte": "Open",
+      "soldee": "Completed"
+    },
+    "AUTRES_LIGNES": "+ {{nombre}} more product(s)",
+    "DELIVRE_A": "{{part}} % dispensed"
+  },
+  "TIERS_PAYANT": {
+    "ANNULER": "Cancel",
+    "ENREGISTRER": "Save",
+    "MODIFIER": "Edit",
+    "VOIR": "View",
+    "STATUT": "Status",
+    "ORGANISME": "Payer",
+    "TOTAL": "Total",
+    "RESTE": "Outstanding",
+    "ERREUR_CHARGEMENT": "Could not load data.",
+    "ERREUR_ENREGISTREMENT": "Could not save.",
+    "STATUTS": {
+      "emise": "Awaiting payment",
+      "partiellement_reglee": "Partly paid",
+      "reglee": "Paid",
+      "annulee": "Cancelled"
+    },
+    "ORGANISMES": {
+      "TITLE": "Third-party payers",
+      "NOUVEAU": "New payer",
+      "NOM": "Name",
+      "TAUX": "Coverage (%)",
+      "CONTACT": "Contact",
+      "TELEPHONE": "Phone",
+      "ADRESSE": "Address",
+      "ACTIF": "Active",
+      "INACTIF": "Inactive",
+      "A_FACTURER": "Not in an envelope (DJF)",
+      "A_ENCAISSER": "To collect (DJF)",
+      "VIDE": "No payer yet.",
+      "ENREGISTRE": "Payer saved.",
+      "AIDE": {
+        "TITRE": "Third-party payers",
+        "P1": "Insurers, mutuals and employers who pay part of purchases. The rate is the most they cover.",
+        "P2": "“Not in an envelope”: invoices not yet bundled. “To collect”: envelopes not yet paid."
+      },
+      "REFERENCES": "References asked at the counter",
+      "REGLAGES": {
+        "masque": "Not asked",
+        "facultatif": "Optional",
+        "obligatoire": "Required"
+      },
+      "MENTIONS": "Details on its invoices",
+      "MENTION_NIF": "Tax ID (NIF)",
+      "MENTION_BANQUE": "Bank details",
+      "PARTENAIRES": "Partner organisations",
+      "CHERCHER": "Search organisations",
+      "SES_FACTURES": "Invoices",
+      "MODIFIER_TITRE": "Edit organisation"
+    },
+    "FACTURES": {
+      "TITLE": "Organisation invoices",
+      "RECUPERER": "Retrieve",
+      "INVITE": "Pick an organisation and a period, then retrieve its invoices.",
+      "VIDE": "No invoice.",
+      "ETATS": {
+        "toutes": "All",
+        "attente": "Awaiting payment",
+        "recouvrees": "Collected",
+        "en_attente": "Awaiting",
+        "recouvree": "Collected",
+        "refusees": "Rejected",
+        "refusee": "Rejected"
+      },
+      "SELECTION": "{{nombre}} invoice(s) selected · {{total}} DJF",
+      "METTRE": "Add to envelope",
+      "TOUT": "Select all",
+      "DATE": "Date",
+      "VENTE": "Receipt",
+      "TOTAL_VENTE": "Sale total",
+      "PART": "Organisation share",
+      "AIDE": {
+        "TITRE": "Invoices",
+        "P1": "Each covered sale is an invoice. Pick an organisation and a period, then retrieve.",
+        "P2": "Tick invoices to put them in an envelope. An invoice is collected once its envelope is fully paid."
+      },
+      "CHOISIR": "Choose an organisation…",
+      "CE_MOIS": "This month",
+      "MOIS_DERNIER": "Last month",
+      "AUCUNE_RECHERCHE": "No invoice shown",
+      "NOMBRE": "{{nombre}} invoice(s)"
+    },
+    "ENVELOPPES": {
+      "TITLE": "Envelopes",
+      "UNE": "Envelope",
+      "NOUVELLE": "New envelope",
+      "NOM": "Envelope name",
+      "DESTINATAIRE": "Recipient organisation",
+      "CREER": "Create envelope",
+      "VIDE": "No envelope.",
+      "NB_FACTURES": "Invoices",
+      "TOUS_ORGANISMES": "All organisations",
+      "TOUS_STATUTS": "All statuses",
+      "ENREGISTREE": "Envelope saved.",
+      "CONTENU": "Invoices in this envelope",
+      "AJOUTER": "Add invoices",
+      "AJOUTER_CHOIX": "Add ({{nombre}})",
+      "RIEN_A_AJOUTER": "No invoice available for this organisation.",
+      "SANS_FACTURE": "This envelope is empty.",
+      "RETIRER": "Remove",
+      "CONFIRM_RETRAIT": "Remove the invoice for receipt {{numero}} from the envelope?",
+      "RENOMMER": "Rename",
+      "ANNULER": "Cancel envelope",
+      "MOTIF_ANNULATION": "Reason for cancelling the envelope",
+      "APERCU": "Preview invoice",
+      "MASQUER": "Hide preview",
+      "IMPRIMER": "Print invoice",
+      "REGLEMENTS": "Payments",
+      "MONTANT_REGLE": "Amount received",
+      "MOYEN": "Payment method",
+      "REFERENCE": "Reference",
+      "ENREGISTRER_REGLEMENT": "Record payment",
+      "AIDE": {
+        "TITRE": "Envelopes",
+        "P1": "An envelope bundles the invoices an organisation must pay. Give it a name and a recipient.",
+        "P2": "Add or remove invoices until it is paid, print the invoice, then record the payments received."
+      },
+      "REFUSER": "Rejected",
+      "MOTIF_REFUS": "Why was the invoice for receipt {{numero}} rejected?",
+      "REFUSEES": "Invoices rejected by the organisation",
+      "REGLE": "Paid so far",
+      "AUCUN_REGLEMENT": "No payment recorded.",
+      "HISTORIQUE": "Action history"
+    },
+    "DOCUMENT": {
+      "FACTURE": "Invoice",
+      "NUMERO": "Invoice no.",
+      "DATE": "Date",
+      "PERIODE": "Period",
+      "ADRESSEE_A": "Billed to",
+      "OBJET": "Subject",
+      "OBJET_TEXTE": "Coverage of {{nombre}} dispensing(s) to your beneficiaries.",
+      "TAUX": "Rate",
+      "TOTAL_VENTES": "Total dispensed",
+      "PART_ASSURES": "Paid by beneficiaries",
+      "PART_ORGANISME": "Organisation share",
+      "DEJA_REGLE": "Already paid",
+      "NET": "Amount due",
+      "ARRETEE": "This invoice amounts to",
+      "SIGNATURE_OFFICINE": "Pharmacy stamp and signature",
+      "SIGNATURE_ORGANISME": "Received by the organisation (date, stamp)",
+      "NIF": "NIF",
+      "VIREMENT": "Payment by bank transfer:"
     }
   }
 }

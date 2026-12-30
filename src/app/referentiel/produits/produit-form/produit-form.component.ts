@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
 import { ProduitService } from 'services/referentiel/produit.service';
 import { FournisseurService } from 'services/referentiel/fournisseur.service';
@@ -10,7 +10,6 @@ import { ProduitInput } from 'core/types/Produit';
 import { Fournisseur } from 'core/types/Fournisseur';
 import { RAYON_OPTIONS, RAYON_LABELS, LISTE_REGLEMENTAIRE_OPTIONS, LISTE_REGLEMENTAIRE_LABELS } from 'core/structure/produit-labels';
 import { AideBoutonComponent } from 'shared/aide/aide-bouton.component';
-import { RetourBoutonComponent } from 'shared/retour/retour-bouton.component';
 import { ActionIconComponent } from 'shared/action-icon/action-icon.component';
 
 function modeleVide(): ProduitInput {
@@ -52,16 +51,16 @@ type SectionId = 'identification' | 'classement' | 'reglementaire' | 'conservati
 @Component({
   selector: 'app-produit-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, RetourBoutonComponent, ActionIconComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, AideBoutonComponent, ActionIconComponent],
   templateUrl: './produit-form.component.html',
-  styleUrl: './produit-form.component.scss',
+  styleUrls: ['../../../../shared/styles/ecrans.scss', './produit-form.component.scss'],
 })
 export class ProduitFormComponent {
   private readonly produitService = inject(ProduitService);
   private readonly fournisseurService = inject(FournisseurService);
   private readonly feedback = inject(FeedbackService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  private readonly dialogRef = inject(MatDialogRef<ProduitFormComponent>);
+  private readonly donnees = inject<{ id?: string } | null>(MAT_DIALOG_DATA);
 
   readonly rayonOptions = RAYON_OPTIONS;
   readonly rayonLabels = RAYON_LABELS;
@@ -80,7 +79,7 @@ export class ProduitFormComponent {
   constructor() {
     this.fournisseurService.list().subscribe((fournisseurs) => this.fournisseurs.set(fournisseurs));
 
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.donnees?.id;
     if (id) {
       this.idEdition = id;
       this.loading.set(true);
@@ -119,6 +118,10 @@ export class ProduitFormComponent {
     return Math.round(this.modele.prixAchatHT * this.modele.coefficient * 100) / 100;
   }
 
+  fermer(): void {
+    this.dialogRef.close();
+  }
+
   submit(): void {
     this.saving.set(true);
     this.error.set(null);
@@ -130,7 +133,7 @@ export class ProduitFormComponent {
     requete.subscribe({
       next: () => {
         this.feedback.succes(this.idEdition ? 'REFERENTIEL.PRODUITS.FORM.SUCCES_MODIFICATION' : 'REFERENTIEL.PRODUITS.FORM.SUCCES_CREATION');
-        this.router.navigate(['/referentiel/produits']);
+        this.dialogRef.close(true);
       },
       error: (err) => {
         this.saving.set(false);

@@ -15,6 +15,8 @@ export interface LigneCaisse {
   produit: Produit;
   quantite: number;
   motifOrdonnance: string;
+  /** Présent quand la ligne délivre une ordonnance saisie. */
+  ordonnance?: { id: string; ligneId: string; patient: string; reste: number; substitutionMotif?: string };
 }
 
 export interface TicketEnAttente {

@@ -13,7 +13,6 @@ import {
   STATUT_ALERTE_BADGE,
   TYPE_ALERTE_OPTIONS,
   CRITICITE_ALERTE_OPTIONS,
-  STATUT_ALERTE_OPTIONS,
   lienDocumentAlerte,
 } from 'core/structure/alerte-labels';
 import { Alerte, StatutAlerte, CriticiteAlerte, TypeAlerte } from 'core/types/Alerte';
@@ -40,6 +39,7 @@ const LIMITE_PAR_PAGE_DEFAUT = 50;
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, TranslateModule, AideBoutonComponent, PaginationComponent, ActionIconComponent],
   templateUrl: './alerte-list.component.html',
+  styleUrls: ['../../../shared/styles/ecrans.scss', './alerte-list.component.scss'],
 })
 export class AlerteListComponent {
   private readonly alerteService = inject(AlerteService);
@@ -56,7 +56,6 @@ export class AlerteListComponent {
   readonly statutBadge = STATUT_ALERTE_BADGE;
   readonly typeOptions = TYPE_ALERTE_OPTIONS;
   readonly criticiteOptions = CRITICITE_ALERTE_OPTIONS;
-  readonly statutOptions = STATUT_ALERTE_OPTIONS;
 
   readonly alertes = signal<Alerte[]>([]);
   readonly loading = signal(false);
@@ -66,8 +65,13 @@ export class AlerteListComponent {
   readonly limite = signal(LIMITE_PAR_PAGE_DEFAUT);
   readonly travailEnCours = signal<string | null>(null);
 
-  filtreStatut = '';
-  filtreCriticite = '';
+  readonly vues = ['active', 'traitee', 'ignoree', ''] as const;
+  readonly gravites: CriticiteAlerte[] = ['critique', 'haute', 'moyenne', 'basse'];
+  readonly repartition = signal<Record<CriticiteAlerte, number>>({ critique: 0, haute: 0, moyenne: 0, basse: 0 });
+
+  /** Par défaut, seules les alertes encore à traiter. */
+  filtreStatut: StatutAlerte | 'active' | '' = 'active';
+  filtreCriticite: CriticiteAlerte | '' = '';
   filtreType = '';
 
   constructor() {
@@ -88,6 +92,20 @@ export class AlerteListComponent {
   rechercher(): void {
     this.page.set(1);
     this.charger();
+  }
+
+  voir(statut: StatutAlerte | 'active' | ''): void {
+    this.filtreStatut = statut;
+    this.rechercher();
+  }
+
+  filtrerCriticite(criticite: CriticiteAlerte | ''): void {
+    this.filtreCriticite = criticite;
+    this.rechercher();
+  }
+
+  total(): number {
+    return this.gravites.reduce((s, g) => s + this.repartition()[g], 0);
   }
 
   /** Une alerte active (pas encore close) peut recevoir les trois actions — une alerte traitée/ignorée reste en lecture seule. */
@@ -148,6 +166,8 @@ export class AlerteListComponent {
   private remplacer(misAJour: Alerte): void {
     this.alertes.update((liste) => liste.map((a) => (a._id === misAJour._id ? misAJour : a)));
     this.travailEnCours.set(null);
+    // Une alerte close quitte la liste « à traiter » et les compteurs suivent.
+    if (!this.estActive(misAJour)) this.charger();
   }
 
   charger(): void {
@@ -156,8 +176,8 @@ export class AlerteListComponent {
 
     this.alerteService
       .listPagine({
-        statut: (this.filtreStatut as StatutAlerte) || undefined,
-        criticite: (this.filtreCriticite as CriticiteAlerte) || undefined,
+        statut: this.filtreStatut || undefined,
+        criticite: this.filtreCriticite || undefined,
         type: (this.filtreType as TypeAlerte) || undefined,
         page: this.page(),
         limite: this.limite(),
@@ -167,11 +187,18 @@ export class AlerteListComponent {
           this.alertes.set(items);
           this.totalPages.set(Math.max(1, Math.ceil(total / this.limite())));
           this.loading.set(false);
+          this.compter();
         },
         error: () => {
           this.error.set('ALERTES.ERREUR_CHARGEMENT');
           this.loading.set(false);
         },
       });
+  }
+
+  private compter(): void {
+    this.alerteService
+      .repartition({ statut: this.filtreStatut || undefined, type: (this.filtreType as TypeAlerte) || undefined })
+      .subscribe((repartition) => this.repartition.set(repartition));
   }
 }
